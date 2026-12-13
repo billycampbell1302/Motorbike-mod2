@@ -183,6 +183,21 @@ body.indep-on .mapwrap.pip{display:none}
 .plegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute);margin-top:8px}
 .plegend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
 select.ghost{appearance:auto;color:var(--ink);font:600 14px Inter,sans-serif}
+.hero{margin:0 0 10px;border-radius:14px;overflow:hidden;background:var(--s1);border:1px solid var(--line)}
+.hero img{display:block;width:100%;height:auto}
+.hero figcaption{font-size:11px;padding:6px 10px;color:var(--mute)}.hero a{color:var(--mute)}
+.card ul{margin:0 0 8px;padding-left:18px}.card li{margin:3px 0}
+.fig{background:#0f141b;border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:4px}
+.fig svg{display:block;width:100%;height:auto}
+.myph{display:block;width:100%;border-radius:12px;margin:8px 0;border:2px solid var(--vis)}
+.cardbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.phbtn{cursor:pointer}
+.cardbar a{text-decoration:none;color:var(--ink)}
+.quiz-area .qcard{border-radius:var(--r);background:var(--s1);padding:14px;border:2px solid var(--vis);margin-top:10px}
+.ticks{display:grid;gap:6px;margin:8px 0}
+.tk{display:flex;gap:10px;align-items:flex-start;background:var(--s2);border-radius:10px;padding:10px;cursor:pointer}
+.tk input{width:22px;height:22px;flex:none;accent-color:var(--green);margin:0}
+.fchips .cta{border:0}
 .empty{color:var(--mute);text-align:center;padding:30px 10px}
 
 /* settings sheet */
@@ -309,9 +324,14 @@ select.ghost{appearance:auto;color:var(--ink);font:600 14px Inter,sans-serif}
 
     <!-- QUESTIONS -->
     <section class="view" id="v-qs" aria-label="Show me tell me"><div class="page">
-      <h2>Show me, tell me</h2><p class="lead">Answers for your <b>2017 Suzuki SV650</b>. You get one show me and one tell me question at the start of Mod 2. Tap a card for the answer – then go and find each item on the actual bike.</p>
-      <button class="ghost" id="sm2" type="button">🎲 Give me 2, like the examiner</button>
-      <div id="smt" style="margin-top:12px"></div>
+      <h2>Show me, tell me</h2><p class="lead">For your <b>2017 Suzuki SV650</b>. At the start of Mod 2 you get one show me and one tell me question, plus a pillion / balance question at the start or end. Tap a card for the answer and where to find it.</p>
+      <div class="group" style="margin-top:4px">Test yourself</div>
+      <div class="fchips"><button type="button" class="cta" data-test="exam" style="min-height:40px">🎯 Test-day set (3 questions)</button><button type="button" data-test="all">All questions</button><button type="button" data-test="Pillion">Pillion only</button></div>
+      <p class="lead" id="qstats" style="margin:4px 0 0"></p>
+      <div id="qtest" class="quiz-area" hidden></div>
+      <div class="group">All questions</div>
+      <div class="fchips" id="qf" role="group" aria-label="Filter questions"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="Show me">Show me</button><button type="button" data-f="Tell me">Tell me</button><button type="button" data-f="Pillion">Pillion</button></div>
+      <div id="smt"></div>
     </div></section>
   </main>
 
@@ -344,10 +364,10 @@ select.ghost{appearance:auto;color:var(--ink);font:600 14px Inter,sans-serif}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="routes.js?v=21"></script>
+<script src="routes.js?v=22"></script>
 <script>
 {
-const BUILD=21;
+const BUILD=22;
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const R2=Math.PI/180;
@@ -465,22 +485,7 @@ const TIPS=[
  [/Bixley|Foxhall|Arundel|Ashdown|Penshurst|Chilton|Princethorpe/,'Estate roads: T-junctions and 20/30 limits – full stops where you can’t see, lifesavers before every turn.']
 ];
 
-// Show me / tell me – DVSA list, answered for a 2017 Suzuki SV650 (ABS). Figures from Suzuki's SV650 owner's manual (2016+ model).
-const SMT=[
- ['Tell me','Identify where you’d check the engine oil level and tell me how you’d check there’s enough oil.','SV650: oil sight glass on the RIGHT side of the engine, low down. Run the engine ~3 min, switch off, wait ~3 min, hold the bike upright (not on the side stand). Level should sit between the L and F lines.'],
- ['Show me','Show me how you’d check the horn works (off-road only).','Ignition on, press the horn button on the LEFT switchgear – it should sound.'],
- ['Tell me','Identify where the brake fluid reservoirs are and tell me how you’d check you have a safe level.','Front: reservoir on the RIGHT handlebar, check through its window. Rear: reservoir on the right side, near the rear brake pedal. Both above the LOWER line (DOT 4 fluid).'],
- ['Tell me','Tell me how you’d check the lights and reflectors are clean and working.','Ignition on – the headlight comes on automatically. Check headlight (dip and main), tail light, brake light, all four indicators and the number plate light, and that the reflectors are clean and not broken.'],
- ['Show me','Show me how you’d check the brake lights work.','Squeeze the front lever, then press the rear pedal (separately) and check the brake light comes on for each – use a reflection in a window or garage door, or ask someone to look.'],
- ['Tell me','Tell me how you’d check the condition and adjustment of the chain.','Check for wear, tight spots and rust, and that it’s lubricated. Slack on the SV650: 20–30 mm, measured midway between the sprockets. Check the adjuster marks are the same both sides so the rear wheel is aligned. Roll the bike to check the whole chain.'],
- ['Show me','Show me how you’d check the steering moves freely.','Turn the bars full lock to full lock – smooth, no notches or tight spots, and the throttle and clutch cables aren’t pulling or getting trapped. Throttle should still snap shut at both locks.'],
- ['Tell me','Tell me how you’d check the tyres are safe to use.','Check cold with a reliable gauge: SV650 front 33 psi (225 kPa), rear 36 psi (250 kPa). Law: at least 1 mm tread across ¾ of the width and visible tread on the rest (Suzuki recommends replacing at 1.6 mm front / 2 mm rear). No cuts, bulges or anything stuck in them.'],
- ['Show me','Show me how you’d check the front brake works.','Wheel the bike forward and squeeze the front brake lever – the bike should stop and the lever should feel firm.'],
- ['Tell me','Tell me how you’d check the brakes before starting a journey.','Lever and pedal should feel firm, not spongy, with no excessive travel. Test them gently as you move off. On the ABS SV650 the ABS light on the dash should go out once you’re moving.'],
- ['Show me','Show me how you’d check the engine cut-out switch works.','The red engine stop switch is on the RIGHT switchgear. Move it from RUN to OFF and back – in OFF the engine can’t start or run. No need to have the engine running.'],
- ['Show me','Show me how you’d switch on the rear fog light (if fitted) and explain when you’d use it.','The SV650 doesn’t have a rear fog light – just say so. (If a bike has one: use it when visibility is seriously reduced, generally under 100 m.)'],
- ['Show me','Show me how you’d switch from dipped to main beam and explain how you’d know main beam is on.','Use the dimmer switch on the LEFT switchgear. The blue main beam light comes on in the dash.']
-];
+
 
 function planExercises(){
   exs=[];const T=TURNS();const total=pts[pts.length-1].d;
@@ -970,10 +975,127 @@ function renderPlan(){
 async function practise(j){const r=(j.routes.find(r=>r.route===key)||j.routes[0]);if(r.route!==key)await loadRoute(r.route);else setTab('ride');const n=T.findIndex(t=>Math.abs(t.at-r.at)<30);toTurn(n<0?0:n)}
 document.querySelectorAll('#pf button').forEach(b=>b.onclick=()=>{pFilter=b.dataset.f;document.querySelectorAll('#pf button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderPlan()});
 
-// ---------- show me tell me ----------
-function smtRender(list){$('smt').innerHTML=list.map(x=>'<div class="card" tabindex="0" role="button"><div class="k">'+x[0]+'</div><b>'+esc(x[1])+'</b><div class="a">'+esc(x[2])+'</div></div>').join('');$('smt').querySelectorAll('.card').forEach(c=>{const t=()=>c.classList.toggle('open');c.onclick=t;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}})}
-smtRender(SMT);
-$('sm2').onclick=()=>{const sh=SMT.filter(x=>x[0]==='Show me'),te=SMT.filter(x=>x[0]==='Tell me');smtRender([te[Math.floor(Math.random()*te.length)],sh[Math.floor(Math.random()*sh.length)]])};
+// ---------- diagrams (original line drawings of a naked V-twin like the SV650) ----------
+const BIKE=`<g fill="none" stroke="#c9d3df" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="100" cy="172" r="50"/><circle cx="100" cy="172" r="34" stroke-width="2" opacity=".6"/><circle cx="100" cy="172" r="6"/>
+<circle cx="330" cy="172" r="50"/><circle cx="330" cy="172" r="34" stroke-width="2" opacity=".6"/><circle cx="330" cy="172" r="6"/>
+<path d="M100 172 L182 150"/><path d="M118 92 L150 140 M108 96 L182 150"/>
+<path d="M330 172 L298 64" stroke-width="5"/><path d="M290 62 L304 46 M300 54 L318 40"/>
+<path d="M292 60 L190 104 L182 150 M292 60 L232 120 L182 150 M262 74 L212 112"/>
+<path d="M200 96 Q206 62 252 58 L290 62 L282 92 Q250 100 200 96 Z" fill="#232c38"/>
+<path d="M120 84 Q150 76 202 90 L196 100 Q160 96 120 96 Z" fill="#1b222c"/>
+<path d="M88 76 L124 84 L120 96 L92 92 Z" fill="#1b222c"/>
+<path d="M190 112 L222 100 L262 118 L254 176 L196 182 L182 150 Z" fill="#2b3442"/>
+<path d="M222 100 L238 76 L262 84 L262 118" fill="#2b3442"/>
+<circle cx="215" cy="160" r="20" stroke-width="2.5"/>
+<path d="M200 184 Q160 196 128 182 L112 186" stroke-width="7" opacity=".9"/>
+<circle cx="316" cy="84" r="11" fill="#1b222c"/>
+<path d="M82 98 L96 100 L94 118 L80 116 Z" stroke-width="2"/>
+<circle cx="176" cy="158" r="4" fill="#c9d3df"/>
+</g>`;
+const SVG={
+ right:(m)=>`<svg viewBox="0 0 420 240" role="img" aria-label="Bike, right-hand side"><text x="8" y="18" fill="#8d99a8" font-size="12" font-family="Inter,sans-serif">RIGHT-HAND SIDE · front →</text>${BIKE}${m}</svg>`,
+ left:(m)=>`<svg viewBox="0 0 420 240" role="img" aria-label="Bike, left-hand side"><text x="8" y="18" fill="#8d99a8" font-size="12" font-family="Inter,sans-serif">← front · LEFT-HAND SIDE</text><g transform="translate(420 0) scale(-1 1)">${BIKE}<path d="M100 160 L188 142 M100 184 L192 158" stroke="#c9d3df" stroke-width="2.5" stroke-dasharray="3 3"/><circle cx="188" cy="150" r="9" fill="none" stroke="#c9d3df" stroke-width="2.5"/><circle cx="100" cy="172" r="15" fill="none" stroke="#c9d3df" stroke-width="2.5"/></g>${m}</svg>`,
+ bars:(m)=>`<svg viewBox="0 0 420 200" role="img" aria-label="Handlebars from the rider's seat"><text x="8" y="18" fill="#8d99a8" font-size="12" font-family="Inter,sans-serif">HANDLEBARS · rider's view</text>
+<g fill="none" stroke="#c9d3df" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M30 120 Q120 104 210 108 Q300 104 390 120" stroke-width="6"/>
+<rect x="20" y="108" width="52" height="26" rx="10" fill="#1b222c"/><rect x="348" y="108" width="52" height="26" rx="10" fill="#1b222c"/>
+<rect x="80" y="102" width="44" height="40" rx="8" fill="#2b3442"/><rect x="296" y="102" width="44" height="40" rx="8" fill="#2b3442"/>
+<path d="M78 100 Q40 80 22 86" stroke-width="4"/><path d="M342 100 Q380 80 398 86" stroke-width="4"/>
+<rect x="300" y="70" width="32" height="22" rx="4" fill="#1b222c"/><rect x="306" y="76" width="20" height="8" rx="2" fill="#3b82f6" stroke="none" opacity=".7"/>
+<path d="M110 102 L70 40 M310 102 L350 40"/><ellipse cx="66" cy="34" rx="22" ry="12" fill="#1b222c"/><ellipse cx="354" cy="34" rx="22" ry="12" fill="#1b222c"/>
+<rect x="168" y="44" width="84" height="54" rx="8" fill="#1b222c"/>
+</g>
+<g font-family="Inter,sans-serif" font-size="9" fill="#8d99a8"><text x="24" y="150">clutch</text><text x="360" y="150">brake</text><text x="186" y="112">dash</text></g>
+<circle cx="92" cy="110" r="4" fill="#c9d3df"/><rect x="86" y="120" width="14" height="6" rx="2" fill="#c9d3df"/><circle cx="110" cy="134" r="4" fill="#c9d3df"/>
+<rect x="306" y="108" width="14" height="8" rx="2" fill="#ef4444"/><circle cx="324" cy="132" r="5" fill="#c9d3df"/>
+<circle cx="188" cy="60" r="4" fill="#3b82f6"/><circle cx="204" cy="60" r="4" fill="#f59e0b"/><path d="M220 56 l-6 4 6 4z M236 56 l6 4 -6 4z" fill="#10b981"/>
+${m}</svg>`,
+ dash:(m)=>`<svg viewBox="0 0 420 200" role="img" aria-label="Dashboard"><text x="8" y="18" fill="#8d99a8" font-size="12" font-family="Inter,sans-serif">DASH (LCD)</text>
+<rect x="60" y="34" width="300" height="140" rx="18" fill="#1b222c" stroke="#c9d3df" stroke-width="3"/>
+<path d="M90 70 Q210 40 330 70" stroke="#3b4656" stroke-width="10" fill="none"/><path d="M90 70 Q150 52 200 50" stroke="#c9d3df" stroke-width="10" fill="none"/>
+<text x="210" y="128" text-anchor="middle" fill="#eef2f7" font-size="44" font-family="Barlow Condensed,sans-serif" font-weight="700">30</text>
+<g transform="translate(0 150)"><path d="M92 0 l-10 6 10 6z" fill="#10b981"/><circle cx="125" cy="6" r="7" fill="#3b82f6"/><text x="150" y="11" fill="#f59e0b" font-size="12" font-family="Inter,sans-serif" font-weight="700">ABS</text><text x="190" y="11" fill="#10b981" font-size="12" font-family="Inter,sans-serif" font-weight="700">N</text><circle cx="228" cy="6" r="6" fill="#ef4444"/><path d="M318 0 l10 6 -10 6z" fill="#10b981"/></g>
+${m}</svg>`,
+ tyre:(m)=>`<svg viewBox="0 0 420 200" role="img" aria-label="Tyre check"><text x="8" y="18" fill="#8d99a8" font-size="12" font-family="Inter,sans-serif">TYRES</text>
+<circle cx="120" cy="110" r="76" fill="#1b222c" stroke="#c9d3df" stroke-width="3"/><circle cx="120" cy="110" r="46" fill="#0b0f14" stroke="#c9d3df" stroke-width="2"/>
+<g stroke="#c9d3df" stroke-width="2" opacity=".6">${Array.from({length:18},(_,i)=>{const a=i*20*Math.PI/180;return `<line x1="${120+60*Math.cos(a)}" y1="${110+60*Math.sin(a)}" x2="${120+74*Math.cos(a)}" y2="${110+74*Math.sin(a)}"/>`}).join('')}</g>
+<rect x="250" y="50" width="130" height="34" rx="8" fill="#232c38"/><text x="315" y="73" text-anchor="middle" fill="#eef2f7" font-size="15" font-family="Inter,sans-serif" font-weight="700">F 33 · R 36 psi</text>
+<rect x="250" y="100" width="130" height="34" rx="8" fill="#232c38"/><text x="315" y="123" text-anchor="middle" fill="#eef2f7" font-size="14" font-family="Inter,sans-serif" font-weight="700">tread ≥ 1 mm (¾ width)</text>
+${m}</svg>`
+};
+const mk=(x,y,t,dx)=>{dx=dx||0;return `<g class="mk"><circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#ffd400" stroke-width="3"><animate attributeName="r" values="11;16;11" dur="1.6s" repeatCount="indefinite"/></circle><circle cx="${x}" cy="${y}" r="4" fill="#ffd400"/>${t?`<g transform="translate(${x+dx} ${y-22})"><rect x="${-t.length*3.4-6}" y="-13" width="${t.length*6.8+12}" height="20" rx="6" fill="#ffd400"/><text x="0" y="1.5" text-anchor="middle" font-size="11.5" font-weight="700" font-family="Inter,sans-serif" fill="#111">${t}</text></g>`:''}</g>`};
+
+// ---------- show me / tell me + pillion, for a 2017 Suzuki SV650 (ABS) ----------
+// Figures from Suzuki's SV650 owner's manual (2016+ model). Questions from the DVSA list / DVSA examiner guidance.
+const QS=[
+ {id:'oil',c:'Tell me',q:'Identify where you’d check the engine oil level and tell me how you’d check there’s enough oil.',p:['Sight glass on the RIGHT side of the engine, low down','Run the engine ~3 min, switch off, wait ~3 min','Bike upright on level ground – not on the side stand','Level between the L and F lines'],v:[['right',[[222,180,'oil sight glass']]]]},
+ {id:'horn',c:'Show me',q:'Show me how you’d check the horn works (off-road only).',p:['Ignition on','Press the horn button on the LEFT switchgear – it should sound'],v:[['bars',[[110,134,'horn']]]]},
+ {id:'fluid',c:'Tell me',q:'Identify where the brake fluid reservoirs are and tell me how you’d check you have a safe level.',p:['Front: reservoir on the RIGHT handlebar – look through its window','Rear: reservoir on the right side, near the rear brake pedal','Level above the LOWER line on both','DOT 4 fluid'],v:[['bars',[[316,81,'front reservoir']]],['right',[[170,128,'rear reservoir',-10]]]]},
+ {id:'lights',c:'Tell me',q:'Tell me how you’d check the lights and reflectors are clean and working.',p:['Ignition on – headlight comes on automatically','Check dip and main beam, tail light, brake light, all 4 indicators, number plate light','Reflectors clean and not broken'],v:[['right',[[316,84,'headlight',10],[88,80,'tail light',20],[88,108,'plate + reflector',28]]]]},
+ {id:'blight',c:'Show me',q:'Show me how you’d check the brake lights work.',p:['Squeeze the front lever – brake light on','Press the rear pedal on its own – brake light on','Check using a reflection (window / garage door) or ask someone'],v:[['bars',[[370,92,'front lever']]],['right',[[184,166,'rear pedal'],[88,80,'brake light',20]]]]},
+ {id:'chain',c:'Tell me',q:'Tell me how you’d check the condition and adjustment of the chain.',p:['Look for wear, tight spots and rust; it should be lubricated','Slack 20–30 mm, measured midway between the sprockets','Adjuster marks the same both sides (wheel aligned)','Roll the bike to check the whole chain'],v:[['left',[[276,160,'chain slack 20–30 mm',-30],[320,172,'']]]]},
+ {id:'steer',c:'Show me',q:'Show me how you’d check the steering moves freely.',p:['Bars from full lock to full lock','Smooth – no notches or tight spots','Cables not pulling, snagging or trapped','Throttle still snaps shut at both locks'],v:[['bars',[[46,120,'lock to lock',30],[374,120,'',0]]]]},
+ {id:'tyres',c:'Tell me',q:'Tell me how you’d check the tyres are safe to use.',p:['Check cold with a reliable gauge – SV650: front 33 psi, rear 36 psi','Law: at least 1 mm tread across ¾ of the width, visible tread on the rest','No cuts, bulges or objects stuck in the tyre'],v:[['tyre',[[315,67,''],[315,117,'']]]]},
+ {id:'fbrake',c:'Show me',q:'Show me how you’d check the front brake works.',p:['Wheel the bike forward','Squeeze the front brake – the bike stops and the lever feels firm'],v:[['bars',[[370,92,'front brake lever']]]]},
+ {id:'brakes',c:'Tell me',q:'Tell me how you’d check the brakes before starting a journey.',p:['Lever and pedal firm – not spongy','No excessive travel or play','Test gently as you move off','ABS light on the dash goes out once you’re moving'],v:[['bars',[[370,92,'lever']]],['dash',[[160,156,'ABS light']]]]},
+ {id:'kill',c:'Show me',q:'Show me how you’d check the engine cut-out switch works.',p:['Red engine stop switch on the RIGHT switchgear','Move it from RUN to OFF and back','No need for the engine to be running'],v:[['bars',[[313,112,'stop switch']]]]},
+ {id:'fog',c:'Show me',q:'Show me how you’d switch on the rear fog light (if fitted) and explain when you’d use it.',p:['The SV650 doesn’t have a rear fog light – say so','(If fitted: use when visibility is seriously reduced, generally under 100 m)'],v:[]},
+ {id:'beam',c:'Show me',q:'Show me how you’d switch from dipped to main beam and how you’d know main beam is on.',p:['Dimmer switch on the LEFT switchgear','Blue main beam light comes on in the dash'],v:[['bars',[[92,110,'dip / main']]],['dash',[[125,156,'blue = main beam']]]]},
+ // pillion / balance questions (DVSA examiner guidance lists these; usually asked at the start or the end)
+ {id:'p_law',c:'Pillion',q:'Legally, what must a motorcycle have to carry a pillion passenger?',p:['A proper passenger seat','Passenger footrests (the SV650 has both)','You must hold a full licence – not on L-plates'],v:[]},
+ {id:'p_advice',c:'Pillion',q:'In terms of safety, what would you advise a pillion passenger to wear?',p:['An approved helmet, correctly fastened','Proper protective jacket and trousers','Boots and gloves'],v:[]},
+ {id:'p_sit',c:'Pillion',q:'How should a passenger sit on the pillion seat? (How would you advise an inexperienced passenger?)',p:['Get on and off from the kerb side – and only when the rider says','Sit astride, both feet on the footrests at all times','Hold the grab rail or the rider’s waist','Sit still, look over the rider’s shoulder, no hand signals','Lean with the rider through bends – not against them'],v:[]},
+ {id:'p_adjust',c:'Pillion',q:'Before carrying a pillion, what adjustments might you make for the extra weight?',p:['Check tyre pressures to the handbook (SV650 handbook: same 33/36 psi)','Increase rear suspension preload','Re-aim the headlight so it doesn’t dazzle','Adjust the mirrors with the passenger on','Check the chain tension'],v:[]},
+ {id:'p_balance',c:'Pillion',q:'How would the balance and handling be affected if you carried a pillion passenger?',p:['Feels top-heavy, especially at low speed','Steering feels lighter','Slower acceleration – allow more for overtaking','Longer stopping distances (more in the wet)','Leans more than expected in corners'],v:[]},
+ {id:'p_other',c:'Pillion',q:'Other than a pillion, what else can affect the balance of the motorcycle?',p:['Heavy or unevenly packed luggage','Strong winds and gusts','Poor maintenance (tyres, suspension, chain)','Uneven roads – potholes, drain covers'],v:[]}
+];
+const PHOTO={src:'https://commons.wikimedia.org/wiki/Special:FilePath/SV_650_AL7.jpg?width=900',credit:'Photo: Suzuki SV 650A (2017) by Highbrow, Wikimedia Commons (free licence)',link:'https://commons.wikimedia.org/wiki/File:SV_650_AL7.jpg'};
+function figs(x){return x.v.map(([view,ms])=>'<div class="fig">'+SVG[view](ms.map(m=>mk(m[0],m[1],m[2],m[3])).join(''))+'</div>').join('')}
+function myPhoto(id){try{return localStorage.getItem('mod2photo:'+id)}catch(e){return null}}
+function qCard(x){
+  const ph=myPhoto(x.id);
+  return '<div class="card" data-id="'+x.id+'"><div class="k">'+x.c+'</div><b>'+esc(x.q)+'</b><div class="a"><ul>'+x.p.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'+figs(x)+(ph?'<img class="myph" src="'+ph+'" alt="Your photo for this question">':'')+'<div class="cardbar">'+realLinks(x)+(x.c!=='Pillion'?'<label class="ghost phbtn">📷 '+(ph?'Change':'Add')+' my photo<input type="file" accept="image/*" capture="environment" data-id="'+x.id+'" hidden></label>'+(ph?'<button type="button" class="ghost rmph" data-id="'+x.id+'">Remove</button>':''):'')+'</div></div></div>';
+}
+const SEARCH={oil:'oil level sight glass',horn:'left switchgear horn button',fluid:'brake fluid reservoir front rear',lights:'headlight tail light indicators',blight:'brake light check',chain:'chain slack adjustment',steer:'handlebars lock to lock',tyres:'tyre pressure check',fbrake:'front brake lever',brakes:'brake lever pedal check',kill:'engine kill switch right switchgear',beam:'dip main beam switch dash',fog:'switchgear'};
+function realLinks(x){if(x.c==='Pillion')return '<a class="ghost" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent('mod 2 pillion passenger questions')+'">▶ Video</a>';const q='Suzuki SV650 2017 '+(SEARCH[x.id]||'');return '<a class="ghost" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q)+'">🔎 Real photos</a><a class="ghost" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent('SV650 '+(SEARCH[x.id]||'')+' show me tell me')+'">▶ Video</a>'}
+let qFilter='all';
+function renderQs(){
+  const list=QS.filter(x=>qFilter==='all'||x.c===qFilter);
+  $('smt').innerHTML=(qFilter==='Pillion'?'':'<figure class="hero"><img src="'+PHOTO.src+'" alt="2017 Suzuki SV650 ABS" loading="lazy" onerror="this.parentNode.hidden=true"><figcaption><a href="'+PHOTO.link+'" target="_blank" rel="noopener">'+PHOTO.credit+'</a></figcaption></figure>')+list.map(qCard).join('');
+  $('smt').querySelectorAll('.card').forEach(c=>{c.onclick=e=>{if(e.target.closest('.cardbar'))return;c.classList.toggle('open')}});
+  $('smt').querySelectorAll('input[type=file]').forEach(inp=>inp.onchange=()=>savePhoto(inp.dataset.id,inp.files[0]));
+  $('smt').querySelectorAll('.rmph').forEach(b=>b.onclick=()=>{try{localStorage.removeItem('mod2photo:'+b.dataset.id)}catch(e){}renderQs();openCard(b.dataset.id)});
+}
+function openCard(id){const c=$('smt').querySelector('.card[data-id="'+id+'"]');if(c)c.classList.add('open')}
+function savePhoto(id,f){
+  if(!f)return;const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=()=>{const s=Math.min(1,900/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    try{localStorage.setItem('mod2photo:'+id,c.toDataURL('image/jpeg',.72));toast('📷 Photo saved on this phone')}catch(e){toast('Phone storage is full – remove an old photo first',true)}
+    URL.revokeObjectURL(url);renderQs();openCard(id)};
+  img.src=url;
+}
+document.querySelectorAll('#qf button').forEach(b=>b.onclick=()=>{qFilter=b.dataset.f;document.querySelectorAll('#qf button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderQs()});
+
+// ---------- test me (say the answer out loud, then tick what you got) ----------
+const QSTAT=()=>store.get('mod2qs',{});
+function pickQ(pool){const st=QSTAT();const w=pool.map(x=>{const s=st[x.id];return s?1+3*(1-s.last):4});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0)return pool[i]}return pool[0]}
+function testMe(mode){
+  let pool=QS.filter(x=>mode==='all'||(mode==='exam'?x.c!=='Pillion':x.c===mode));
+  let queue=mode==='exam'?[pickQ(pool.filter(x=>x.c==='Tell me')),pickQ(pool.filter(x=>x.c==='Show me')),pickQ(QS.filter(x=>x.c==='Pillion'))]:[pickQ(pool)];
+  const run=()=>{
+    const x=queue.shift();if(!x){$('qtest').innerHTML='<div class="qcard"><b>Done.</b> <button class="cta" type="button" id="qagain">Another round</button></div>';$('qagain').onclick=()=>testMe(mode);renderQStats();return}
+    $('qtest').innerHTML='<div class="qcard"><div class="qh">'+x.c+(mode==='exam'?' · like test day':'')+'</div><div class="qq">'+esc(x.q)+'</div><p class="fb" style="margin:0 0 10px">Say your answer out loud (or to someone), then reveal.</p><button class="cta" type="button" id="qrev">Reveal answer</button></div>';
+    $('qrev').onclick=()=>{
+      $('qtest').innerHTML='<div class="qcard"><div class="qh">'+x.c+' · tick what you said</div><div class="qq">'+esc(x.q)+'</div><div class="ticks">'+x.p.map((t,i)=>'<label class="tk"><input type="checkbox" data-i="'+i+'"><span>'+esc(t)+'</span></label>').join('')+'</div>'+figs(x)+(myPhoto(x.id)?'<img class="myph" src="'+myPhoto(x.id)+'" alt="">':'')+'<button class="cta" type="button" id="qnext" style="margin-top:10px">'+(queue.length||mode!=='exam'?'Next question ▶':'Finish')+'</button></div>';
+      $('qnext').onclick=()=>{const got=$('qtest').querySelectorAll('.tk input:checked').length,sc=got/x.p.length;const st=QSTAT();const s=st[x.id]||{n:0,sum:0};s.n++;s.sum+=sc;s.last=sc;st[x.id]=s;store.set('mod2qs',st);toast(sc>=.99?'✓ Spot on':sc>=.6?'Good – '+got+'/'+x.p.length:'Keep practising – '+got+'/'+x.p.length);if(mode!=='exam')queue.push(pickQ(pool));run()};
+    };
+  };
+  $('qtest').hidden=false;run();$('qtest').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderQStats(){const st=QSTAT();const done=QS.filter(x=>st[x.id]);if(!done.length){$('qstats').textContent='';return}const avg=Math.round(done.reduce((a,x)=>a+st[x.id].last,0)/done.length*100);const weak=QS.filter(x=>st[x.id]&&st[x.id].last<.6).map(x=>x.id);$('qstats').innerHTML='Practised '+done.length+'/'+QS.length+' questions · last-go average <b>'+avg+'%</b>'+(weak.length?' · '+weak.length+' to work on':'')}
+document.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>testMe(b.dataset.test));
+renderQs();renderQStats();
 
 // ---------- settings sheet ----------
 function openSheet(on){$('sheet').classList.toggle('on',on);$('scrim').classList.toggle('on',on)}
