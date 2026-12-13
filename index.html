@@ -85,7 +85,7 @@ a{color:#7fb0ff}
 <script>
 {
 const BB='51.98,1.05,52.11,1.33';
-const OVER=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+const OVER=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 const OSRM='https://router.project-osrm.org/route/v1/driving/';
 const STEP=30; // metres between Street View frames
 
@@ -117,34 +117,46 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 
 async function overpass(q){
   let last;
-  for(const u of OVER){
-    for(let t=0;t<2;t++){
-      try{const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q)});if(r.ok)return await r.json();last=new Error('Map server busy ('+r.status+')')}catch(e){last=e}
-      await sleep(1500);
-    }
+  for(let t=0;t<2;t++)for(const u of OVER){
+    try{
+      const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),45000);
+      const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q),signal:ctl.signal});
+      clearTimeout(to);
+      if(r.ok)return await r.json();
+      last=new Error('map server busy ('+r.status+')');
+    }catch(e){last=e}
+    await sleep(800);
   }
   throw last;
 }
-
-async function locate(p){
-  const k='mod2j:'+p.join('|');const c=store.get(k);if(c)return c;
-  const isRef=n=>/^[AM]\d+$/.test(n);
-  const s=n=>'way["highway"]['+(isRef(n)?'"ref"':'"name"')+'="'+n.replace(/"/g,'')+'"]('+BB+')';
-  let ll=null;
-  if(p.length===1){
-    const d=await overpass('[out:json][timeout:25];'+s(p[0])+';out geom;');
-    const w=d.elements.find(e=>e.geometry);if(w){const g=w.geometry[Math.floor(w.geometry.length/2)];ll=[g.lat,g.lon]}
-  }else{
-    const d=await overpass('[out:json][timeout:25];'+s(p[0])+'->.a;.a out geom;'+s(p[1])+'->.b;.b out geom;');
-    const A=[],B=[];
-    const k0=isRef(p[0])?'ref':'name';
-    for(const e of d.elements){if(!e.geometry)continue;const t=e.tags||{};const inA=t[k0]===p[0]||(k0==='ref'&&(t.ref||'').split(';').includes(p[0]));for(const g of e.geometry)(inA?A:B).push([g.lat,g.lon])}
-    let best=1e9;
-    for(const a of A)for(const b of B){const m=dist(a,b);if(m<best){best=m;ll=lerp(a,b,.5)}}
-    if(best>250)ll=null;
+const isRef=n=>/^[AM]\d+$/.test(n);
+const roadKey=t=>t||{};
+// One request for every road on the route, then find the junctions on the phone
+async function locateAll(J){
+  const out=new Array(J.length).fill(null),need=[];
+  J.forEach((p,i)=>{const c=store.get('mod2j:'+p.join('|'));if(c)out[i]=c;else need.push(i)});
+  if(!need.length)return out;
+  const names=new Set(),refs=new Set();
+  for(const i of need)for(const n of J[i])(isRef(n)?refs:names).add(n.replace(/"/g,''));
+  const esc=x=>x.replace(/[^A-Za-z0-9 '\-]/g,'.');
+  let q='[out:json][timeout:60];(';
+  if(names.size)q+='way["highway"]["name"~"^('+[...names].map(esc).join('|')+')$"]('+BB+');';
+  if(refs.size)q+='way["highway"]["ref"~"(^|;)('+[...refs].join('|')+')(;|$)"]('+BB+');';
+  q+=');out geom tags;';
+  const d=await overpass(q);
+  const byRoad={};
+  for(const e of d.elements){if(!e.geometry)continue;const t=e.tags||{};const g=e.geometry.map(x=>[x.lat,x.lon]);
+    if(t.name)(byRoad[t.name]=byRoad[t.name]||[]).push(...g);
+    for(const r of (t.ref||'').split(';'))if(r)(byRoad[r]=byRoad[r]||[]).push(...g)}
+  for(const i of need){
+    const p=J[i];let ll=null;
+    if(p.length===1){const A=byRoad[p[0]];if(A&&A.length)ll=A[Math.floor(A.length/2)]}
+    else{const A=byRoad[p[0]]||[],B=byRoad[p[1]]||[];let best=1e9;
+      for(const a of A)for(const b of B){const m=dist(a,b);if(m<best){best=m;ll=lerp(a,b,.5)}}
+      if(best>250)ll=null}
+    if(ll){store.set('mod2j:'+p.join('|'),ll);out[i]=ll}
   }
-  if(ll)store.set(k,ll);
-  return ll;
+  return out;
 }
 
 const pts=[]; // {ll,h,d}
@@ -185,18 +197,17 @@ function limitAt(p,name){
 
 async function load(){
   stop();const key=$('route').value,J=ROUTES[key];
-  $('load').disabled=true;
+  $('load').disabled=true;let stage='loading';
   try{
-    const ok=[],miss=[];
-    for(let i=0;i<J.length;i++){
-      status('Finding junction '+(i+1)+' of '+J.length+': '+J[i].join(' & '));
-      const ll=await locate(J[i]);
-      if(ll)ok.push(ll);else miss.push(J[i].join(' & '));
-    }
+    const ok=[],miss=[];stage='finding the junctions (map server)';
+    status('Finding the '+J.length+' junctions…');
+    const found=await locateAll(J);
+    found.forEach((ll,i)=>{if(ll)ok.push(ll);else miss.push(J[i].join(' & '))});
+    stage='plotting the route (route server)';
     if(ok.length<2)throw new Error('Could not find enough junctions on the map.');
     status('Plotting the route…');
     const url=OSRM+ok.map(c=>c[1].toFixed(6)+','+c[0].toFixed(6)).join(';')+'?overview=full&geometries=geojson&steps=true&continue_straight=true';
-    const r=await fetch(url);if(!r.ok)throw new Error('Route server busy, try again in a minute ('+r.status+')');
+    let r;try{r=await fetch(url)}catch(e){await sleep(1500);r=await fetch(url)}if(!r.ok)throw new Error('Route server busy, try again in a minute ('+r.status+')');
     const data=await r.json();if(!data.routes||!data.routes[0])throw new Error('No route found.');
     const route=data.routes[0];
     const geo=route.geometry.coordinates.map(c=>[c[1],c[0]]);
@@ -219,7 +230,7 @@ async function load(){
     for(let i=0;i<pts.length;i++){const j=Math.min(i+2,pts.length-1);pts[i].h=j>i?bearing(pts[i].ll,pts[j].ll):(i?pts[i-1].h:0)}
     // name per point
     for(const p of pts){let s=steps[0];for(const x of steps){if(x.at<=p.d)s=x;else break}p.road=s.name}
-    status('Loading speed limits…');
+    stage='speed limits';status('Loading speed limits…');
     try{limits=await loadLimits(geo)}catch(e){limits=[]}
     for(const p of pts)p.L=limitAt(p.ll,p.road);
     // fill short gaps
@@ -227,7 +238,7 @@ async function load(){
     drawMap(geo);
     cur=0;show();enable(true);
     status((miss.length?'Skipped (not found on the map): '+miss.join(', ')+'. ':'')+'Ready. '+(route.distance/1609).toFixed(1)+' miles, '+pts.length+' frames. Tap Ride.',false);
-  }catch(e){status((e&&e.message)||'Something went wrong. Check your signal and try again.',true)}
+  }catch(e){const m=(e&&e.message)||'';status('Failed while '+stage+': '+(/load failed|failed to fetch|network|abort/i.test(m)?'the server didn\'t answer. Wait a minute and tap Load again, or try on Wi-Fi / mobile data instead.':m),true)}
   $('load').disabled=false;
 }
 function p0(i){return pts[i].L}
