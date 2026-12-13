@@ -176,6 +176,13 @@ body.indep-on .mapwrap.pip{display:none}
 .card .k{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--vis)}
 .card .a{display:none;color:#cfe0ff;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .card.open .a{display:block}
+.fchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.fchips button{border:1px solid var(--line);background:var(--s1);border-radius:999px;padding:7px 12px;font-weight:600;font-size:13px;min-height:36px}
+.fchips button[aria-pressed="true"]{background:var(--vis);color:#111;border-color:var(--vis)}
+#pmap{height:46vh;min-height:280px;border-radius:14px;border:1px solid var(--line)}
+.plegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute);margin-top:8px}
+.plegend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+select.ghost{appearance:auto;color:var(--ink);font:600 14px Inter,sans-serif}
 .empty{color:var(--mute);text-align:center;padding:30px 10px}
 
 /* settings sheet */
@@ -288,6 +295,15 @@ body.indep-on .mapwrap.pip{display:none}
     <!-- PROGRESS -->
     <section class="view" id="v-prog" aria-label="Progress"><div class="page">
       <h2>Progress</h2><p class="lead">Saved on this phone. Rate junctions as you ride and use Quiz me – the tricky ones collect in Needs work.</p>
+      <div class="group" style="margin-top:6px">Route plan – every junction</div>
+      <select id="pRoute" class="ghost" style="width:100%;margin-bottom:8px" aria-label="Which route to show"></select>
+      <div class="fchips" id="pf" role="group" aria-label="Filter junctions">
+        <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="rb">Roundabouts</button><button type="button" data-f="bad">Needs work</button><button type="button" data-f="new">Not seen</button><button type="button" data-f="ok">Confident</button>
+      </div>
+      <div id="pmap"></div>
+      <div class="plegend"><span><i style="background:#10b981"></i>Confident</span><span><i style="background:#f59e0b"></i>Seen / OK</span><span><i style="background:#ef4444"></i>Needs work</span><span><i style="background:#94a3b8"></i>Not seen yet</span></div>
+      <p class="lead" id="pcount" style="margin:8px 0 0"></p>
+      <ol class="jlist" id="plist" style="margin-top:8px"></ol>
       <div id="prog"></div>
     </div></section>
 
@@ -315,7 +331,7 @@ body.indep-on .mapwrap.pip{display:none}
   <div class="row" style="display:block"><div class="t"><b>Pace</b><span>Time on each Street View frame</span></div>
     <div class="seg" id="pace"><button type="button" data-v="6000">Very slow</button><button type="button" data-v="4000">Slow</button><button type="button" data-v="2800">Normal</button><button type="button" data-v="1800">Fast</button></div></div>
   <label class="row"><div class="t"><b>Stop before each junction</b><span>Pauses on the approach so you can run your checks</span></div><input type="checkbox" class="sw" id="jpause"></label>
-  <label class="row"><div class="t"><b>Skip long straights</b><span>Moves faster where nothing is happening</span></div><input type="checkbox" class="sw" id="skip"></label>
+  <label class="row"><div class="t"><b>Speed up on straights</b><span>Moves quickly on open road and slows right down for junctions and roundabouts</span></div><input type="checkbox" class="sw" id="skip"></label>
   <label class="row"><div class="t"><b>Independent riding section</b><span>About 10 minutes of each route with no turn-by-turn – directions given in a series, like the test</span></div><input type="checkbox" class="sw" id="indOn"></label>
   <label class="row"><div class="t"><b>Quiz me</b><span>Speed limit, signal and lifesaver questions at junctions</span></div><input type="checkbox" class="sw" id="quizOn"></label>
   <label class="row"><div class="t"><b>Examiner voice</b><span>Spoken directions, like the earpiece (captions always show)</span></div><input type="checkbox" class="sw" id="voice"></label>
@@ -328,10 +344,10 @@ body.indep-on .mapwrap.pip{display:none}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="routes.js?v=20"></script>
+<script src="routes.js?v=21"></script>
 <script>
 {
-const BUILD=20;
+const BUILD=21;
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const R2=Math.PI/180;
@@ -819,7 +835,13 @@ async function play(){
     const p=pts[cur];const nx=nextT(p);const dTo=nx?Math.max(0,nx.at-p.d):1e9;
     let limChange=false;for(let i=cur+1;i<pts.length&&pts[i].d-p.d<250;i++)if(pts[i].L!==p.L){limChange=true;break}
     const exNear=exs.some(e=>p.d>e.d-250&&p.d<e.d+150);
-    let n=(S.skip&&dTo>350&&!limChange&&!exNear&&!p.park)?3:1;
+    // pace: quick on open road, slow through junctions and roundabouts
+    const busy=limChange||exNear||p.park||p.rb||inInd(p.d)&&dTo<250;
+    let n=1,dw=1;
+    if(p.rb||dTo<60){dw=1.45}
+    else if(dTo<180){dw=1.25}
+    else if(S.skip&&!busy&&dTo>650){n=5;dw=.55}
+    else if(S.skip&&!busy&&dTo>380){n=3;dw=.7}
     let target=Math.min(pts.length-1,cur+n);
     const jp=S.jpause&&nx&&nx.type!=='arrive'&&!paused.has(nx.at)&&p.d<nx.at-150&&pts[target].d>=nx.at-150;
     if(jp){let i=cur+1;while(i<target&&pts[i].d<nx.at-150)i++;target=i}
@@ -830,7 +852,7 @@ async function play(){
     if(speaking)await speaking;   // never talk over / cut off the examiner
     if(jp){paused.add(nx.at);stop();$('go').classList.add('on');return}
     if(timer!==tok)return;
-    await sleep(S.pace*(dTo<200?1.2:1));
+    await sleep(S.pace*dw);
   }
 }
 function finish(){
@@ -847,7 +869,7 @@ $('swap').onclick=()=>{$('swap').dataset.auto='';setMapFull(false)};
 document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||!pts.length)return;if(e.key===' '){e.preventDefault();play()}if(e.key==='ArrowRight'){stop();go(cur+1)}if(e.key==='ArrowLeft'){stop();go(cur-1)}});
 
 // ---------- tabs ----------
-function setTab(t){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));if(t==='prog')renderProgress();if(t==='ride'&&map)setTimeout(()=>map.invalidateSize(),50)}
+function setTab(t){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));if(t==='prog'){renderProgress();renderPlan()}if(t==='ride'&&map)setTimeout(()=>map.invalidateSize(),50)}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
 
 // ---------- routes list ----------
@@ -898,6 +920,55 @@ function renderProgress(){
   $('prog').querySelectorAll('li[data-r]').forEach(li=>li.onclick=async()=>{const r=li.dataset.r,at=+li.dataset.at;if(r!==key)await loadRoute(r);const n=T.findIndex(t=>Math.abs(t.at-at)<5);toTurn(n<0?0:n)});
   $('reset').onclick=()=>{if(confirm('Clear all rides, quiz scores and junction ratings?')){store.set('mod2hist',{});store.set('mod2junc',{});renderProgress();renderRoutes();if(T.length){renderTurns();markRail();T.forEach((_,n)=>paintJ(n))}}};
 }
+
+
+// ---------- whole-network junction index (all routes) ----------
+let JIDX=null;
+function buildIndex(){
+  if(JIDX||!PRE)return JIDX;JIDX={};
+  for(const [k,R] of Object.entries(PRE.routes)){
+    let acc=0;const st=[];
+    for(const leg of R.legs)for(const x of leg.steps){const t=x.maneuver.type;if(!(t==='arrive'&&leg!==R.legs[R.legs.length-1])&&!(t==='depart'&&st.length))st.push({at:acc,type:t,mod:x.maneuver.modifier||'',exit:x.maneuver.exit,name:x.name||'',ref:x.ref||'',loc:[x.maneuver.location[1],x.maneuver.location[0]]});acc+=x.distance}
+    let tt=st.filter(s=>!/new name|continue|depart|exit roundabout|exit rotary|notification|arrive/.test(s.type));
+    tt=tt.filter((s,i)=>!(i&&s.at-tt[i-1].at<12&&s.type===tt[i-1].type));
+    tt.forEach((t,i)=>{
+      if(isRb(t)){const ex=st.slice(st.indexOf(t)+1).find(x=>/^exit (roundabout|rotary)/.test(x.type));if(ex&&ex.name)t.name=ex.name}
+      const jk=jkey(t);
+      if(!JIDX[jk])JIDX[jk]={k:jk,loc:t.loc,rb:isRb(t),routes:[],label:(isRb(t)?(t.exit?'Roundabout – '+ORD[t.exit]+' exit':'Roundabout'):(t.type==='end of road'?'End of road – '+side(t.mod):side(t.mod)?'Turn '+side(t.mod):t.type==='merge'||t.type==='on ramp'?'Join '+(t.ref||'main road'):'Junction'))+(t.name?' onto '+t.name:'')};
+      JIDX[jk].routes.push({route:k,at:t.at});
+    });
+  }
+  return JIDX;
+}
+function stateOf(jk){const j=J()[jk];if(!j||(!j.seen&&!j.qn&&!j.conf))return'new';if(j.conf===1||(j.qn&&j.qok/j.qn<.7))return'bad';if(j.conf===3||(j.qn>=3&&j.qok/j.qn>=.9))return'ok';return'mid'}
+const SCOL={ok:'#10b981',mid:'#f59e0b',bad:'#ef4444',new:'#94a3b8'};
+let pmap=null,player=null,pFilter='all';
+function renderPlan(){
+  const IDX=buildIndex();if(!IDX)return;
+  const sel=$('pRoute');
+  if(!sel.options.length){sel.innerHTML='<option value="">All routes</option>'+Object.keys(ROUTES).map(k=>'<option value="'+esc(k)+'">'+esc(k.replace(/^2026 list – /,''))+'</option>').join('');sel.onchange=renderPlan}
+  const rsel=sel.value;
+  if(!pmap){pmap=L.map('pmap',{zoomControl:true});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(pmap)}
+  if(player)player.remove();player=L.layerGroup().addTo(pmap);
+  const keys=rsel?[rsel]:Object.keys(PRE.routes);
+  const bounds=[];
+  keys.forEach(k=>{const g=PRE.routes[k]&&PRE.routes[k].geo;if(g){L.polyline(g,{color:rsel?'#3b82f6':'#64748b',weight:rsel?5:3,opacity:rsel?.85:.35}).addTo(player);bounds.push(...g)}});
+  let list=Object.values(IDX).filter(j=>!rsel||j.routes.some(r=>r.route===rsel));
+  const all=list.length;
+  list=list.filter(j=>{const st=stateOf(j.k);return pFilter==='all'||(pFilter==='rb'&&j.rb)||(pFilter==='bad'&&st==='bad')||(pFilter==='new'&&st==='new')||(pFilter==='ok'&&st==='ok')});
+  const order={bad:0,new:1,mid:2,ok:3};list.sort((a,b)=>order[stateOf(a.k)]-order[stateOf(b.k)]||b.rb-a.rb);
+  list.forEach(j=>{const st=stateOf(j.k);const m=L.circleMarker(j.loc,{radius:j.rb?8:6,color:'#111',weight:1.5,fillColor:SCOL[st],fillOpacity:.95}).addTo(player);
+    m.bindPopup('<b>'+esc(j.label)+'</b><br><button type="button" class="cta" style="margin-top:6px;min-height:36px;padding:6px 10px" data-jk="'+esc(j.k)+'">Practise this</button>');
+    m.on('popupopen',e=>{const b=e.popup.getElement().querySelector('[data-jk]');if(b)b.onclick=()=>practise(j)})});
+  if(bounds.length)pmap.fitBounds(bounds,{padding:[14,14]});
+  const counts={ok:0,mid:0,bad:0,new:0};Object.values(IDX).filter(j=>!rsel||j.routes.some(r=>r.route===rsel)).forEach(j=>counts[stateOf(j.k)]++);
+  $('pcount').innerHTML=all+' junctions'+(rsel?' on this route':' across all routes')+' · <span style="color:#10b981">'+counts.ok+' confident</span> · <span style="color:#f59e0b">'+counts.mid+' seen</span> · <span style="color:#ef4444">'+counts.bad+' need work</span> · '+counts.new+' not seen';
+  $('plist').innerHTML=list.slice(0,60).map(j=>{const st=stateOf(j.k),r=J()[j.k]||{};return '<li data-jk="'+esc(j.k)+'" class="'+(st==='ok'?'ok':st==='bad'?'bad':'')+'"><span class="ji" style="background:'+SCOL[st]+'">'+(j.rb?'⟳':'↱')+'</span><span style="flex:1"><b>'+esc(j.label)+'</b><small>'+({ok:'Confident',mid:'Seen',bad:'Needs work',new:'Not seen yet'})[st]+(r.qn?' · quiz '+Math.round(r.qok/r.qn*100)+'%':'')+' · on '+j.routes.length+' route'+(j.routes.length>1?'s':'')+'</small></span><span>'+(['','😬','🙂','😎'][r.conf||0])+'</span></li>'}).join('')+(list.length>60?'<li style="cursor:default">…and '+(list.length-60)+' more – zoom the map or pick a route</li>':'');
+  $('plist').querySelectorAll('li[data-jk]').forEach(li=>li.onclick=()=>practise(IDX[li.dataset.jk]));
+  setTimeout(()=>pmap.invalidateSize(),60);
+}
+async function practise(j){const r=(j.routes.find(r=>r.route===key)||j.routes[0]);if(r.route!==key)await loadRoute(r.route);else setTab('ride');const n=T.findIndex(t=>Math.abs(t.at-r.at)<30);toTurn(n<0?0:n)}
+document.querySelectorAll('#pf button').forEach(b=>b.onclick=()=>{pFilter=b.dataset.f;document.querySelectorAll('#pf button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderPlan()});
 
 // ---------- show me tell me ----------
 function smtRender(list){$('smt').innerHTML=list.map(x=>'<div class="card" tabindex="0" role="button"><div class="k">'+x[0]+'</div><b>'+esc(x[1])+'</b><div class="a">'+esc(x[2])+'</div></div>').join('');$('smt').querySelectorAll('.card').forEach(c=>{const t=()=>c.classList.toggle('open');c.onclick=t;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}})}
