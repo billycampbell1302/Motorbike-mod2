@@ -51,7 +51,7 @@ a{color:#7fb0ff}
 </head>
 <body>
 <h1>Ipswich Mod 2 Ride</h1>
-<p class="sub">Ride the sample Ipswich test routes in Street View with speed limits, mirror and lifesaver prompts at every junction.</p>
+<p class="sub">Ride sample Ipswich test routes in Street View with speed limits, mirror and lifesaver prompts at every junction. Bike routes 1–3 are the 2021 Mod 2 routes; the newer car test routes from the same centre use the same roads.</p>
 
 <div class="top">
   <select id="route" aria-label="Route"></select>
@@ -89,11 +89,21 @@ const OVER=['https://overpass-api.de/api/interpreter','https://overpass.kumi.sys
 const OSRM='https://router.project-osrm.org/route/v1/driving/';
 const STEP=30; // metres between Street View frames
 
+const chain=r=>[['Wentworth Road'],...r.slice(1).map((x,i)=>[r[i],x]),['Wentworth Road']];
 const ROUTES={
-'Route 1 – Nacton Rd, Cliff Lane, town':[['Wentworth Road'],['Central Avenue','Ransomes Way'],['Ransomes Way','Nacton Road'],['Nacton Road','Landseer Road'],['Landseer Road','Clapgate Lane'],['Clapgate Lane','Cliff Lane'],['Cliff Lane','Lee Road'],['Severn Road','Derwent Road'],['Derwent Road','Mersey Road'],['Cliff Lane','Holywells Road'],['Holywells Road','Duke Street'],['Duke Street','Back Hamlet'],['Back Hamlet','Foxhall Road'],['Foxhall Road','Derby Road'],['Derby Road','Felixstowe Road'],['Ransomes Road','Nacton Road'],['Nacton Road','Bluestems Road'],['Wentworth Road']],
-'Route 2 – A14 and Felixstowe Rd':[['Wentworth Road'],['The Havens'],['Felixstowe Road','Murrells Road'],['Felixstowe Road','Pretyman Road'],['Pretyman Road','Locarno Road'],['Felixstowe Road','Murray Road'],['Murray Road','Nacton Road'],['Nacton Road','Bluestems Road'],['Wentworth Road']],
+'Route 1 – Nacton Rd, Cliff Lane, town':[['Wentworth Road'],['Central Avenue','Ransomes Way'],['Ransomes Way','Nacton Road'],['Nacton Road','Landseer Road'],['Landseer Road','Clapgate Lane'],['Clapgate Lane','Cliff Lane'],['Cliff Lane','Lee Road'],['Severn Road','Derwent Road'],['Derwent Road','Mersey Road'],['Cliff Lane','Holywells Road'],['Holywells Road','Duke Street'],['Duke Street','Back Hamlet'],['Back Hamlet','Foxhall Road'],['Foxhall Road','Derby Road'],['Derby Road','Felixstowe Road'],['Ransomes Road','Nacton Road'],['Nacton Road','Bluestem Road'],['Wentworth Road']],
+'Route 2 – A14 and Felixstowe Rd':[['Wentworth Road'],['The Havens'],['Felixstowe Road','Murrells Road'],['Felixstowe Road','Pretyman Road'],['Pretyman Road','Locarno Road'],['Felixstowe Road','Murray Road'],['Murray Road','Nacton Road'],['Nacton Road','Bluestem Road'],['Wentworth Road']],
 'Route 3 – Bixley, Foxhall, Woodbridge Rd':[['Wentworth Road'],['Ransomes Way','Felixstowe Road'],['Bixley Road','Ashdown Way'],['Ashdown Way','Arundel Way'],['Arundel Way','Wimborne Avenue'],['Arundel Way','Foxhall Road'],['Foxhall Road','Parliament Road'],['Freehold Road','Britannia Road'],['Spring Road','Cauldwell Hall Road'],['Cauldwell Hall Road','Woodbridge Road'],['Woodbridge Road East','Heath Road'],['Heath Road','Bixley Road'],['Bixley Road','Felixstowe Road'],['Ransomes Way','Felixstowe Road'],['Wentworth Road']],
-'Start & finish loop – roundabouts by the centre':[['Wentworth Road'],['Central Avenue','Ransomes Way'],['Ransomes Way','Nacton Road'],['Nacton Road','Bluestems Road'],['Bluestems Road','Central Avenue'],['Wentworth Road']]
+"Car route 1 (newer) \u2013 Bixley, Arundel Way, A12/A14":chain(["Central Avenue", "Ransomes Way", "Felixstowe Road", "Bixley Road", "Ashdown Way", "Arundel Way", "Penshurst Road", "Wareham Avenue", "Foxhall Road", "A12", "A14", "The Havens"]),
+"Car route 2 (newer) \u2013 A14/A12, Foxhall Rd":chain(["Bluestem Road", "The Havens", "A14", "A12", "Foxhall Road", "Arundel Way", "Cuckfield Avenue", "Penshurst Road", "Ashdown Way", "Bixley Road", "Felixstowe Road", "Ransomes Way", "Central Avenue"]),
+"Car route 3 (newer) \u2013 Hatfield Rd, Newton Rd, A14":chain(["Bluestem Road", "Nacton Road", "Hatfield Road", "Felixstowe Road", "Newton Road", "Foxhall Road", "Bixley Road", "Penshurst Road", "Broke Hall Gardens", "Cobham Road", "Lindbergh Road", "A14", "Murrells Road", "Ransomes Way", "Central Avenue"]),
+"Car route 4 (newer) \u2013 A14 west, Princethorpe Rd":chain(["Central Avenue", "Ransomes Way", "Murrells Road", "Felixstowe Road", "A14", "Nacton Road", "Lindbergh Road", "Cobham Road", "Bixley Road", "Princethorpe Road", "Foxhall Road", "Newton Road", "Hatfield Road", "Nacton Road", "Bluestem Road"]),
+"Car route 5 (newer) \u2013 Bishops Hill, Spring Rd, Woodbridge Rd":chain(["Central Avenue", "Bluestem Road", "Nacton Road", "Murray Road", "Nacton Road", "Bishops Hill", "Cavendish Street", "Alan Road", "Foxhall Road", "Cauldwell Hall Road", "Spring Road", "Warwick Road", "Woodbridge Road", "Rushmere Road", "Colchester Road", "Woodbridge Road", "Heath Road", "Bixley Road", "Felixstowe Road", "Ransomes Way", "Central Avenue"]),
+"Car route 6 (newer) \u2013 Lindbergh Rd, Nacton village":chain(["Bluestem Road", "Nacton Road", "Lindbergh Road", "Campbell Road", "Lindbergh Road", "Cobham Road", "Felixstowe Road", "Murrells Road", "Pine Drive", "Murrells Road", "Felixstowe Road", "Ipswich Road", "The Havens"]),
+"Car route 7 (newer) \u2013 A12, Kesgrave, Heath Rd":chain(["Bluestem Road", "The Havens", "A14", "A12", "Foxhall Road", "Bell Lane", "Penzance Road", "Padstow Road", "Penzance Road", "Main Road", "Woodbridge Road", "Glenavon Road", "Melbourne Road", "Adelaide Road", "Heath Road", "Bixley Road", "Penshurst Road", "St Augustine's Road", "Bridport Avenue", "Ashdown Way", "Bixley Road", "Felixstowe Road", "Ransomes Way", "Central Avenue"]),
+"Car route 8 (newer) \u2013 town centre, Fore Hamlet":chain(["Central Avenue", "Ransomes Way", "Felixstowe Road", "Bixley Road", "Princethorpe Road", "Bixley Road", "Heath Road", "Woodbridge Road", "Spring Road", "Warwick Road", "Woodbridge Road", "Belvedere Road", "Tuddenham Road", "Hervey Street", "Norfolk Road", "Suffolk Road", "Cemetery Road", "Christchurch Street", "Woodbridge Road", "Argyle Street", "Grimwade Street", "Fore Hamlet", "Bishops Hill", "Nacton Road", "Bluestem Road"]),
+"Car route 10 (newer) \u2013 Nacton Rd, Clapgate Lane":chain(["Bluestem Road", "Nacton Road", "Clapgate Lane", "Felixstowe Road", "Ransomes Way", "Central Avenue"]),
+'Start & finish loop – roundabouts by the centre':[['Wentworth Road'],['Central Avenue','Ransomes Way'],['Ransomes Way','Nacton Road'],['Nacton Road','Bluestem Road'],['Bluestem Road','Central Avenue'],['Wentworth Road']]
 };
 
 const $=id=>document.getElementById(id);
@@ -118,7 +128,8 @@ async function overpass(q){
 
 async function locate(p){
   const k='mod2j:'+p.join('|');const c=store.get(k);if(c)return c;
-  const s=n=>'way["highway"]["name"="'+n.replace(/"/g,'')+'"]('+BB+')';
+  const isRef=n=>/^[AM]\d+$/.test(n);
+  const s=n=>'way["highway"]['+(isRef(n)?'"ref"':'"name"')+'="'+n.replace(/"/g,'')+'"]('+BB+')';
   let ll=null;
   if(p.length===1){
     const d=await overpass('[out:json][timeout:25];'+s(p[0])+';out geom;');
@@ -126,7 +137,8 @@ async function locate(p){
   }else{
     const d=await overpass('[out:json][timeout:25];'+s(p[0])+'->.a;.a out geom;'+s(p[1])+'->.b;.b out geom;');
     const A=[],B=[];
-    for(const e of d.elements){if(!e.geometry)continue;const n=e.tags&&e.tags.name;for(const g of e.geometry)(n===p[0]?A:B).push([g.lat,g.lon])}
+    const k0=isRef(p[0])?'ref':'name';
+    for(const e of d.elements){if(!e.geometry)continue;const t=e.tags||{};const inA=t[k0]===p[0]||(k0==='ref'&&(t.ref||'').split(';').includes(p[0]));for(const g of e.geometry)(inA?A:B).push([g.lat,g.lon])}
     let best=1e9;
     for(const a of A)for(const b of B){const m=dist(a,b);if(m<best){best=m;ll=lerp(a,b,.5)}}
     if(best>250)ll=null;
