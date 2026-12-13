@@ -320,10 +320,10 @@ button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px s
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="routes.js?v=18"></script>
+<script src="routes.js?v=19"></script>
 <script>
 {
-const BUILD=18;
+const BUILD=19;
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const R2=Math.PI/180;
@@ -585,7 +585,7 @@ function askQuiz(s){
 // ---------- map ----------
 const LCOL=L=>L===20?'#10b981':L===30?'#3b82f6':L===40?'#a855f7':L===50?'#f59e0b':(L===60||L==='NSL')?'#f97316':L===70?'#ef4444':'#94a3b8';
 function drawMap(geo){
-  if(!map){map=L.map('map',{zoomControl:false,attributionControl:true});L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(map)}
+  if(!map){map=L.map('map',{zoomControl:false,attributionControl:true});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map)}
   if(layer)layer.remove();layer=L.layerGroup().addTo(map);
   let run=[pts[0].ll],col=LCOL(pts[0].L);
   for(let i=1;i<pts.length;i++){const c=LCOL(pts[i].L);run.push(pts[i].ll);if(c!==col||i===pts.length-1){L.polyline(run,{color:'#0b0f14',weight:10,opacity:.35}).addTo(layer);L.polyline(run,{color:col,weight:6}).addTo(layer);run=[pts[i].ll];col=c}}
@@ -885,7 +885,7 @@ $('upd').onclick=async()=>{try{const r=await navigator.serviceWorker?.getRegistr
 // ---------- start ----------
 (async()=>{
   const P=await prebuilt();
-  $('about').innerHTML='Build '+BUILD+(P&&P.built?' · route data '+new Date(P.built).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')+'<br>Routes are unofficial – from published Ipswich test route lists – and examiners vary them. Speed limits come from OpenStreetMap and can be wrong or out of date: always ride to the real signs. Street View © Google · Map © OpenStreetMap, CARTO.';
+  $('about').innerHTML='Build '+BUILD+(P&&P.built?' · route data '+new Date(P.built).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')+'<br>Routes are unofficial – from published Ipswich test route lists – and examiners vary them. Speed limits come from OpenStreetMap and can be wrong or out of date: always ride to the real signs. Street View © Google · Map © OpenStreetMap contributors.';
   renderRoutes();renderProgress();
   const last=store.get('mod2last',null);if(last&&ROUTES[last])$('blank').querySelector('p').insertAdjacentHTML('afterend','<p><button class="ghost" type="button" id="resume">↻ Carry on with '+esc(last.replace(/^2026 list – /,''))+'</button></p>');
   if($('resume'))$('resume').onclick=()=>loadRoute(last);
