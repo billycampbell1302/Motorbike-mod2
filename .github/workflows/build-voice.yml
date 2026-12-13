@@ -1,0 +1,57 @@
+name: Build examiner voice
+
+on:
+  push:
+    branches: [main]
+    paths: ['tools/voice-lines.tsv', '.github/workflows/build-voice.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-voice
+  cancel-in-progress: true
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Piper (neural text-to-speech)
+        run: |
+          pip install piper-tts==1.2.0
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p models
+          base=https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB
+          for v in northern_english_male/medium/en_GB-northern_english_male-medium alan/medium/en_GB-alan-medium southern_english_female/low/en_GB-southern_english_female-low; do
+            n=$(basename $v)
+            curl -sSL -o models/$n.onnx "$base/$v.onnx"
+            curl -sSL -o models/$n.onnx.json "$base/$v.onnx.json"
+          done
+          ls -la models
+      - name: Record the lines
+        run: |
+          set -e
+          for pair in "m:en_GB-northern_english_male-medium" "a:en_GB-alan-medium" "f:en_GB-southern_english_female-low"; do
+            tag=${pair%%:*}; model=${pair#*:}
+            mkdir -p audio/$tag
+            while IFS=$'\t' read -r key text; do
+              [ -z "$key" ] && continue
+              echo "$text" | piper --model models/$model.onnx --length_scale 1.08 --sentence_silence 0.25 --output_file /tmp/$key.wav
+              ffmpeg -y -loglevel error -i /tmp/$key.wav -af "adelay=150,loudnorm=I=-16:TP=-1.5" -ac 1 -ar 22050 -codec:a libmp3lame -b:a 64k audio/$tag/$key.mp3
+            done < tools/voice-lines.tsv
+          done
+          du -sh audio
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add audio
+          git diff --cached --quiet || git commit -m "Record examiner voice clips"
+          git pull --rebase -q origin main
+          git push
