@@ -416,7 +416,7 @@ function show(){
   let ahead=null;for(let i=cur+1;i<pts.length&&pts[i].d-p.d<120;i++){if(pts[i].L!=null&&pts[i].L!==p.L){ahead=pts[i].L;break}}
   let c;
   const ex=exAt(p.d);
-  if(p.d<45)c={title:'Moving off',level:'now',out:['First gear, rear brake on','Mirrors, then LIFESAVER RIGHT','Signal only if it helps someone','Smooth clutch, feet up together – no wobbles or paddling']};
+  if(p.d<45)c={title:'Leaving the test centre',level:'now',out:['Examiner: “When you’re ready, ride out of the car park and turn…” – listen for the direction','First gear, rear brake on – mirrors, then LIFESAVER RIGHT before moving off','Walking pace through the car park: smooth clutch, feet up together, no paddling','At the car park exit: stop or give way, look right, left, right – lifesaver on the side you turn']};
   else if(ex)c=ex;
   else if(prev&&p.d-prev.at<70&&prev.type!=='arrive'&&(side(prev.mod)||/roundabout|rotary/.test(prev.type)))c={title:'After the junction',level:'warn',out:['CANCEL YOUR INDICATOR – the bike won’t do it for you','Rear observation (mirrors)','Back up to the limit promptly if safe']};
   else c=checksFor(nx,dTo,ahead,p.L);

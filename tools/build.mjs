@@ -70,8 +70,23 @@ function meetings(a, b) {
 }
 function mid(a) { const L = (byRoad[a] || []).flat(); return L.length ? L[Math.floor(L.length / 2)] : null; }
 
-const START = mid('Wentworth Road');
-const result = { built: new Date().toISOString(), routes: {} };
+// the test centre itself (DVSA building / car park on Wentworth Road)
+let START = mid('Wentworth Road');
+try {
+  const tc = await overpass('[out:json][timeout:60];nwr["name"~"driving test|DVSA|Driver and Vehicle Standards",i](' + BB + ');out center tags;');
+  const hits = tc.elements.map(e => ({ ll: e.center ? [e.center.lat, e.center.lon] : [e.lat, e.lon], name: e.tags && e.tags.name, type: e.type, tags: e.tags }));
+  console.log('Test centre candidates:', JSON.stringify(hits));
+  const w = START;
+  const best = hits.filter(h => h.ll[0] && dist(h.ll, w) < 1500).sort((a, b) => dist(a.ll, w) - dist(b.ll, w))[0];
+  if (best) START = best.ll;
+  // nearest car park / service road to the centre = where you start
+  const cp = await overpass('[out:json][timeout:60];(way["amenity"="parking"](around:120,' + START[0] + ',' + START[1] + ');way["highway"="service"](around:80,' + START[0] + ',' + START[1] + '););out center tags;');
+  const c = cp.elements.filter(e => e.center).map(e => ({ ll: [e.center.lat, e.center.lon], t: e.tags })).sort((a, b) => dist(a.ll, START) - dist(b.ll, START))[0];
+  console.log('Test centre:', JSON.stringify(best), 'car park:', JSON.stringify(c));
+  if (c) START = c.ll;
+} catch (e) { console.log('test centre lookup failed', e.message); }
+console.log('START', START);
+const result = { built: new Date().toISOString(), start: START, routes: {} };
 const allLimitsBox = [90, 180, -90, -180];
 
 for (const [key, J] of Object.entries(ROUTES)) {
