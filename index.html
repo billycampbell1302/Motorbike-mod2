@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Ipswich Mod 2 Ride</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#10151c;--panel:#18202b;--ink:#e9eef4;--mute:#97a3b3;--line:#2b3644;--blue:#1d6fe0;--amber:#ffb020;--red:#e0241b;--green:#22b26b;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Source Sans 3",system-ui,-apple-system,sans-serif}
+body{padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left))}
+h1{font:700 26px/1.05 "Barlow Condensed",sans-serif;margin:12px 0 4px}
+.sub{margin:0 0 10px;color:var(--mute);font-size:14px}
+button,select{font:600 16px "Source Sans 3",sans-serif;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px;cursor:pointer}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button:disabled{opacity:.4}
+button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stage{position:relative;margin-top:10px;border-radius:12px;overflow:hidden;background:#000;height:52vh;min-height:280px}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.hud{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.road{background:rgba(10,14,20,.82);padding:6px 10px;border-radius:8px;font-weight:700;max-width:70%}
+.sign{width:64px;height:64px;border-radius:50%;background:#fff;border:7px solid var(--red);color:#111;display:grid;place-items:center;font:700 26px "Barlow Condensed",sans-serif;flex:none}
+.sign.nsl{border-color:#fff;background:#fff;position:relative;overflow:hidden}
+.sign.nsl::after{content:"";position:absolute;width:120%;height:9px;background:#111;transform:rotate(-45deg)}
+.sign.unk{border-color:var(--mute);font-size:13px;text-align:center;line-height:1.05;color:#333}
+.next{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(10,14,20,.86);border-radius:10px;padding:8px 12px;display:flex;gap:12px;align-items:center}
+.arrow{font:700 30px "Barlow Condensed",sans-serif;width:40px;text-align:center;flex:none}
+.dist{font:700 22px "Barlow Condensed",sans-serif;color:var(--amber);flex:none}
+.what{font-weight:600}
+.checks{margin-top:10px;border-radius:12px;padding:12px 14px;background:var(--panel);border-left:6px solid var(--blue)}
+.checks.warn{border-left-color:var(--amber)}
+.checks.now{border-left-color:var(--red)}
+.checks h2{font:700 20px "Barlow Condensed",sans-serif;margin:0 0 4px}
+.checks ul{margin:0;padding-left:20px}
+.checks li{margin:2px 0}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.ctrl label{color:var(--mute);font-size:14px}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;width:0;background:var(--blue)}
+#map{height:240px;border-radius:12px;margin-top:10px}
+.status{color:var(--mute);font-size:14px;margin:8px 0}
+.err{color:#ff8a80}
+.foot{color:var(--mute);font-size:13px;margin:14px 0 24px}
+a{color:#7fb0ff}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<h1>Ipswich Mod 2 Ride</h1>
+<p class="sub">Ride the sample Ipswich test routes in Street View with speed limits, mirror and lifesaver prompts at every junction.</p>
+
+<div class="top">
+  <select id="route" aria-label="Route"></select>
+  <button id="load" class="pri" type="button">Load route</button>
+</div>
+<p class="status" id="status">Pick a route and tap Load route. The first load takes about a minute while it finds each junction.</p>
+
+<div class="stage" id="stage">
+  <iframe id="sv" title="Street View" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+  <div class="hud"><div class="road" id="road">–</div><div class="sign unk" id="sign">Limit<br>?</div></div>
+  <div class="next"><div class="arrow" id="arrow">↑</div><div class="dist" id="dist"></div><div class="what" id="what">Load a route to start</div></div>
+</div>
+
+<div class="checks" id="checks"><h2 id="ctitle">Checks</h2><ul id="clist"><li>Your prompts appear here as you ride.</li></ul></div>
+
+<div class="ctrl">
+  <button id="back" type="button" disabled>⏮ Junction</button>
+  <button id="prev" type="button" disabled>◀</button>
+  <button id="play" type="button" class="pri" disabled>▶ Ride</button>
+  <button id="next" type="button" disabled>▶</button>
+  <button id="fwd" type="button" disabled>Junction ⏭</button>
+  <label>Speed <select id="pace"><option value="4000">Slow</option><option value="2500" selected>Normal</option><option value="1500">Fast</option></select></label>
+  <a id="gm" href="#" target="_blank" rel="noopener">Open in Google Maps</a>
+</div>
+<div class="prog"><i id="bar"></i></div>
+<div id="map"></div>
+
+<p class="foot">Routes are unofficial (from 2021) and examiners vary them. Speed limits come from OpenStreetMap and can be missing or out of date, so always read the real signs. Routing: OSRM. Map data © OpenStreetMap contributors. Street View © Google.</p>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+{
+const BB='51.98,1.05,52.11,1.33';
+const OVER=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+const OSRM='https://router.project-osrm.org/route/v1/driving/';
+const STEP=30; // metres between Street View frames
+
+const ROUTES={
+'Route 1 – Nacton Rd, Cliff Lane, town':[['Wentworth Road'],['Central Avenue','Ransomes Way'],['Ransomes Way','Nacton Road'],['Nacton Road','Landseer Road'],['Landseer Road','Clapgate Lane'],['Clapgate Lane','Cliff Lane'],['Cliff Lane','Lee Road'],['Severn Road','Derwent Road'],['Derwent Road','Mersey Road'],['Cliff Lane','Holywells Road'],['Holywells Road','Duke Street'],['Duke Street','Back Hamlet'],['Back Hamlet','Foxhall Road'],['Foxhall Road','Derby Road'],['Derby Road','Felixstowe Road'],['Ransomes Road','Nacton Road'],['Nacton Road','Bluestems Road'],['Wentworth Road']],
+'Route 2 – A14 and Felixstowe Rd':[['Wentworth Road'],['The Havens'],['Felixstowe Road','Murrells Road'],['Felixstowe Road','Pretyman Road'],['Pretyman Road','Locarno Road'],['Felixstowe Road','Murray Road'],['Murray Road','Nacton Road'],['Nacton Road','Bluestems Road'],['Wentworth Road']],
+'Route 3 – Bixley, Foxhall, Woodbridge Rd':[['Wentworth Road'],['Ransomes Way','Felixstowe Road'],['Bixley Road','Ashdown Way'],['Ashdown Way','Arundel Way'],['Arundel Way','Wimborne Avenue'],['Arundel Way','Foxhall Road'],['Foxhall Road','Parliament Road'],['Freehold Road','Britannia Road'],['Spring Road','Cauldwell Hall Road'],['Cauldwell Hall Road','Woodbridge Road'],['Woodbridge Road East','Heath Road'],['Heath Road','Bixley Road'],['Bixley Road','Felixstowe Road'],['Ransomes Way','Felixstowe Road'],['Wentworth Road']],
+'Start & finish loop – roundabouts by the centre':[['Wentworth Road'],['Central Avenue','Ransomes Way'],['Ransomes Way','Nacton Road'],['Nacton Road','Bluestems Road'],['Bluestems Road','Central Avenue'],['Wentworth Road']]
+};
+
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const R2=Math.PI/180;
+const dist=(a,b)=>{const x=(b[1]-a[1])*R2*Math.cos((a[0]+b[0])/2*R2),y=(b[0]-a[0])*R2;return Math.hypot(x,y)*6371000};
+const bearing=(a,b)=>{const p1=a[0]*R2,p2=b[0]*R2,dl=(b[1]-a[1])*R2;const y=Math.sin(dl)*Math.cos(p2),x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);return (Math.atan2(y,x)/R2+360)%360};
+const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const status=(t,err)=>{$('status').textContent=t;$('status').className='status'+(err?' err':'')};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+async function overpass(q){
+  let last;
+  for(const u of OVER){
+    for(let t=0;t<2;t++){
+      try{const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q)});if(r.ok)return await r.json();last=new Error('Map server busy ('+r.status+')')}catch(e){last=e}
+      await sleep(1500);
+    }
+  }
+  throw last;
+}
+
+async function locate(p){
+  const k='mod2j:'+p.join('|');const c=store.get(k);if(c)return c;
+  const s=n=>'way["highway"]["name"="'+n.replace(/"/g,'')+'"]('+BB+')';
+  let ll=null;
+  if(p.length===1){
+    const d=await overpass('[out:json][timeout:25];'+s(p[0])+';out geom;');
+    const w=d.elements.find(e=>e.geometry);if(w){const g=w.geometry[Math.floor(w.geometry.length/2)];ll=[g.lat,g.lon]}
+  }else{
+    const d=await overpass('[out:json][timeout:25];'+s(p[0])+'->.a;.a out geom;'+s(p[1])+'->.b;.b out geom;');
+    const A=[],B=[];
+    for(const e of d.elements){if(!e.geometry)continue;const n=e.tags&&e.tags.name;for(const g of e.geometry)(n===p[0]?A:B).push([g.lat,g.lon])}
+    let best=1e9;
+    for(const a of A)for(const b of B){const m=dist(a,b);if(m<best){best=m;ll=lerp(a,b,.5)}}
+    if(best>250)ll=null;
+  }
+  if(ll)store.set(k,ll);
+  return ll;
+}
+
+const pts=[]; // {ll,h,d}
+let steps=[],limits=[],cur=0,timer=null,map,line,dot;
+
+function parseLimit(v){
+  if(!v)return null;v=String(v).toLowerCase();
+  if(v.includes('nsl_dual')||v.includes('motorway'))return 70;
+  if(v.includes('nsl')||v==='national')return 'NSL';
+  const m=v.match(/(\d+)/);if(!m)return null;
+  let n=+m[1];if(!v.includes('mph')&&n>70)n=Math.round(n/1.609);return n;
+}
+
+async function loadLimits(coords){
+  let s=90,w=180,n=-90,e=-180;for(const c of coords){s=Math.min(s,c[0]);n=Math.max(n,c[0]);w=Math.min(w,c[1]);e=Math.max(e,c[1])}
+  const bb=[s-.003,w-.003,n+.003,e+.003].map(x=>x.toFixed(5)).join(',');
+  const d=await overpass('[out:json][timeout:40];way["highway"]["maxspeed"]('+bb+');out geom tags;');
+  const segs=[];
+  for(const x of d.elements){if(!x.geometry)continue;const L=parseLimit(x.tags.maxspeed);if(!L)continue;const g=x.geometry.map(q=>[q.lat,q.lon]);for(let i=1;i<g.length;i++)segs.push({a:g[i-1],b:g[i],L,name:x.tags.name||''})}
+  return segs;
+}
+
+function segDist(p,a,b){
+  const k=Math.cos(p[0]*R2);const ax=a[1]*k,ay=a[0],bx=b[1]*k,by=b[0],px=p[1]*k,py=p[0];
+  const dx=bx-ax,dy=by-ay;let t=((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1);t=Math.max(0,Math.min(1,t));
+  return Math.hypot(px-(ax+t*dx),py-(ay+t*dy))*R2*6371000;
+}
+
+function limitAt(p,name){
+  let best=null,bd=18;
+  for(const s of limits){
+    if(Math.abs(s.a[0]-p[0])>.0015&&Math.abs(s.b[0]-p[0])>.0015)continue;
+    let m=segDist(p,s.a,s.b);if(name&&s.name&&s.name!==name)m+=10;
+    if(m<bd){bd=m;best=s.L}
+  }
+  return best;
+}
+
+async function load(){
+  stop();const key=$('route').value,J=ROUTES[key];
+  $('load').disabled=true;
+  try{
+    const ok=[],miss=[];
+    for(let i=0;i<J.length;i++){
+      status('Finding junction '+(i+1)+' of '+J.length+': '+J[i].join(' & '));
+      const ll=await locate(J[i]);
+      if(ll)ok.push(ll);else miss.push(J[i].join(' & '));
+    }
+    if(ok.length<2)throw new Error('Could not find enough junctions on the map.');
+    status('Plotting the route…');
+    const url=OSRM+ok.map(c=>c[1].toFixed(6)+','+c[0].toFixed(6)).join(';')+'?overview=full&geometries=geojson&steps=true&continue_straight=true';
+    const r=await fetch(url);if(!r.ok)throw new Error('Route server busy, try again in a minute ('+r.status+')');
+    const data=await r.json();if(!data.routes||!data.routes[0])throw new Error('No route found.');
+    const route=data.routes[0];
+    const geo=route.geometry.coordinates.map(c=>[c[1],c[0]]);
+    // flatten steps with cumulative start distance
+    steps=[];let acc=0;
+    for(const leg of route.legs)for(const st of leg.steps){
+      const t=st.maneuver.type;
+      if(!(t==='arrive'&&leg!==route.legs[route.legs.length-1])&&!(t==='depart'&&steps.length))steps.push({at:acc,type:t,mod:st.maneuver.modifier||'',exit:st.maneuver.exit,name:st.name||st.ref||'',ref:st.ref||'',loc:[st.maneuver.location[1],st.maneuver.location[0]]});
+      acc+=st.distance;
+    }
+    // sample geometry every STEP metres
+    pts.length=0;let d=0,carry=0;
+    for(let i=1;i<geo.length;i++){
+      const a=geo[i-1],b=geo[i],L=dist(a,b);if(!L)continue;
+      let t=carry;
+      while(t<=L){pts.push({ll:lerp(a,b,t/L),d:d+t});t+=STEP}
+      carry=t-L;d+=L;
+    }
+    pts.push({ll:geo[geo.length-1],d});
+    for(let i=0;i<pts.length;i++){const j=Math.min(i+2,pts.length-1);pts[i].h=j>i?bearing(pts[i].ll,pts[j].ll):(i?pts[i-1].h:0)}
+    // name per point
+    for(const p of pts){let s=steps[0];for(const x of steps){if(x.at<=p.d)s=x;else break}p.road=s.name}
+    status('Loading speed limits…');
+    try{limits=await loadLimits(geo)}catch(e){limits=[]}
+    for(const p of pts)p.L=limitAt(p.ll,p.road);
+    // fill short gaps
+    for(let i=1;i<pts.length;i++)if(p0(i)==null&&pts[i-1].L!=null&&pts[i].road===pts[i-1].road)pts[i].L=pts[i-1].L;
+    drawMap(geo);
+    cur=0;show();enable(true);
+    status((miss.length?'Skipped (not found on the map): '+miss.join(', ')+'. ':'')+'Ready. '+(route.distance/1609).toFixed(1)+' miles, '+pts.length+' frames. Tap Ride.',false);
+  }catch(e){status((e&&e.message)||'Something went wrong. Check your signal and try again.',true)}
+  $('load').disabled=false;
+}
+function p0(i){return pts[i].L}
+
+function drawMap(geo){
+  if(!map){map=L.map('map',{zoomControl:false,attributionControl:true});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map)}
+  if(line)line.remove();if(dot)dot.remove();
+  line=L.polyline(geo,{color:'#1d6fe0',weight:5}).addTo(map);
+  dot=L.circleMarker(geo[0],{radius:8,color:'#fff',weight:3,fillColor:'#e0241b',fillOpacity:1}).addTo(map);
+  map.fitBounds(line.getBounds(),{padding:[16,16]});
+}
+
+const ARROW={left:'←','sharp left':'↰','slight left':'↖',right:'→','sharp right':'↱','slight right':'↗',straight:'↑',uturn:'↶'};
+function side(mod){return mod.includes('left')?'left':mod.includes('right')?'right':''}
+
+function describe(s){
+  const to=s.name?' onto '+s.name:'';
+  switch(s.type){
+    case 'roundabout':case 'rotary':case 'roundabout turn':return 'Roundabout: take exit '+(s.exit||'?')+to;
+    case 'exit roundabout':case 'exit rotary':return 'Leave the roundabout'+to;
+    case 'merge':case 'on ramp':return 'Join'+(s.ref?' the '+s.ref:to)+' – merge';
+    case 'off ramp':return 'Take the slip road off'+to;
+    case 'end of road':return 'End of road: turn '+side(s.mod)+to;
+    case 'fork':return 'Keep '+side(s.mod)+to;
+    case 'arrive':return 'Back at the test centre';
+    case 'new name':case 'continue':return 'Continue'+to;
+    default:return 'Turn '+(s.mod||'')+to;
+  }
+}
+
+function checksFor(s,dTo,limitAhead,curL){
+  const sd=side(s.mod),rb=/roundabout|rotary/.test(s.type)&&s.type!=='exit roundabout';
+  const out=[];let level='',title='Ride';
+  if(s.type==='arrive'&&dTo<120){title='Arriving';out.push('Mirrors, signal into the test centre, lifesaver before turning in','Stop where the examiner asks, neutral, engine off');return{title,out,level:'warn'}}
+  if(dTo>200){
+    title='Ride';
+    out.push('Ride up to the limit where safe – don’t hold back','Keep a 2-second gap, more in the wet','Centre of your lane, scan ahead and mirrors every few seconds');
+  }else if(dTo>60){
+    level='warn';title='Approaching – Mirrors, Signal, Position';
+    if(rb){
+      const ex=s.exit||0;
+      if(sd==='left'){out.push('Left lane','Mirrors, then signal LEFT on approach')}
+      else if(sd==='right'){out.push('Right lane (check road markings)','Mirrors, then signal RIGHT on approach')}
+      else out.push('Usually the left lane (check the markings)','No signal on approach');
+      out.push('Slow early in the right gear, look RIGHT for traffic');
+      if(ex)out.push('You want exit '+ex);
+    }else if(s.type==='merge'||s.type==='on ramp'){out.push('Build speed on the slip road to match traffic','Mirrors, signal RIGHT','Pick your gap early – don’t stop unless you must')}
+    else if(sd==='right'){out.push('Mirrors: centre and RIGHT','Signal RIGHT','Position just left of the centre line','Slow down early, select gear')}
+    else if(sd==='left'){out.push('Mirrors: centre and LEFT','Signal LEFT','Keep to the left part of your lane','Slow down early, select gear')}
+    else out.push('Check mirrors','Read the road signs and lane markings');
+    if(s.type==='end of road')out.push('Be ready to stop at the line');
+  }else{
+    level='now';title='Junction – Lifesaver, Look';
+    if(rb){out.push('Look RIGHT – give way to traffic on the roundabout');if(sd==='right')out.push('On the roundabout: signal LEFT after the exit before yours','LIFESAVER LEFT before you exit');else if(!sd)out.push('Signal LEFT after passing the exit before yours','LIFESAVER LEFT before you exit');else out.push('LIFESAVER LEFT before you exit')}
+    else if(s.type==='merge'||s.type==='on ramp')out.push('LIFESAVER RIGHT before merging','Merge smoothly at traffic speed');
+    else if(sd==='right')out.push('LIFESAVER RIGHT before you turn','Look for oncoming traffic and pedestrians','Don’t cut the corner');
+    else if(sd==='left')out.push('LIFESAVER LEFT before you turn – cyclists!','Watch for pedestrians crossing the side road');
+    else out.push('Look both ways at the junction');
+    if(s.type==='end of road')out.push('Look right, left, right again – stop if you can’t see');
+  }
+  if(limitAhead!=null&&limitAhead!==curL)out.unshift('Speed limit changes to '+(limitAhead==='NSL'?'national speed limit':limitAhead+' mph')+' ahead – mirrors, then adjust');
+  return{title,out,level};
+}
+
+function show(){
+  const p=pts[cur];if(!p)return;
+  const h=Math.round(p.h);
+  $('sv').src='https://maps.google.com/maps?q=&layer=c&cbll='+p.ll[0].toFixed(6)+','+p.ll[1].toFixed(6)+'&cbp=11,'+h+',0,0,0&output=svembed';
+  $('gm').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+p.ll[0].toFixed(6)+','+p.ll[1].toFixed(6)+'&heading='+h;
+  $('road').textContent=p.road||'Unnamed road';
+  const sg=$('sign');sg.className='sign';
+  if(p.L==='NSL'){sg.classList.add('nsl');sg.textContent=''}else if(p.L){sg.textContent=p.L}else{sg.classList.add('unk');sg.innerHTML='Limit<br>?'}
+  // next manoeuvre and previous one
+  const nx=steps.find(s=>s.at>p.d+1&&s.type!=='new name'&&s.type!=='continue')||steps[steps.length-1];
+  const prev=[...steps].reverse().find(s=>s.at<=p.d&&s.type!=='depart'&&s.type!=='new name'&&s.type!=='continue');
+  const dTo=Math.max(0,nx.at-p.d);
+  $('arrow').textContent=/roundabout|rotary/.test(nx.type)?'⟳':(ARROW[nx.mod]||'↑');
+  $('dist').textContent=dTo>=1000?(dTo/1609).toFixed(1)+' mi':Math.round(dTo/10)*10+' m';
+  $('what').textContent=describe(nx);
+  // limit ahead within 120m
+  let ahead=null;for(let i=cur+1;i<pts.length&&pts[i].d-p.d<120;i++){if(pts[i].L!=null&&pts[i].L!==p.L){ahead=pts[i].L;break}}
+  let c;
+  if(p.d<45)c={title:'Moving off',level:'now',out:['Mirrors, then LIFESAVER RIGHT before moving off','Signal only if it helps someone','Smooth clutch, no wobbles']};
+  else if(prev&&p.d-prev.at<70&&prev.type!=='arrive'&&(side(prev.mod)||/roundabout|rotary/.test(prev.type)))c={title:'After the junction',level:'warn',out:['CANCEL YOUR INDICATOR','Check mirrors','Get back up to the speed limit if safe']};
+  else c=checksFor(nx,dTo,ahead,p.L);
+  $('checks').className='checks'+(c.level?' '+c.level:'');
+  $('ctitle').textContent=c.title;
+  $('clist').innerHTML='';for(const t of c.out){const li=document.createElement('li');li.textContent=t;$('clist').appendChild(li)}
+  $('bar').style.width=(cur/(pts.length-1)*100)+'%';
+  if(dot){dot.setLatLng(p.ll)}
+}
+
+function go(i){cur=Math.max(0,Math.min(pts.length-1,i));show()}
+function jump(dir){
+  const p=pts[cur];const turns=steps.filter(s=>s.type!=='new name'&&s.type!=='continue'&&s.type!=='depart');
+  const t=dir>0?turns.find(s=>s.at>p.d+STEP*3):[...turns].reverse().find(s=>s.at<p.d-STEP*5);
+  if(!t){go(dir>0?pts.length-1:0);return}
+  const target=t.at-(dir>0?180:180);let i=pts.findIndex(q=>q.d>=target);if(i<0)i=0;go(i);
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ Ride'}
+function play(){
+  if(timer){stop();return}
+  $('play').textContent='❚❚ Pause';
+  timer=setInterval(()=>{if(cur>=pts.length-1){stop();return}go(cur+1)},+$('pace').value);
+}
+function enable(on){for(const id of ['back','prev','play','next','fwd'])$(id).disabled=!on}
+
+$('route').innerHTML=Object.keys(ROUTES).map(k=>'<option>'+k.replace(/&/g,'&amp;')+'</option>').join('');
+$('load').addEventListener('click',load);
+$('play').addEventListener('click',play);
+$('prev').addEventListener('click',()=>{stop();go(cur-1)});
+$('next').addEventListener('click',()=>{stop();go(cur+1)});
+$('back').addEventListener('click',()=>{stop();jump(-1)});
+$('fwd').addEventListener('click',()=>{stop();jump(1)});
+$('pace').addEventListener('change',()=>{if(timer){stop();play()}});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key===' '){e.preventDefault();play()}if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+}
+</script>
+</body>
+</html>
