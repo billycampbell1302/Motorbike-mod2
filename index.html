@@ -57,7 +57,7 @@ a{color:#7fb0ff}
   <select id="route" aria-label="Route"></select>
   <button id="load" class="pri" type="button">Load route</button>
 </div>
-<p class="status" id="status">Pick a route and tap Load route. The first load takes about a minute while it finds each junction.</p>
+<p class="status" id="status">Pick a route and tap Load route. Routes load instantly once the route file has been built.</p>
 
 <div class="stage" id="stage">
   <iframe id="sv" title="Street View" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
@@ -79,9 +79,10 @@ a{color:#7fb0ff}
 <div class="prog"><i id="bar"></i></div>
 <div id="map"></div>
 
-<p class="foot">Routes are unofficial (from 2021) and examiners vary them. Speed limits come from OpenStreetMap and can be missing or out of date, so always read the real signs. Routing: OSRM. Map data © OpenStreetMap contributors. Street View © Google.</p>
+<p class="foot">Routes are unofficial (bike routes from 2021, car routes from the same centre from 2024–26 lists) and examiners vary them. Speed limits come from OpenStreetMap and can be missing or out of date, so always read the real signs. Routing: OSRM. Map data © OpenStreetMap contributors. Street View © Google.</p>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="routes.js"></script>
 <script>
 {
 const BB='51.98,1.05,52.11,1.33';
@@ -89,22 +90,9 @@ const OVER=['https://overpass-api.de/api/interpreter','https://overpass.private.
 const OSRM='https://router.project-osrm.org/route/v1/driving/';
 const STEP=30; // metres between Street View frames
 
-const chain=r=>[['Wentworth Road'],...r.slice(1).map((x,i)=>[r[i],x]),['Wentworth Road']];
-const ROUTES={
-'Route 1 – Nacton Rd, Cliff Lane, town':[['Wentworth Road'],['Central Avenue','Ransomes Way'],['Ransomes Way','Nacton Road'],['Nacton Road','Landseer Road'],['Landseer Road','Clapgate Lane'],['Clapgate Lane','Cliff Lane'],['Cliff Lane','Lee Road'],['Severn Road','Derwent Road'],['Derwent Road','Mersey Road'],['Cliff Lane','Holywells Road'],['Holywells Road','Duke Street'],['Duke Street','Back Hamlet'],['Back Hamlet','Foxhall Road'],['Foxhall Road','Derby Road'],['Derby Road','Felixstowe Road'],['Ransomes Road','Nacton Road'],['Nacton Road','Bluestem Road'],['Wentworth Road']],
-'Route 2 – A14 and Felixstowe Rd':[['Wentworth Road'],['The Havens'],['Felixstowe Road','Murrells Road'],['Felixstowe Road','Pretyman Road'],['Pretyman Road','Locarno Road'],['Felixstowe Road','Murray Road'],['Murray Road','Nacton Road'],['Nacton Road','Bluestem Road'],['Wentworth Road']],
-'Route 3 – Bixley, Foxhall, Woodbridge Rd':[['Wentworth Road'],['Ransomes Way','Felixstowe Road'],['Bixley Road','Ashdown Way'],['Ashdown Way','Arundel Way'],['Arundel Way','Wimborne Avenue'],['Arundel Way','Foxhall Road'],['Foxhall Road','Parliament Road'],['Freehold Road','Britannia Road'],['Spring Road','Cauldwell Hall Road'],['Cauldwell Hall Road','Woodbridge Road'],['Woodbridge Road East','Heath Road'],['Heath Road','Bixley Road'],['Bixley Road','Felixstowe Road'],['Ransomes Way','Felixstowe Road'],['Wentworth Road']],
-"Car route 1 (newer) \u2013 Bixley, Arundel Way, A12/A14":chain(["Central Avenue", "Ransomes Way", "Felixstowe Road", "Bixley Road", "Ashdown Way", "Arundel Way", "Penshurst Road", "Wareham Avenue", "Foxhall Road", "A12", "A14", "The Havens"]),
-"Car route 2 (newer) \u2013 A14/A12, Foxhall Rd":chain(["Bluestem Road", "The Havens", "A14", "A12", "Foxhall Road", "Arundel Way", "Cuckfield Avenue", "Penshurst Road", "Ashdown Way", "Bixley Road", "Felixstowe Road", "Ransomes Way", "Central Avenue"]),
-"Car route 3 (newer) \u2013 Hatfield Rd, Newton Rd, A14":chain(["Bluestem Road", "Nacton Road", "Hatfield Road", "Felixstowe Road", "Newton Road", "Foxhall Road", "Bixley Road", "Penshurst Road", "Broke Hall Gardens", "Cobham Road", "Lindbergh Road", "A14", "Murrells Road", "Ransomes Way", "Central Avenue"]),
-"Car route 4 (newer) \u2013 A14 west, Princethorpe Rd":chain(["Central Avenue", "Ransomes Way", "Murrells Road", "Felixstowe Road", "A14", "Nacton Road", "Lindbergh Road", "Cobham Road", "Bixley Road", "Princethorpe Road", "Foxhall Road", "Newton Road", "Hatfield Road", "Nacton Road", "Bluestem Road"]),
-"Car route 5 (newer) \u2013 Bishops Hill, Spring Rd, Woodbridge Rd":chain(["Central Avenue", "Bluestem Road", "Nacton Road", "Murray Road", "Nacton Road", "Bishops Hill", "Cavendish Street", "Alan Road", "Foxhall Road", "Cauldwell Hall Road", "Spring Road", "Warwick Road", "Woodbridge Road", "Rushmere Road", "Colchester Road", "Woodbridge Road", "Heath Road", "Bixley Road", "Felixstowe Road", "Ransomes Way", "Central Avenue"]),
-"Car route 6 (newer) \u2013 Lindbergh Rd, Nacton village":chain(["Bluestem Road", "Nacton Road", "Lindbergh Road", "Campbell Road", "Lindbergh Road", "Cobham Road", "Felixstowe Road", "Murrells Road", "Pine Drive", "Murrells Road", "Felixstowe Road", "Ipswich Road", "The Havens"]),
-"Car route 7 (newer) \u2013 A12, Kesgrave, Heath Rd":chain(["Bluestem Road", "The Havens", "A14", "A12", "Foxhall Road", "Bell Lane", "Penzance Road", "Padstow Road", "Penzance Road", "Main Road", "Woodbridge Road", "Glenavon Road", "Melbourne Road", "Adelaide Road", "Heath Road", "Bixley Road", "Penshurst Road", "St Augustine's Road", "Bridport Avenue", "Ashdown Way", "Bixley Road", "Felixstowe Road", "Ransomes Way", "Central Avenue"]),
-"Car route 8 (newer) \u2013 town centre, Fore Hamlet":chain(["Central Avenue", "Ransomes Way", "Felixstowe Road", "Bixley Road", "Princethorpe Road", "Bixley Road", "Heath Road", "Woodbridge Road", "Spring Road", "Warwick Road", "Woodbridge Road", "Belvedere Road", "Tuddenham Road", "Hervey Street", "Norfolk Road", "Suffolk Road", "Cemetery Road", "Christchurch Street", "Woodbridge Road", "Argyle Street", "Grimwade Street", "Fore Hamlet", "Bishops Hill", "Nacton Road", "Bluestem Road"]),
-"Car route 10 (newer) \u2013 Nacton Rd, Clapgate Lane":chain(["Bluestem Road", "Nacton Road", "Clapgate Lane", "Felixstowe Road", "Ransomes Way", "Central Avenue"]),
-'Start & finish loop – roundabouts by the centre':[['Wentworth Road'],['Central Avenue','Ransomes Way'],['Ransomes Way','Nacton Road'],['Nacton Road','Bluestem Road'],['Bluestem Road','Central Avenue'],['Wentworth Road']]
-};
+const ROUTES=window.ROUTES||{};
+let PRE=null;
+async function prebuilt(){if(PRE)return PRE;try{const r=await fetch('data/routes.json?v='+Date.now());if(r.ok){const t=await r.text();PRE=JSON.parse(t)}}catch(e){}return PRE}
 
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -197,7 +185,12 @@ async function load(){
   stop();const key=$('route').value,J=ROUTES[key];
   $('load').disabled=true;let stage='loading';
   try{
-    const ok=[],miss=[];stage='finding the junctions (map server)';
+    let route,geo,miss=[],pre=null;
+    status('Loading route…');
+    const P=await prebuilt();
+    if(P&&P.routes&&P.routes[key]){pre=P.routes[key];route=pre;geo=pre.geo;miss=pre.miss||[]}
+    else{
+    const ok=[];stage='finding the junctions (map server)';
     status('Finding the '+J.length+' junctions…');
     const found=await locateAll(J);
     found.forEach((ll,i)=>{if(ll)ok.push(ll);else miss.push(J[i].join(' & '))});
@@ -206,9 +199,10 @@ async function load(){
     status('Plotting the route…');
     const url=OSRM+ok.map(c=>c[1].toFixed(6)+','+c[0].toFixed(6)).join(';')+'?overview=full&geometries=geojson&steps=true&continue_straight=true';
     let r;try{r=await fetch(url)}catch(e){await sleep(1500);r=await fetch(url)}if(!r.ok)throw new Error('Route server busy, try again in a minute ('+r.status+')');
-    const data=await r.json();if(!data.routes||!data.routes[0])throw new Error('No route found.');
-    const route=data.routes[0];
-    const geo=route.geometry.coordinates.map(c=>[c[1],c[0]]);
+    let data;try{data=JSON.parse(await r.text())}catch(e){throw new Error('route server sent a bad reply, try again in a minute')}if(!data.routes||!data.routes[0])throw new Error('No route found.');
+    route=data.routes[0];
+    geo=route.geometry.coordinates.map(c=>[c[1],c[0]]);
+    }
     // flatten steps with cumulative start distance
     steps=[];let acc=0;
     for(const leg of route.legs)for(const st of leg.steps){
@@ -229,14 +223,15 @@ async function load(){
     // name per point
     for(const p of pts){let s=steps[0];for(const x of steps){if(x.at<=p.d)s=x;else break}p.road=s.name}
     stage='speed limits';status('Loading speed limits…');
-    try{limits=await loadLimits(geo)}catch(e){limits=[]}
+    if(pre&&P.limits){limits=P.limits.map(x=>({a:[x[0],x[1]],b:[x[2],x[3]],L:parseLimit(x[4]),name:x[5]})).filter(x=>x.L)}
+    else{try{limits=await loadLimits(geo)}catch(e){limits=[]}}
     for(const p of pts)p.L=limitAt(p.ll,p.road);
     // fill short gaps
     for(let i=1;i<pts.length;i++)if(p0(i)==null&&pts[i-1].L!=null&&pts[i].road===pts[i-1].road)pts[i].L=pts[i-1].L;
     drawMap(geo);
     cur=0;show();enable(true);
     status((miss.length?'Skipped (not found on the map): '+miss.join(', ')+'. ':'')+'Ready. '+(route.distance/1609).toFixed(1)+' miles, '+pts.length+' frames. Tap Ride.',false);
-  }catch(e){const m=(e&&e.message)||'';status('Failed while '+stage+': '+(/load failed|failed to fetch|network|abort/i.test(m)?'the server didn\'t answer. Wait a minute and tap Load again, or try on Wi-Fi / mobile data instead.':m),true)}
+  }catch(e){const m=(e&&e.message)||'';status('Failed while '+stage+': '+(/load failed|failed to fetch|network|abort|expected pattern|clone/i.test(m)?'the server didn\'t answer. Wait a minute and tap Load again, or try on Wi-Fi / mobile data instead.':m),true)}
   $('load').disabled=false;
 }
 function p0(i){return pts[i].L}

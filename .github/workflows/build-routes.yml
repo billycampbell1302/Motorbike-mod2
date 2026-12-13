@@ -1,0 +1,33 @@
+name: Build route data
+
+on:
+  push:
+    branches: [main]
+    paths: ['routes.js', 'tools/build.mjs', '.github/workflows/build-routes.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-routes
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Work out junctions, routes and speed limits
+        run: node tools/build.mjs
+      - name: Save the result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add data/routes.json
+          git diff --cached --quiet || git commit -m "Update pre-built route data"
+          git push
