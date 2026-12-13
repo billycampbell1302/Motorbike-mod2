@@ -119,9 +119,7 @@ async function overpass(q){
   let last;
   for(let t=0;t<2;t++)for(const u of OVER){
     try{
-      const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),45000);
-      const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q),signal:ctl.signal});
-      clearTimeout(to);
+      const r=await Promise.race([fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),45000))]);
       if(r.ok)return await r.json();
       last=new Error('map server busy ('+r.status+')');
     }catch(e){last=e}
