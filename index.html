@@ -21,7 +21,7 @@ button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:
 .top{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .stage{position:relative;margin-top:10px;border-radius:12px;overflow:hidden;background:#000;height:52vh;min-height:280px}
 .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.hud{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.hud{position:absolute;left:10px;right:10px;top:10px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
 .road{background:rgba(10,14,20,.82);padding:6px 10px;border-radius:8px;font-weight:700;max-width:70%}
 .sign{width:64px;height:64px;border-radius:50%;background:#fff;border:7px solid var(--red);color:#111;display:grid;place-items:center;font:700 26px "Barlow Condensed",sans-serif;flex:none}
 .sign.nsl{border-color:#fff;background:#fff;position:relative;overflow:hidden}
@@ -52,8 +52,9 @@ a{color:#7fb0ff}
 .seg button[aria-pressed="true"]{background:var(--blue);color:#fff}
 .tog{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:40px;font-weight:600;font-size:15px}
 .tog input{width:20px;height:20px;accent-color:var(--blue)}
-.hud,.next,.quiz{z-index:1001}
-.stage #map{position:absolute;inset:0;height:auto;margin:0;border-radius:0}
+.hud,.next,.quiz,.jgo{z-index:1001}
+.jgo{position:absolute;left:50%;transform:translateX(-50%);bottom:84px;box-shadow:0 4px 14px rgba(0,0,0,.5);max-width:92%}
+.stage #map{position:absolute!important;inset:0;height:auto;margin:0;border-radius:0}
 body.m-street #map,body.m-street .legend{display:none}
 body.m-plan .stage iframe{visibility:hidden}
 body.m-plan .stage{height:62vh}
@@ -111,6 +112,7 @@ details.box summary{font:700 19px "Barlow Condensed",sans-serif;cursor:pointer;m
   <iframe id="sv" title="Street View" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
   <div class="hud"><div class="road" id="road">–</div><div class="sign unk" id="sign">Limit<br>?</div></div>
   <div class="quiz" id="qbox" role="dialog" aria-modal="true" aria-labelledby="qh"><h3 id="qh">What do you do here?</h3><div id="qbody"></div><div class="fb" id="qfb"></div><button type="button" class="pri" id="qgo" hidden>Continue ▶</button></div>
+  <button type="button" class="pri jgo" id="jgo" hidden>Read the checks below, then tap to go ▶</button>
   <div class="next"><div class="arrow" id="arrow">↑</div><div class="dist" id="dist"></div><div class="what" id="what">Load a route to start</div></div>
 </div>
 
@@ -122,7 +124,9 @@ details.box summary{font:700 19px "Barlow Condensed",sans-serif;cursor:pointer;m
   <button id="play" type="button" class="pri" disabled>▶ Ride</button>
   <button id="next" type="button" disabled>▶</button>
   <button id="fwd" type="button" disabled>Junction ⏭</button>
-  <label>Speed <select id="pace"><option value="4000">Slow</option><option value="2500" selected>Normal</option><option value="1500">Fast</option></select></label>
+  <label>Pace <select id="pace"><option value="6000">Very slow</option><option value="4000" selected>Slow</option><option value="2800">Normal</option><option value="1800">Fast</option></select></label>
+  <label class="tog"><input type="checkbox" id="jpause" checked> ⏸ Stop at each junction</label>
+  <label class="tog"><input type="checkbox" id="skip" checked> ⏩ Skip long straights</label>
   <a id="gm" href="#" target="_blank" rel="noopener">Open in Google Maps</a>
 </div>
 <div class="prog"><i id="bar"></i></div>
@@ -211,7 +215,7 @@ function parseLimit(v){
   if(v.includes('nsl_dual')||v.includes('motorway'))return 70;
   if(v.includes('nsl')||v==='national')return 'NSL';
   const m=v.match(/(\d+)/);if(!m)return null;
-  let n=+m[1];if(!v.includes('mph')&&n>70)n=Math.round(n/1.609);return n;
+  let n=+m[1];if(!v.includes('mph')&&n>70)n=Math.round(n/1.609);return n<20?null:n;
 }
 
 async function loadLimits(coords){
@@ -287,7 +291,7 @@ async function load(){
     // fill short gaps
     for(let i=1;i<pts.length;i++)if(p0(i)==null&&pts[i-1].L!=null&&pts[i].road===pts[i-1].road)pts[i].L=pts[i-1].L;
     drawMap(geo);
-    cur=0;asked=new Set();spoken=new Set();quizScore={ok:0,n:0};results={};buildCard();planExercises();show();enable(true);updScore();
+    cur=0;paused=new Set();asked=new Set();spoken=new Set();quizScore={ok:0,n:0};results={};buildCard();planExercises();show();enable(true);updScore();
     status((miss.length?'Skipped (not found on the map): '+miss.join(', ')+'. ':'')+'Ready. '+(route.distance/1609).toFixed(1)+' miles, '+pts.length+' frames. Tap Ride.',false);
   }catch(e){const m=(e&&e.message)||'';status('Failed while '+stage+': '+(/load failed|failed to fetch|network|abort|expected pattern|clone/i.test(m)?'the server didn\'t answer. Wait a minute and tap Load again, or try on Wi-Fi / mobile data instead.':m),true)}
   $('load').disabled=false;
@@ -341,7 +345,7 @@ function side(mod){return mod.includes('left')?'left':mod.includes('right')?'rig
 function describe(s){
   const to=s.name?' onto '+s.name:'';
   switch(s.type){
-    case 'roundabout':case 'rotary':case 'roundabout turn':return 'Roundabout: take exit '+(s.exit||'?')+to;
+    case 'roundabout':case 'rotary':case 'roundabout turn':return 'Roundabout: '+(s.exit?'take exit '+s.exit:(side(s.mod)?'go '+side(s.mod):'straight on'))+to;
     case 'exit roundabout':case 'exit rotary':return 'Leave the roundabout'+to;
     case 'merge':case 'on ramp':return 'Join'+(s.ref?' the '+s.ref:to)+' – merge';
     case 'off ramp':return 'Take the slip road off'+to;
@@ -430,11 +434,33 @@ function jump(dir){
   if(!t){go(dir>0?pts.length-1:0);return}
   const target=t.at-(dir>0?180:180);let i=pts.findIndex(q=>q.d>=target);if(i<0)i=0;go(i);
 }
-function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ Ride'}
-function play(){
+let svWait=null,paused=new Set();
+$('sv').addEventListener('load',()=>{if(svWait){svWait();svWait=null}});
+function svLoaded(){return Promise.race([new Promise(r=>svWait=r),sleep(7000)])}
+function stop(){timer=null;$('play').textContent='▶ Ride';$('jgo').hidden=true}
+async function play(){
   if(timer){stop();return}
-  $('play').textContent='❚❚ Pause';
-  timer=setInterval(()=>{if(cur>=pts.length-1){stop();finish();return}const q=quizDue(cur+1);go(cur+1);if(q){stop();askQuiz(q)}},+$('pace').value);
+  const tok={};timer=tok;$('play').textContent='❚❚ Pause';$('jgo').hidden=true;
+  while(timer===tok){
+    if(cur>=pts.length-1){stop();finish();return}
+    const p=pts[cur],T=TURNS();
+    const nx=T.find(t=>t.at>p.d+1);const dTo=nx?nx.at-p.d:1e9;
+    const limChange=(()=>{for(let i=cur+1;i<pts.length&&pts[i].d-p.d<250;i++)if(pts[i].L!==p.L)return true;return false})();
+    const exNear=exs.some(e=>p.d>e.d-250&&p.d<e.d+150);
+    // on long straights move 3 frames at a time, near anything important one at a time
+    let n=($('skip').checked&&dTo>350&&!limChange&&!exNear)?3:1;
+    let target=Math.min(pts.length-1,cur+n);
+    // stop a short way before each junction so you can read the checks
+    const jp=$('jpause').checked&&nx&&nx.type!=='arrive'&&!paused.has(nx.at)&&pts[target].d>=nx.at-150;
+    if(jp){let i=cur+1;while(i<target&&pts[i].d<nx.at-150)i++;target=i}
+    let q=null;for(let i=cur+1;i<=target&&!q;i++)q=quizDue(i);
+    go(target);
+    if(q){stop();askQuiz(q);return}
+    if(jp){paused.add(nx.at);timer=null;$('play').textContent='▶ Ride';$('jgo').hidden=false;$('jgo').focus();return}
+    await svLoaded();
+    if(timer!==tok)return;
+    await sleep(+$('pace').value*(dTo<200?1.25:1));
+  }
 }
 function enable(on){for(const id of ['back','prev','play','next','fwd'])$(id).disabled=!on}
 
@@ -496,7 +522,7 @@ function answersFor(s){
   const sd=side(s.mod),rb=/roundabout|rotary/.test(s.type);
   const Q=[];
   if(rb){
-    Q.push({q:'Which lane on approach? (exit '+(s.exit||'?')+')',o:['Left','Right'],a:sd==='right'?'Right':'Left',why:sd==='right'?'Going right – right-hand lane unless markings say otherwise.':'Left or straight ahead – normally the left lane (check the markings).'});
+    Q.push({q:'Which lane on approach?'+(s.exit?' (exit '+s.exit+')':''),o:['Left','Right'],a:sd==='right'?'Right':'Left',why:sd==='right'?'Going right – right-hand lane unless markings say otherwise.':'Left or straight ahead – normally the left lane (check the markings).'});
     Q.push({q:'Signal on approach?',o:['Left','Right','No signal'],a:sd==='right'?'Right':sd==='left'?'Left':'No signal',why:'Signal on approach for left or right; going ahead, no signal until you pass the exit before yours.'});
     Q.push({q:'Lifesaver before you leave the roundabout?',o:['Left','Right','None'],a:'Left',why:'Always a LEFT lifesaver before you exit – anything could be on your inside.'});
   }else if(s.type==='merge'||s.type==='on ramp'){
@@ -510,7 +536,7 @@ function answersFor(s){
   const p=pts[cur];if(p&&p.L!=null){Q.unshift({q:'What is the speed limit right now?',o:['20','30','40','50','60','70'],a:p.L==='NSL'?'60':String(p.L),why:p.L==='NSL'?'National speed limit – 60 on a single carriageway (70 on a dual).':'It’s '+p.L+' mph here (from map data – always read the real signs).'})}
   return Q;
 }
-function askQuiz(s){
+function askQuiz(s){paused.add(s.at);
   const Q=answersFor(s);let qi=0,right=0;
   $('qh').textContent='Coming up: '+describe(s);$('qfb').textContent='';$('qgo').hidden=true;$('qbox').classList.add('on');
   const next=()=>{
@@ -527,6 +553,7 @@ function askQuiz(s){
   next();
 }
 $('qgo').addEventListener('click',()=>{$('qbox').classList.remove('on');play()});
+$('jgo').addEventListener('click',()=>play());
 function updScore(){$('score').textContent=quizScore.n?('Quiz '+quizScore.ok+'/'+quizScore.n+' ('+Math.round(quizScore.ok/quizScore.n*100)+'%)'):''}
 function finish(){
   const key=$('route').value;const done=store.get('mod2done')||{};
@@ -590,7 +617,7 @@ $('prev').addEventListener('click',()=>{stop();go(cur-1)});
 $('next').addEventListener('click',()=>{stop();go(cur+1)});
 $('back').addEventListener('click',()=>{stop();jump(-1)});
 $('fwd').addEventListener('click',()=>{stop();jump(1)});
-$('pace').addEventListener('change',()=>{if(timer){stop();play()}});
+
 document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key===' '){e.preventDefault();play()}if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
 }
 </script>
