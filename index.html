@@ -73,8 +73,9 @@ details.box summary{font:700 19px "Barlow Condensed",sans-serif;cursor:pointer;m
 #turns li{padding:6px 4px;border-bottom:1px solid var(--line);cursor:pointer}
 #turns li.cur{background:rgba(255,176,32,.16);border-radius:6px}
 #turns li small{color:var(--mute);display:block}
-.quiz{position:absolute;inset:0;background:rgba(10,14,20,.93);display:none;flex-direction:column;justify-content:center;padding:16px;gap:10px;overflow:auto}
+.quiz{margin-top:10px;background:var(--panel);border:2px solid var(--amber);border-radius:12px;display:none;flex-direction:column;padding:12px 14px;gap:8px}
 .quiz.on{display:flex}
+.quiz.on~.checks{display:none}
 .quiz h3{margin:0;font:700 22px "Barlow Condensed",sans-serif}
 .quiz .q{font-weight:700;margin-top:4px}
 .quiz .opts{display:flex;gap:8px;flex-wrap:wrap}
@@ -111,11 +112,11 @@ details.box summary{font:700 19px "Barlow Condensed",sans-serif;cursor:pointer;m
 <div class="stage" id="stage">
   <iframe id="sv" title="Street View" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
   <div class="hud"><div class="road" id="road">–</div><div class="sign unk" id="sign">Limit<br>?</div></div>
-  <div class="quiz" id="qbox" role="dialog" aria-modal="true" aria-labelledby="qh"><h3 id="qh">What do you do here?</h3><div id="qbody"></div><div class="fb" id="qfb"></div><button type="button" class="pri" id="qgo" hidden>Continue ▶</button></div>
   <button type="button" class="pri jgo" id="jgo" hidden>Read the checks below, then tap to go ▶</button>
   <div class="next"><div class="arrow" id="arrow">↑</div><div class="dist" id="dist"></div><div class="what" id="what">Load a route to start</div></div>
 </div>
 
+<div class="quiz" id="qbox" role="region" aria-labelledby="qh"><h3 id="qh">What do you do here?</h3><p class="sub" id="qsub" style="margin:0">Look at the junction in the picture above – drag it to look around.</p><div id="qbody"></div><div class="fb" id="qfb"></div><button type="button" class="pri" id="qgo" hidden>Continue ▶</button></div>
 <div class="checks" id="checks"><h2 id="ctitle">Checks</h2><ul id="clist"><li>Your prompts appear here as you ride.</li></ul><div class="tip" id="tip"></div></div>
 
 <div class="ctrl">
@@ -501,7 +502,13 @@ function examinerLine(s){
     default:return sd?'Take the next road on the '+sd+'.':'Follow the road ahead.';
   }
 }
-function say(t){try{if(!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+let VOICE=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();VOICE=v.find(x=>/en-GB/i.test(x.lang)&&/Daniel|Serena|Kate|Arthur|Martha/i.test(x.name))||v.find(x=>/en-GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(t,now){try{if(!('speechSynthesis' in window))return;if(now||speechSynthesis.speaking&&speechSynthesis.pending)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';if(VOICE)u.voice=VOICE;u.rate=.95;u.volume=1;speechSynthesis.speak(u);if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){}}
+// iPhone only lets a page talk if the first speech comes straight from a tap
+$('voice').addEventListener('change',()=>{if($('voice').checked){if(!('speechSynthesis' in window)){status('This browser can’t speak – try Safari.',true);$('voice').checked=false;return}say('Examiner voice on. If you can’t hear me, check the silent switch and volume.',true)}else{try{speechSynthesis.cancel()}catch(e){}}});
+document.addEventListener('click',e=>{if($('voice').checked&&e.target.closest('#play,#jgo,#qgo')){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(_){}}},true);
 function voiceFor(nx,dTo,c,p){
   if(p.d<45&&!spoken.has('start')){spoken.add('start');say('When you are ready, move off.');return}
   const e=exs.find(e=>p.d>=e.d-150&&p.d<e.d);if(e&&!spoken.has('ex'+e.d)){spoken.add('ex'+e.d);say('Pull up on the left at the next safe and convenient place.');return}
@@ -522,8 +529,7 @@ function answersFor(s){
   const sd=side(s.mod),rb=/roundabout|rotary/.test(s.type);
   const Q=[];
   if(rb){
-    Q.push({q:'Which lane on approach?'+(s.exit?' (exit '+s.exit+')':''),o:['Left','Right'],a:sd==='right'?'Right':'Left',why:sd==='right'?'Going right – right-hand lane unless markings say otherwise.':'Left or straight ahead – normally the left lane (check the markings).'});
-    Q.push({q:'Signal on approach?',o:['Left','Right','No signal'],a:sd==='right'?'Right':sd==='left'?'Left':'No signal',why:'Signal on approach for left or right; going ahead, no signal until you pass the exit before yours.'});
+    Q.push({q:'You want '+(s.exit?'exit '+s.exit:'to go '+(sd||'ahead'))+'. Signal on approach?',o:['Left','Right','No signal'],a:sd==='right'?'Right':sd==='left'?'Left':'No signal',why:'Signal on approach for left or right; going ahead, no signal until you pass the exit before yours.'});
     Q.push({q:'Lifesaver before you leave the roundabout?',o:['Left','Right','None'],a:'Left',why:'Always a LEFT lifesaver before you exit – anything could be on your inside.'});
   }else if(s.type==='merge'||s.type==='on ramp'){
     Q.push({q:'Signal to join?',o:['Left','Right','No signal'],a:'Right',why:'Mirrors, signal right, match speed.'});
@@ -536,7 +542,8 @@ function answersFor(s){
   const p=pts[cur];if(p&&p.L!=null){Q.unshift({q:'What is the speed limit right now?',o:['20','30','40','50','60','70'],a:p.L==='NSL'?'60':String(p.L),why:p.L==='NSL'?'National speed limit – 60 on a single carriageway (70 on a dual).':'It’s '+p.L+' mph here (from map data – always read the real signs).'})}
   return Q;
 }
-function askQuiz(s){paused.add(s.at);
+function askQuiz(s){paused.add(s.at);{let i=pts.findIndex(q=>q.d>=s.at-45);if(i>0&&i>cur)go(i)}
+  $('qbox').scrollIntoView({behavior:'smooth',block:'nearest'});
   const Q=answersFor(s);let qi=0,right=0;
   $('qh').textContent='Coming up: '+describe(s);$('qfb').textContent='';$('qgo').hidden=true;$('qbox').classList.add('on');
   const next=()=>{
