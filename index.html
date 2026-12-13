@@ -77,6 +77,18 @@ button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px s
 .sign.nsl{border-color:#fff;overflow:hidden}
 .sign.nsl::after{content:"";position:absolute;width:120%;height:9px;background:#111;transform:rotate(-45deg)}
 .sign.unk{border-color:#9aa4b2;font-size:12px;line-height:1.05;text-align:center;color:#555}
+.cues{position:absolute;left:10px;top:92px;z-index:6;display:flex;flex-direction:column;gap:6px}
+.cue{width:64px;border-radius:12px;background:rgba(9,13,19,.86);padding:6px 4px 5px;text-align:center;display:none;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.cue.on{display:block}
+.cue b{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-top:2px}
+.cue svg{width:34px;height:46px;display:block;margin:0 auto}
+.cue .ar{display:block;font:800 26px/1.1 "Barlow Condensed",sans-serif}
+#cSig .ar{color:var(--amber);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:.15}}
+#cLife.on{background:var(--red)}#cLife.on b{color:#fff}
+#cLife .ar{color:#fff}
+#cCan.on{background:var(--green)}#cCan.on b{color:#fff}
+#cDot{transition:cx .35s ease}
 .road{position:absolute;left:10px;bottom:46px;z-index:6;max-width:calc(100% - 140px);background:rgba(9,13,19,.85);border-radius:10px;padding:6px 10px;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .say{position:absolute;left:10px;right:10px;bottom:90px;z-index:7;display:flex;gap:8px;align-items:flex-start;background:rgba(255,212,0,.96);color:#111;border-radius:12px;padding:8px 12px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.4);transform:translateY(12px);opacity:0;transition:.3s;pointer-events:none}
 .say.on{transform:none;opacity:1}
@@ -224,6 +236,12 @@ button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px s
         <div class="then" id="then"></div>
         <div class="sign" id="sign" hidden></div>
         <div class="road" id="road" hidden></div>
+        <div class="cues" id="cues" hidden aria-hidden="true">
+          <div class="cue" id="cPos"><svg viewBox="0 0 40 56"><rect x="2" y="2" width="36" height="52" rx="4" fill="#2b3442"/><path d="M20 6v8M20 22v8M20 38v8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><rect x="21.5" y="2" width="16.5" height="52" fill="#000" opacity=".35"/><circle id="cDot" cx="12" cy="40" r="5.5" fill="#ffd400" stroke="#111" stroke-width="1.5"/></svg><b>Position</b></div>
+          <div class="cue" id="cSig"><span class="ar" id="cSigA">◀</span><b>Signal</b></div>
+          <div class="cue" id="cLife"><span class="ar" id="cLifeA">↻</span><b>Lifesaver</b></div>
+          <div class="cue" id="cCan"><span class="ar">✕</span><b>Cancel</b></div>
+        </div>
         <div class="say" id="say" aria-live="polite"><span>🎧</span><div><i>Examiner</i><span id="sayT"></span></div></div>
         <button class="ghost swap" id="swap" type="button" hidden style="right:10px;bottom:46px;top:auto">📷 Street View</button>
         <button class="cta go" id="go" type="button">Checks done – carry on ▶</button>
@@ -302,10 +320,10 @@ button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px s
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="routes.js?v=17"></script>
+<script src="routes.js?v=18"></script>
 <script>
 {
-const BUILD=17;
+const BUILD=18;
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const R2=Math.PI/180;
@@ -517,10 +535,13 @@ function say(k,text){
   return speaking;
 }
 function voiceFor(nx,dTo,p){
+  const last=lastT(p),onIt=[...T].reverse().find(s=>s.at<=p.d&&s.clearAt>p.d);
+  if(onIt&&onIt!==nx)return;                       // still on a junction/roundabout
+  if(last&&nx){const gap=nx.at-last.clearAt;if(p.d<last.clearAt+(gap<120?0:30))return} // examiner waits till you're clear
   if(p.d<40&&!spoken.has('start')){spoken.add('start');say('start',LINES.start);return}
   const e=exs.find(e=>p.d>=e.d-150&&p.d<e.d);if(e&&!spoken.has('ex'+e.d)){spoken.add('ex'+e.d);say('pull',LINES.pull);return}
   const e2=exs.find(e=>p.d>=e.d&&p.d<e.d+90);if(e2&&!spoken.has('mv'+e2.d)){spoken.add('mv'+e2.d);const k=e2.kind==='angle'?'angle':e2.kind==='hill'?'hill':'moveoff';say(k,LINES[k]);return}
-  if(nx&&dTo<330&&dTo>70&&!spoken.has(nx.at)){spoken.add(nx.at);const l=lineFor(nx);say(l[0],l[1])}
+  if(nx&&dTo<330&&dTo>40&&!spoken.has(nx.at)){spoken.add(nx.at);const l=lineFor(nx);say(l[0],l[1])}
 }
 
 // ---------- tracking ----------
@@ -598,9 +619,14 @@ async function loadRoute(k){
   const cum=[0];for(let i=1;i<geo.length;i++)cum.push(cum[i-1]+dist(geo[i-1],geo[i]));
   const total=cum[cum.length-1];
   const at=d=>{d=Math.max(0,Math.min(total,d));let lo=0,hi=cum.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(cum[m]<=d)lo=m;else hi=m}const L=cum[hi]-cum[lo]||1;return lerp(geo[lo],geo[hi],(d-cum[lo])/L)};
-  pts.length=0;for(let d=0;d<total;d+=STEP)pts.push({d,ll:at(d)});pts.push({d:total,ll:at(total)});
-  // heading = average direction of the road 12–30 m ahead (follows bends and the roundabout circle)
-  for(const p of pts){let x=0,y=0;for(const ah of [12,20,30]){const b=bearing(p.ll,at(p.d+ah))*R2;x+=Math.sin(b);y+=Math.cos(b)}p.h=(Math.atan2(x,y)/R2+360)%360}
+  // frames: every 30 m on open road, 15 m around turns, 10 m on and around roundabouts
+  for(let i=0;i<steps.length;i++){const s=steps[i];if(isRb(s)){const ex=steps.slice(i+1).find(x=>/^exit (roundabout|rotary)/.test(x.type));s.outAt=ex&&ex.at-s.at<900?ex.at:s.at+20;s.clearAt=s.outAt+15}else s.clearAt=s.at+25}
+  const zones=steps.filter(s=>!/depart|new name|continue|notification|^exit/.test(s.type)).map(s=>isRb(s)?[s.at-50,s.outAt+25,10]:[s.at-45,s.at+30,15]);
+  const ds=[];for(let d=0;d<total;){ds.push(d);const z=zones.find(z=>d>=z[0]&&d<z[1]);d+=z?z[2]:STEP}
+  pts.length=0;ds.forEach(d=>pts.push({d,ll:at(d)}));pts.push({d:total,ll:at(total)});
+  // heading: look along the road just ahead – tight look-ahead on roundabouts so the camera follows the circle
+  const onRb=d=>steps.some(s=>isRb(s)&&d>=s.at-5&&d<=s.outAt+5);
+  for(const p of pts){const la=onRb(p.d)?[6,10,14]:[12,20,30];let x=0,y=0;for(const ah of la){const b=bearing(p.ll,at(p.d+ah))*R2;x+=Math.sin(b);y+=Math.cos(b)}p.h=(Math.atan2(x,y)/R2+360)%360;p.rb=onRb(p.d)}
   // roundabouts: work out left / ahead / right from the road itself (entry vs exit direction), not the router's label
   for(let i=0;i<steps.length;i++){const s=steps[i];if(!isRb(s))continue;
     const ex=steps.slice(i+1).find(x=>/^exit (roundabout|rotary)/.test(x.type));
@@ -610,6 +636,7 @@ async function loadRoute(k){
     let a=((bOut-bIn+540)%360)-180;s.ang=a;
     s.dir=a<-50?'left':a>50?'right':'ahead';
     if(a>150||a<-150)s.dir='right';   // back the way you came = full right turn
+    if(s.exit===1)s.dir='left';        // Highway Code: 1st exit = left lane, signal left
   }
   for(const p of pts){let s=steps[0];for(const x of steps){if(x.at<=p.d+1)s=x;else break}p.road=s.name||(s.ref||'')}
   limits=(P.limits||[]).map(x=>({a:[x[0],x[1]],b:[x[2],x[3]],L:parseLimit(x[4]),name:x[5]})).filter(x=>x.L);
@@ -619,7 +646,7 @@ async function loadRoute(k){
   const first=T[0];pts.forEach(p=>p.park=first&&p.d<first.at&&!steps[0].name);
   cur=0;spoken=new Set();paused=new Set();asked=new Set();passed=new Set();quizScore={ok:0,n:0};results={};
   planExercises();
-  $('blank').hidden=true;$('mapwrap').classList.remove('hide');['banner','sign','road','rail'].forEach(i=>$(i).hidden=false);
+  $('blank').hidden=true;$('mapwrap').classList.remove('hide');['banner','sign','road','rail','cues'].forEach(i=>$(i).hidden=false);
   drawMap(geo);buildRail();renderTurns();renderRoutes();
   $('sub').textContent=k.replace(/^2026 list – /,'').replace(/ \(newer\)/,'')+' · '+(R.distance/1609).toFixed(1)+' mi';
   for(const id of ['bJ','bS','bP','fS','fJ'])$(id).disabled=false;
@@ -646,13 +673,13 @@ const PH={'':['Ride','#3b82f6'],warn:['Approach','#f59e0b'],now:['Junction','#ef
 function icon(t){return /LIFESAVER/i.test(t)?'↻':/[Mm]irror|[Rr]ear observation/.test(t)?'◐':/[Ss]ignal|indicator/.test(t)?'⇢':/[Pp]osition|lane/.test(t)?'⇔':/[Bb]rake|gear|[Ss]low|[Ss]peed|limit/i.test(t)?'⏷':/[Ll]ook|[Gg]ive way|STOP/.test(t)?'◉':'•'}
 function show(){
   const p=pts[cur];if(!p)return;
-  const nx=T.find(s=>s.at>p.d+1)||T[T.length-1];
-  const prev=[...T].reverse().find(s=>s.at<=p.d);
+  const nx=nextT(p);
+  const prev=lastT(p);
   const dTo=nx?Math.max(0,nx.at-p.d):0;
   // banner
   const ins=instr(nx);
   $('turnIc').innerHTML=arrowSVG(nx);
-  $('bdist').innerHTML=dTo>=1000?(dTo/1609).toFixed(1)+'<small>mi</small>':(Math.round(dTo/10)*10)+'<small>m</small>';
+  $('bdist').innerHTML=dTo<15?'Now':dTo>=1000?(dTo/1609).toFixed(1)+'<small>mi</small>':(Math.round(dTo/10)*10)+'<small>m</small>';
   $('bwhat').textContent=ins.main;$('bonto').textContent=ins.onto;
   const n2=T[T.indexOf(nx)+1];
   if(n2&&n2.at-nx.at<160&&dTo<400){$('then').innerHTML='then '+esc(instr(n2).main.toLowerCase());$('then').classList.add('on')}else $('then').classList.remove('on');
@@ -666,12 +693,13 @@ function show(){
   let c;const ex=exAt(p.d);
   if(p.d<45)c={title:'Leaving the test centre',level:'now',out:['First gear, rear brake on – mirrors, then LIFESAVER RIGHT','Walking pace through the car park – smooth clutch, feet up together','At the exit: give way, look right, left, right – lifesaver on the side you turn']};
   else if(ex)c=ex;
-  else if(prev&&p.d-prev.at<70&&prev.type!=='arrive'&&(side(prev.mod)||isRb(prev)))c={title:'Just through '+(isRb(prev)?'the roundabout':'the junction'),level:'after',out:['CANCEL YOUR INDICATOR – the bike won’t do it for you','Rear observation (mirrors)','Back up to the limit promptly if safe'],rate:prev};
+  else if(prev&&p.d-prev.clearAt<60&&prev.type!=='arrive'&&(side(prev.mod)||isRb(prev)))c={title:'Just through '+(isRb(prev)?'the roundabout':'the junction'),level:'after',out:['CANCEL YOUR INDICATOR – the bike won’t do it for you','Rear observation (mirrors)','Back up to the limit promptly if safe'],rate:prev};
   else c=checksFor(nx,dTo,ahead,p.L);
   const ph=PH[c.level]||PH[''];document.documentElement.style.setProperty('--phase',ph[1]);
   $('chip').textContent=ph[0];$('ctitle').textContent=c.title;
   $('clist').innerHTML=c.out.map(t=>'<li class="'+(/LIFESAVER|CANCEL|STOP|DROPS/.test(t)?'key':'')+'"><span class="ic">'+icon(t)+'</span><span>'+esc(t)+'</span></li>').join('')+(c.rate?'<li><span class="ic">★</span><span>How was that? <button type="button" class="rt" data-c="1">😬</button> <button type="button" class="rt" data-c="2">🙂</button> <button type="button" class="rt" data-c="3">😎</button></span></li>':'');
   if(c.rate)$('clist').querySelectorAll('.rt').forEach(b=>{b.style.cssText='font-size:20px;padding:0 4px';b.onclick=()=>rate(c.rate,+b.dataset.c)});
+  cues(c,nx,dTo,p,prev);
   const t=TIPS.find(x=>x[0].test(p.road||''));$('tip').textContent=t&&!p.park?'📍 '+t[1]:'';
   // street view – the car park has no imagery, so use the map there
   if(p.park&&!mapFull){setMapFull(true);$('swap').dataset.auto='1'}
@@ -684,7 +712,33 @@ function show(){
   document.querySelectorAll('#turns li').forEach(li=>li.classList.toggle('cur',+li.dataset.n===T.indexOf(nx)));
   if(timer)voiceFor(nx,dTo,p);
   // tracking: count junctions ridden past
-  if(prev&&!passed.has(prev.at)&&timer){passed.add(prev.at);if(prev.type!=='arrive')jUpd(prev,j=>{j.seen++})}
+  if(prev&&!passed.has(prev.at)&&timer&&p.d>=prev.clearAt){passed.add(prev.at);if(prev.type!=='arrive')jUpd(prev,j=>{j.seen++})}
+}
+function nextT(p){return T.find(s=>s.clearAt>p.d+1)||T[T.length-1]}
+function lastT(p){return [...T].reverse().find(s=>s.clearAt<=p.d+1)}
+function cues(c,nx,dTo,p,prev){
+  // what the rider should be doing right now, shown on the picture
+  let pos='centre',sig='',life='',can=false;const sd=nx?dirOf(nx):'',rb=nx&&isRb(nx);
+  if(p.d<45){life='right';pos='left'}
+  else if(c.level==='after'){can=true}
+  else if(c.level==='warn'&&nx){
+    if(/^Examiner/.test(c.title)){pos='left';sig='left';life='left'}
+    else if(rb){pos=sd==='right'?'right':'left';sig=sd==='right'?'right':sd==='left'?'left':'';if(sd==='right'&&dTo<130)life='right'}
+    else if(nx.type==='merge'||nx.type==='on ramp'){sig='right';pos='right'}
+    else if(nx.type==='off ramp'){sig='left';pos='left'}
+    else if(sd==='right'){pos='right';sig='right';if(dTo>110)life='right'}
+    else if(sd==='left'){pos='left';sig='left'}
+  }else if(c.level==='now'&&nx){
+    if(/^Angle|^Moving|^Hill/.test(c.title)){life='right';pos='left'}
+    else if(rb){pos=sd==='right'?'right':'left';sig=(sd==='right'||!sd)&&p.d>=nx.at?'left':sd==='left'?'left':'';life=p.d>=nx.at-5?'left':''}
+    else if(nx.type==='merge'||nx.type==='on ramp'){sig='right';life='right'}
+    else if(sd==='right'){pos='right';sig='right';life='right'}
+    else if(sd==='left'){pos='left';sig='left';life='left'}
+  }
+  $('cDot').setAttribute('cx',pos==='left'?8:pos==='right'?16.5:12);
+  $('cSig').classList.toggle('on',!!sig);$('cSigA').textContent=sig==='left'?'◀':'▶';
+  $('cLife').classList.toggle('on',!!life);$('cLifeA').textContent=life==='left'?'↺ L':'↻ R';
+  $('cCan').classList.toggle('on',can);$('cPos').classList.toggle('on',!can);
 }
 function go(i){cur=Math.max(0,Math.min(pts.length-1,i));show()}
 function toTurn(n){const t=T[n];if(!t)return;setTab('ride');let i=pts.findIndex(q=>q.d>=t.at-160);if(i<0)i=0;go(i)}
@@ -711,12 +765,12 @@ async function play(){
   show();
   while(timer===tok){
     if(cur>=pts.length-1){stop();finish();return}
-    const p=pts[cur];const nx=T.find(t=>t.at>p.d+1);const dTo=nx?nx.at-p.d:1e9;
+    const p=pts[cur];const nx=nextT(p);const dTo=nx?Math.max(0,nx.at-p.d):1e9;
     let limChange=false;for(let i=cur+1;i<pts.length&&pts[i].d-p.d<250;i++)if(pts[i].L!==p.L){limChange=true;break}
     const exNear=exs.some(e=>p.d>e.d-250&&p.d<e.d+150);
     let n=(S.skip&&dTo>350&&!limChange&&!exNear&&!p.park)?3:1;
     let target=Math.min(pts.length-1,cur+n);
-    const jp=S.jpause&&nx&&nx.type!=='arrive'&&!paused.has(nx.at)&&pts[target].d>=nx.at-150;
+    const jp=S.jpause&&nx&&nx.type!=='arrive'&&!paused.has(nx.at)&&p.d<nx.at-150&&pts[target].d>=nx.at-150;
     if(jp){let i=cur+1;while(i<target&&pts[i].d<nx.at-150)i++;target=i}
     let q=null;for(let i=cur+1;i<=target&&!q;i++)q=quizDue(i);
     go(target);
