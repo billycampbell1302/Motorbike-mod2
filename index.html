@@ -46,26 +46,75 @@ button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:
 .err{color:#ff8a80}
 .foot{color:var(--mute);font-size:13px;margin:14px 0 24px}
 a{color:#7fb0ff}
+
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:40px;padding:6px 12px}
+.seg button[aria-pressed="true"]{background:var(--blue);color:#fff}
+.tog{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:40px;font-weight:600;font-size:15px}
+.tog input{width:20px;height:20px;accent-color:var(--blue)}
+.hud,.next,.quiz{z-index:1001}
+.stage #map{position:absolute;inset:0;height:auto;margin:0;border-radius:0}
+body.m-street #map,body.m-street .legend{display:none}
+body.m-plan .stage iframe{visibility:hidden}
+body.m-plan .stage{height:62vh}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:6px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.tip{margin-top:8px;font-size:14px;color:#cfe0ff;background:rgba(29,111,224,.15);border-radius:8px;padding:6px 10px}
+.tip:empty{display:none}
+.me{width:30px;height:30px;display:grid;place-items:center}
+.me svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.jn{background:#fff;color:#111;border:2px solid #111;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font:700 13px "Barlow Condensed",sans-serif}
+.jn.done{background:#22b26b;color:#fff;border-color:#fff}
+.jn.bad{background:#e0241b;color:#fff;border-color:#fff}
+details.box{margin-top:10px;background:var(--panel);border-radius:12px;padding:10px 14px}
+details.box summary{font:700 19px "Barlow Condensed",sans-serif;cursor:pointer;min-height:32px}
+#turns{margin:6px 0 0;padding-left:26px;max-height:46vh;overflow:auto}
+#turns li{padding:6px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+#turns li.cur{background:rgba(255,176,32,.16);border-radius:6px}
+#turns li small{color:var(--mute);display:block}
+.quiz{position:absolute;inset:0;background:rgba(10,14,20,.93);display:none;flex-direction:column;justify-content:center;padding:16px;gap:10px;overflow:auto}
+.quiz.on{display:flex}
+.quiz h3{margin:0;font:700 22px "Barlow Condensed",sans-serif}
+.quiz .q{font-weight:700;margin-top:4px}
+.quiz .opts{display:flex;gap:8px;flex-wrap:wrap}
+.quiz .opts button.right{background:var(--green);border-color:var(--green);color:#fff}
+.quiz .opts button.wrong{background:var(--red);border-color:var(--red);color:#fff}
+.quiz .fb{color:var(--mute);font-size:15px;min-height:1.4em}
+.score{font:700 18px "Barlow Condensed",sans-serif;color:var(--amber)}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.card .a{display:none;color:#cfe0ff;margin-top:6px}
+.card.open .a{display:block}
+.card b{display:block}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <h1>Ipswich Mod 2 Ride</h1>
-<p class="sub">Ride sample Ipswich test routes in Street View with speed limits, mirror and lifesaver prompts at every junction. Bike routes 1–3 are the 2021 Mod 2 routes; the newer car test routes from the same centre use the same roads.</p>
+<p class="sub">Ride Ipswich test routes in Street View or plan view with Mod 2 bike prompts – rear observation, lifesavers, road position, cancel indicators – plus the examiner’s voice, quiz mode and the pull-up / angle start / hill start exercises.</p>
 
 <div class="top">
   <select id="route" aria-label="Route"></select>
   <button id="load" class="pri" type="button">Load route</button>
+  <button id="rand" type="button" title="Pick a random route, like test day">🎲 Random</button>
+</div>
+<div class="top" style="margin-top:8px">
+  <div class="seg" role="group" aria-label="View">
+    <button type="button" data-m="street">Street View</button><button type="button" data-m="split" aria-pressed="true">Split</button><button type="button" data-m="plan">Plan</button>
+  </div>
+  <label class="tog"><input type="checkbox" id="voice"> 🔊 Examiner voice</label>
+  <label class="tog"><input type="checkbox" id="quiz"> 🧠 Quiz me</label>
+  <span class="score" id="score"></span>
 </div>
 <p class="status" id="status">Pick a route and tap Load route. Routes load instantly once the route file has been built.</p>
 
 <div class="stage" id="stage">
   <iframe id="sv" title="Street View" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
   <div class="hud"><div class="road" id="road">–</div><div class="sign unk" id="sign">Limit<br>?</div></div>
+  <div class="quiz" id="qbox" role="dialog" aria-modal="true" aria-labelledby="qh"><h3 id="qh">What do you do here?</h3><div id="qbody"></div><div class="fb" id="qfb"></div><button type="button" class="pri" id="qgo" hidden>Continue ▶</button></div>
   <div class="next"><div class="arrow" id="arrow">↑</div><div class="dist" id="dist"></div><div class="what" id="what">Load a route to start</div></div>
 </div>
 
-<div class="checks" id="checks"><h2 id="ctitle">Checks</h2><ul id="clist"><li>Your prompts appear here as you ride.</li></ul></div>
+<div class="checks" id="checks"><h2 id="ctitle">Checks</h2><ul id="clist"><li>Your prompts appear here as you ride.</li></ul><div class="tip" id="tip"></div></div>
 
 <div class="ctrl">
   <button id="back" type="button" disabled>⏮ Junction</button>
@@ -78,6 +127,15 @@ a{color:#7fb0ff}
 </div>
 <div class="prog"><i id="bar"></i></div>
 <div id="map"></div>
+<div class="legend" id="legend"><span><i style="background:#22b26b"></i>20</span><span><i style="background:#1d6fe0"></i>30</span><span><i style="background:#a46cff"></i>40</span><span><i style="background:#ffb020"></i>50</span><span><i style="background:#ff6b3d"></i>60 / NSL</span><span><i style="background:#e0241b"></i>70</span><span><i style="background:#7a8694"></i>unknown</span></div>
+
+<details class="box" id="card"><summary>Route card – every junction</summary><ol id="turns"><li>Load a route first.</li></ol></details>
+
+<details class="box"><summary>Show me, tell me – practise the questions</summary>
+<p class="sub" style="margin-top:6px">You get 2 of these on the day. Tap a card to see the answer.</p>
+<button type="button" id="sm2">🎲 Give me 2 random ones</button>
+<div id="smt"></div>
+</details>
 
 <p class="foot">Routes are unofficial (bike routes from 2021, car routes from the same centre from 2024–26 lists) and examiners vary them. Speed limits come from OpenStreetMap and can be missing or out of date, so always read the real signs. Routing: OSRM. Map data © OpenStreetMap contributors. Street View © Google.</p>
 
@@ -229,20 +287,53 @@ async function load(){
     // fill short gaps
     for(let i=1;i<pts.length;i++)if(p0(i)==null&&pts[i-1].L!=null&&pts[i].road===pts[i-1].road)pts[i].L=pts[i-1].L;
     drawMap(geo);
-    cur=0;show();enable(true);
+    cur=0;asked=new Set();spoken=new Set();quizScore={ok:0,n:0};results={};buildCard();planExercises();show();enable(true);updScore();
     status((miss.length?'Skipped (not found on the map): '+miss.join(', ')+'. ':'')+'Ready. '+(route.distance/1609).toFixed(1)+' miles, '+pts.length+' frames. Tap Ride.',false);
   }catch(e){const m=(e&&e.message)||'';status('Failed while '+stage+': '+(/load failed|failed to fetch|network|abort|expected pattern|clone/i.test(m)?'the server didn\'t answer. Wait a minute and tap Load again, or try on Wi-Fi / mobile data instead.':m),true)}
   $('load').disabled=false;
 }
 function p0(i){return pts[i].L}
 
+const LCOL=L=>L===20?'#22b26b':L===30?'#1d6fe0':L===40?'#a46cff':L===50?'#ffb020':(L===60||L==='NSL')?'#ff6b3d':L===70?'#e0241b':'#7a8694';
+let layer=null,me=null,jmarks=[],exs=[];
+// Mod 2 set exercises: normal stops, an angle start and a hill start, placed on quiet stretches
+function planExercises(){
+  exs=[];const T=TURNS();const total=pts[pts.length-1].d;
+  const kinds=[['stop','Normal stop'],['angle','Angle start'],['stop','Normal stop'],['hill','Hill start']];
+  const targets=[.18,.4,.62,.8].map(f=>f*total);
+  targets.forEach((tg,i)=>{
+    for(let d=tg;d<total-400;d+=60){
+      const near=T.some(t=>Math.abs(t.at-d)<220);const p=pts.find(q=>q.d>=d);
+      if(!near&&p&&!/^A1|Havens/.test(p.road||'')&&!exs.some(e=>Math.abs(e.d-d)<800)){exs.push({d,kind:kinds[i][0],name:kinds[i][1]});break}
+    }
+  });
+}
+function exAt(d){
+  for(const e of exs){
+    if(d>=e.d-150&&d<e.d)return{title:'Examiner: “Pull up on the left at the next safe place”',level:'warn',out:['Mirrors, LIFESAVER LEFT, signal LEFT','Pick a safe spot – not opposite a junction, on a bus stop, driveway or yellow lines','Stop close to the kerb: brake smoothly, left foot down, neutral, cancel the signal']};
+    if(d>=e.d&&d<e.d+90){
+      if(e.kind==='angle')return{title:'Angle start – pulling out from behind a parked vehicle',level:'now',out:['First gear, rear brake on','Mirrors, then LIFESAVER RIGHT – look past the obstruction for oncoming traffic','Signal if it helps anyone, final lifesaver right','Pull out sharply enough to clear it, without wobbling or paddling']};
+      if(e.kind==='hill')return{title:'Hill start (if there’s a slope here)',level:'now',out:['Rear brake holds the bike, first gear','Find the biting point, mirrors + LIFESAVER RIGHT','Release the rear brake as you feed in throttle – no rolling back','Feet up together once moving']};
+      return{title:'Moving off from a normal stop',level:'now',out:['First gear, rear brake on','Mirrors, then LIFESAVER RIGHT','Signal only if it helps someone','Smooth pull away – no wobbles, feet up together']};
+    }
+  }
+  return null;
+}
+const TURNS=()=>steps.filter(s=>s.type!=='new name'&&s.type!=='continue'&&s.type!=='depart');
 function drawMap(geo){
   if(!map){map=L.map('map',{zoomControl:false,attributionControl:true});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map)}
-  if(line)line.remove();if(dot)dot.remove();
-  line=L.polyline(geo,{color:'#1d6fe0',weight:5}).addTo(map);
-  dot=L.circleMarker(geo[0],{radius:8,color:'#fff',weight:3,fillColor:'#e0241b',fillOpacity:1}).addTo(map);
+  if(layer)layer.remove();layer=L.layerGroup().addTo(map);
+  // route coloured by speed limit
+  let run=[pts[0].ll],col=LCOL(pts[0].L);
+  for(let i=1;i<pts.length;i++){const c=LCOL(pts[i].L);run.push(pts[i].ll);if(c!==col||i===pts.length-1){L.polyline(run,{color:'#0b0f14',weight:9,opacity:.55}).addTo(layer);L.polyline(run,{color:col,weight:6}).addTo(layer);run=[pts[i].ll];col=c}}
+  line=L.polyline(geo);
+  // numbered junctions – tap to jump there
+  jmarks=TURNS().map((t,n)=>{const m=L.marker(t.loc,{icon:L.divIcon({className:'',html:'<div class="jn">'+(n+1)+'</div>',iconSize:[24,24]})}).addTo(layer);m.on('click',()=>{stop();toTurn(n)});return m});
+  me=L.marker(pts[0].ll,{zIndexOffset:1000,icon:L.divIcon({className:'',iconSize:[30,30],html:'<div class="me"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 2 L26 27 L15 21 L4 27 Z" fill="#e0241b" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg></div>'})}).addTo(layer);
+  dot=me;
   map.fitBounds(line.getBounds(),{padding:[16,16]});
 }
+function toTurn(n){const t=TURNS()[n];if(!t)return;let i=pts.findIndex(q=>q.d>=t.at-180);if(i<0)i=0;go(i)}
 
 const ARROW={left:'←','sharp left':'↰','slight left':'↖',right:'→','sharp right':'↱','slight right':'↗',straight:'↑',uturn:'↶'};
 function side(mod){return mod.includes('left')?'left':mod.includes('right')?'right':''}
@@ -262,37 +353,43 @@ function describe(s){
   }
 }
 
+// Motorcycle routine: OSM-PSL – Observation, Signal, Manoeuvre (Position, Speed, Look) + lifesavers
 function checksFor(s,dTo,limitAhead,curL){
   const sd=side(s.mod),rb=/roundabout|rotary/.test(s.type)&&s.type!=='exit roundabout';
+  const dual=/^A1[24]/.test(s.ref||'')||/^A1[24]/.test(s.name||'');
   const out=[];let level='',title='Ride';
-  if(s.type==='arrive'&&dTo<120){title='Arriving';out.push('Mirrors, signal into the test centre, lifesaver before turning in','Stop where the examiner asks, neutral, engine off');return{title,out,level:'warn'}}
+  if(s.type==='arrive'&&dTo<150){title='Back to the centre';out.push('Mirrors, signal, lifesaver on the turn-in side','Into the bay: front brake gently, left foot down, right foot on the rear brake','Neutral, engine off, stay on the bike until the examiner speaks');return{title,out,level:'warn'}}
   if(dTo>200){
-    title='Ride';
-    out.push('Ride up to the limit where safe – don’t hold back','Keep a 2-second gap, more in the wet','Centre of your lane, scan ahead and mirrors every few seconds');
+    title='Riding';
+    out.push(dual?'Dual carriageway: left lane, up to the limit, rear observation before any lane change':'Up to the limit where safe – riding too slowly / undue hesitation is a fault');
+    out.push('Road position: centre of your lane – move out to see past parked cars and bends','Rear observation every few seconds – the examiner is behind you','2-second gap (4 in the wet); avoid drains, manholes and painted lines');
   }else if(dTo>60){
-    level='warn';title='Approaching – Mirrors, Signal, Position';
+    level='warn';title='Approach – Observation, Signal, Position, Speed';
     if(rb){
-      const ex=s.exit||0;
-      if(sd==='left'){out.push('Left lane','Mirrors, then signal LEFT on approach')}
-      else if(sd==='right'){out.push('Right lane (check road markings)','Mirrors, then signal RIGHT on approach')}
-      else out.push('Usually the left lane (check the markings)','No signal on approach');
-      out.push('Slow early in the right gear, look RIGHT for traffic');
-      if(ex)out.push('You want exit '+ex);
-    }else if(s.type==='merge'||s.type==='on ramp'){out.push('Build speed on the slip road to match traffic','Mirrors, signal RIGHT','Pick your gap early – don’t stop unless you must')}
-    else if(sd==='right'){out.push('Mirrors: centre and RIGHT','Signal RIGHT','Position just left of the centre line','Slow down early, select gear')}
-    else if(sd==='left'){out.push('Mirrors: centre and LEFT','Signal LEFT','Keep to the left part of your lane','Slow down early, select gear')}
-    else out.push('Check mirrors','Read the road signs and lane markings');
-    if(s.type==='end of road')out.push('Be ready to stop at the line');
+      if(sd==='right')out.push('Mirrors + RIGHT lifesaver, signal RIGHT, move to the right lane / right of your lane');
+      else if(sd==='left')out.push('Mirrors + LEFT lifesaver, signal LEFT, left lane');
+      else out.push('Ahead: left lane (unless markings say), no signal on approach');
+      if(s.exit)out.push('You want exit '+s.exit);
+      out.push('Brake progressively (both brakes), then down the gears – be in the right gear before you arrive','Look RIGHT early – if it’s clear keep rolling, don’t stop for nothing');
+    }else if(s.type==='merge'||s.type==='on ramp'){out.push('Up through the gears on the slip – match the traffic speed','Mirrors, signal RIGHT, LIFESAVER RIGHT','Don’t stop at the end of the slip unless you have to')}
+    else if(s.type==='off ramp'){out.push('Mirrors, signal LEFT in good time (300 yd marker)','Stay at speed on the main road, slow down on the slip road')}
+    else if(sd==='right'){out.push('Mirrors, then RIGHT LIFESAVER before moving position','Signal RIGHT','Position: just left of the centre line','Speed: brake, then down the gears; look into the new road')}
+    else if(sd==='left'){out.push('Mirrors (left + centre)','Signal LEFT','Position: left of centre – NOT in the gutter','Speed: brake, then down the gears; look into the new road')}
+    else out.push('Mirrors, read the signs and lane arrows');
+    if(s.type==='end of road')out.push('Be ready to stop: left foot down, right foot on the rear brake, first gear');
   }else{
     level='now';title='Junction – Lifesaver, Look';
-    if(rb){out.push('Look RIGHT – give way to traffic on the roundabout');if(sd==='right')out.push('On the roundabout: signal LEFT after the exit before yours','LIFESAVER LEFT before you exit');else if(!sd)out.push('Signal LEFT after passing the exit before yours','LIFESAVER LEFT before you exit');else out.push('LIFESAVER LEFT before you exit')}
-    else if(s.type==='merge'||s.type==='on ramp')out.push('LIFESAVER RIGHT before merging','Merge smoothly at traffic speed');
-    else if(sd==='right')out.push('LIFESAVER RIGHT before you turn','Look for oncoming traffic and pedestrians','Don’t cut the corner');
-    else if(sd==='left')out.push('LIFESAVER LEFT before you turn – cyclists!','Watch for pedestrians crossing the side road');
+    if(rb){out.push('Give way to the RIGHT – go if it’s clear');if(sd==='right'||!sd)out.push('Signal LEFT after the exit before yours');out.push('LIFESAVER LEFT before you exit','CANCEL your indicator after');}
+    else if(s.type==='merge'||s.type==='on ramp')out.push('Final LIFESAVER RIGHT, merge smoothly','CANCEL your indicator once you’re in');
+    else if(sd==='right')out.push('Final LIFESAVER RIGHT before you turn','Give way to oncoming traffic – don’t cut the corner','CANCEL your indicator after');
+    else if(sd==='left')out.push('LIFESAVER LEFT before you turn – cyclists!','Watch for pedestrians crossing the side road','CANCEL your indicator after');
     else out.push('Look both ways at the junction');
-    if(s.type==='end of road')out.push('Look right, left, right again – stop if you can’t see');
+    if(s.type==='end of road')out.push('Can’t see? STOP – left foot down, right on the rear brake. Look right, left, right');
   }
-  if(limitAhead!=null&&limitAhead!==curL)out.unshift('Speed limit changes to '+(limitAhead==='NSL'?'national speed limit':limitAhead+' mph')+' ahead – mirrors, then adjust');
+  if(limitAhead!=null&&limitAhead!==curL){
+    const down=(limitAhead==='NSL'?60:limitAhead)<(curL==='NSL'?60:curL||99);
+    out.unshift(down?'Limit DROPS to '+limitAhead+' ahead – mirrors, roll off / brake so you’re at '+limitAhead+' BY the sign (brake light warns the examiner)':'Limit RISES to '+(limitAhead==='NSL'?'national (60)':limitAhead)+' – mirrors, then build up to it once past the sign');
+  }
   return{title,out,level};
 }
 
@@ -314,14 +411,16 @@ function show(){
   // limit ahead within 120m
   let ahead=null;for(let i=cur+1;i<pts.length&&pts[i].d-p.d<120;i++){if(pts[i].L!=null&&pts[i].L!==p.L){ahead=pts[i].L;break}}
   let c;
-  if(p.d<45)c={title:'Moving off',level:'now',out:['Mirrors, then LIFESAVER RIGHT before moving off','Signal only if it helps someone','Smooth clutch, no wobbles']};
-  else if(prev&&p.d-prev.at<70&&prev.type!=='arrive'&&(side(prev.mod)||/roundabout|rotary/.test(prev.type)))c={title:'After the junction',level:'warn',out:['CANCEL YOUR INDICATOR','Check mirrors','Get back up to the speed limit if safe']};
+  const ex=exAt(p.d);
+  if(p.d<45)c={title:'Moving off',level:'now',out:['First gear, rear brake on','Mirrors, then LIFESAVER RIGHT','Signal only if it helps someone','Smooth clutch, feet up together – no wobbles or paddling']};
+  else if(ex)c=ex;
+  else if(prev&&p.d-prev.at<70&&prev.type!=='arrive'&&(side(prev.mod)||/roundabout|rotary/.test(prev.type)))c={title:'After the junction',level:'warn',out:['CANCEL YOUR INDICATOR – the bike won’t do it for you','Rear observation (mirrors)','Back up to the limit promptly if safe']};
   else c=checksFor(nx,dTo,ahead,p.L);
   $('checks').className='checks'+(c.level?' '+c.level:'');
   $('ctitle').textContent=c.title;
   $('clist').innerHTML='';for(const t of c.out){const li=document.createElement('li');li.textContent=t;$('clist').appendChild(li)}
   $('bar').style.width=(cur/(pts.length-1)*100)+'%';
-  if(dot){dot.setLatLng(p.ll)}
+  afterShow(p,nx,dTo,c);
 }
 
 function go(i){cur=Math.max(0,Math.min(pts.length-1,i));show()}
@@ -335,11 +434,156 @@ function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ Ride'
 function play(){
   if(timer){stop();return}
   $('play').textContent='❚❚ Pause';
-  timer=setInterval(()=>{if(cur>=pts.length-1){stop();return}go(cur+1)},+$('pace').value);
+  timer=setInterval(()=>{if(cur>=pts.length-1){stop();finish();return}const q=quizDue(cur+1);go(cur+1);if(q){stop();askQuiz(q)}},+$('pace').value);
 }
 function enable(on){for(const id of ['back','prev','play','next','fwd'])$(id).disabled=!on}
 
-$('route').innerHTML=Object.keys(ROUTES).map(k=>'<option>'+k.replace(/&/g,'&amp;')+'</option>').join('');
+
+// ---------- after each frame: map, route card, local tips, voice ----------
+const TIPS=[
+ [/^A1[24]$|^A14|^A12/,'Dual carriageway: match speed on the slip road, lifesaver RIGHT before merging, left lane unless overtaking, plan your exit early.'],
+ [/Ransomes Way/,'Ransomes / A14 interchange: big multi-lane roundabouts – follow the lane markings and don’t change lane on the roundabout.'],
+ [/Felixstowe Road/,'Felixstowe Rd: lights, bus stops and crossings; limits change along it – watch for the 50→30 drop, ease off before the sign.'],
+ [/Bluestem|Central Avenue|Wentworth|The Havens/,'Ransomes Europark: mini-roundabouts are easy to miss – look early, give way to the right, signal clearly.'],
+ [/Nacton Road/,'Nacton Rd: schools, parked cars and 20 zones at times – read the signs, hold back for oncoming traffic.'],
+ [/Heath Road/,'Heath Rd: Ipswich Hospital – watch for ambulances, buses and pedestrians.'],
+ [/Fore Street|Duke Street|Grimwade|Star Lane|Fore Hamlet|Rope Walk|Civic Drive|St Helen|Key Street|Argyle/,'Town centre: one-way systems, bus lanes and pedestrians – read lane arrows early and position for your exit.'],
+ [/Woodbridge Road|Spring Road|Derby Road|Cauldwell Hall|Warwick Road|Clapgate|Landseer/,'Residential: parked cars both sides – give way if the obstruction is on your side, keep your speed down.'],
+ [/Bixley|Foxhall|Arundel|Ashdown|Penshurst|Chilton|Princethorpe/,'Estate roads: T-junctions and 20/30 limits – full stops where you can’t see, lifesavers before every turn.']
+];
+function afterShow(p,nx,dTo,c){
+  if(me){me.setLatLng(p.ll);const el=me.getElement();if(el){const sv=el.querySelector('svg');if(sv)sv.style.transform='rotate('+Math.round(p.h)+'deg)'}}
+  if(map&&mode==='plan'){map.setView(p.ll,Math.max(map.getZoom(),17),{animate:false})}
+  const t=TIPS.find(x=>x[0].test(p.road||''));$('tip').textContent=t?'📍 '+t[1]:'';
+  const turns=TURNS();const ni=turns.indexOf(nx);
+  document.querySelectorAll('#turns li').forEach((li,i)=>li.classList.toggle('cur',i===ni));
+  if($('voice').checked&&timer)voiceFor(nx,dTo,c,p);
+}
+
+// ---------- examiner voice ----------
+let spoken=new Set();
+const ORD=['','first','second','third','fourth','fifth','sixth'];
+function examinerLine(s){
+  const sd=side(s.mod);
+  switch(s.type){
+    case 'roundabout':case 'rotary':case 'roundabout turn':return 'At the roundabout, take the '+(ORD[s.exit]||'next')+' exit.';
+    case 'merge':case 'on ramp':return 'Follow the road ahead and join the '+(s.ref||'main road')+'.';
+    case 'off ramp':return 'Take the next exit, on the left.';
+    case 'end of road':return 'At the end of the road, turn '+sd+'.';
+    case 'fork':return 'Keep '+sd+'.';
+    case 'arrive':return 'Please turn into the test centre and pull up where you started.';
+    default:return sd?'Take the next road on the '+sd+'.':'Follow the road ahead.';
+  }
+}
+function say(t){try{if(!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function voiceFor(nx,dTo,c,p){
+  if(p.d<45&&!spoken.has('start')){spoken.add('start');say('When you are ready, move off.');return}
+  const e=exs.find(e=>p.d>=e.d-150&&p.d<e.d);if(e&&!spoken.has('ex'+e.d)){spoken.add('ex'+e.d);say('Pull up on the left at the next safe and convenient place.');return}
+  const e2=exs.find(e=>p.d>=e.d&&p.d<e.d+90);if(e2&&!spoken.has('mv'+e2.d)){spoken.add('mv'+e2.d);say(e2.kind==='angle'?'Pull up behind the vehicle ahead. When you are ready, move off.':'When you are ready, move off.');return}
+  const k=nx.at;
+  if(dTo<320&&dTo>90&&!spoken.has(k)){spoken.add(k);say(examinerLine(nx))}
+  else if(dTo<=60&&!spoken.has(k+'l')){spoken.add(k+'l');const l=c.out.find(x=>/LIFESAVER/.test(x));if(l)say(l.replace(/ –.*/,'').toLowerCase())}
+}
+
+// ---------- quiz ----------
+let asked=new Set(),quizScore={ok:0,n:0},results={};
+function quizDue(i){
+  if(!$('quiz').checked||!pts[i])return null;
+  const p=pts[i];const t=TURNS().find(s=>s.at>p.d&&s.at-p.d<=150&&s.type!=='arrive');
+  if(!t||asked.has(t.at))return null;asked.add(t.at);return t;
+}
+function answersFor(s){
+  const sd=side(s.mod),rb=/roundabout|rotary/.test(s.type);
+  const Q=[];
+  if(rb){
+    Q.push({q:'Which lane on approach? (exit '+(s.exit||'?')+')',o:['Left','Right'],a:sd==='right'?'Right':'Left',why:sd==='right'?'Going right – right-hand lane unless markings say otherwise.':'Left or straight ahead – normally the left lane (check the markings).'});
+    Q.push({q:'Signal on approach?',o:['Left','Right','No signal'],a:sd==='right'?'Right':sd==='left'?'Left':'No signal',why:'Signal on approach for left or right; going ahead, no signal until you pass the exit before yours.'});
+    Q.push({q:'Lifesaver before you leave the roundabout?',o:['Left','Right','None'],a:'Left',why:'Always a LEFT lifesaver before you exit – anything could be on your inside.'});
+  }else if(s.type==='merge'||s.type==='on ramp'){
+    Q.push({q:'Signal to join?',o:['Left','Right','No signal'],a:'Right',why:'Mirrors, signal right, match speed.'});
+    Q.push({q:'Lifesaver before merging?',o:['Left','Right','None'],a:'Right',why:'Right lifesaver into the lane you are joining.'});
+  }else{
+    const S=sd==='right'?'Right':sd==='left'?'Left':'No signal';
+    Q.push({q:'Signal?',o:['Left','Right','No signal'],a:S,why:'Mirrors, then signal '+(sd||'only if it helps others')+' in good time.'});
+    Q.push({q:'Lifesaver before the turn?',o:['Left','Right','None'],a:sd==='right'?'Right':sd==='left'?'Left':'None',why:sd==='right'?'Right lifesaver – something could be overtaking you.':sd==='left'?'Left lifesaver – cyclists and pedestrians on your inside.':'No turn here.'});
+  }
+  const p=pts[cur];if(p&&p.L!=null){Q.unshift({q:'What is the speed limit right now?',o:['20','30','40','50','60','70'],a:p.L==='NSL'?'60':String(p.L),why:p.L==='NSL'?'National speed limit – 60 on a single carriageway (70 on a dual).':'It’s '+p.L+' mph here (from map data – always read the real signs).'})}
+  return Q;
+}
+function askQuiz(s){
+  const Q=answersFor(s);let qi=0,right=0;
+  $('qh').textContent='Coming up: '+describe(s);$('qfb').textContent='';$('qgo').hidden=true;$('qbox').classList.add('on');
+  const next=()=>{
+    if(qi>=Q.length){$('qbody').innerHTML='<p class="q">'+right+' / '+Q.length+' on this junction</p>';$('qgo').hidden=false;$('qgo').focus();
+      results[s.at]=right===Q.length;const n=TURNS().indexOf(s);if(jmarks[n]){const el=jmarks[n].getElement();if(el)el.firstChild.className='jn '+(right===Q.length?'done':'bad')}
+      quizScore.n+=Q.length;quizScore.ok+=right;updScore();return}
+    const x=Q[qi];$('qbody').innerHTML='<p class="q">'+x.q+'</p><div class="opts">'+x.o.map(o=>'<button type="button">'+o+'</button>').join('')+'</div>';
+    $('qbody').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+      const ok=b.textContent===x.a;if(ok)right++;
+      $('qbody').querySelectorAll('button').forEach(bb=>{bb.disabled=true;if(bb.textContent===x.a)bb.classList.add('right');else if(bb===b)bb.classList.add('wrong')});
+      $('qfb').textContent=(ok?'✓ ':'✗ ')+x.why;qi++;setTimeout(()=>{$('qfb').textContent='';next()},ok?900:2200);
+    }));
+  };
+  next();
+}
+$('qgo').addEventListener('click',()=>{$('qbox').classList.remove('on');play()});
+function updScore(){$('score').textContent=quizScore.n?('Quiz '+quizScore.ok+'/'+quizScore.n+' ('+Math.round(quizScore.ok/quizScore.n*100)+'%)'):''}
+function finish(){
+  const key=$('route').value;const done=store.get('mod2done')||{};
+  done[key]={date:new Date().toISOString().slice(0,10),score:quizScore.n?Math.round(quizScore.ok/quizScore.n*100):null};store.set('mod2done',done);
+  fillRoutes();$('route').value=key;
+  if($('voice').checked)say('That’s the end of your test. Please switch off your engine.');
+  status('Route finished'+(quizScore.n?' – quiz score '+done[key].score+'%':'')+'. Junctions you got wrong are red on the map – tap them to practise again.');
+}
+
+// ---------- route card ----------
+function buildCard(){
+  const tl=TURNS();$('turns').innerHTML='';
+  tl.forEach((t,n)=>{const li=document.createElement('li');li.innerHTML=describe(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'<small>'+(t.at/1609).toFixed(1)+' mi in'+'</small>';li.addEventListener('click',()=>{stop();toTurn(n);if(mode==='street')window.scrollTo({top:0,behavior:'smooth'})});$('turns').appendChild(li)});
+  $('card').querySelector('summary').textContent='Route card – '+tl.length+' junctions';
+}
+
+// ---------- view mode ----------
+let mode='split';
+function setMode(m){
+  mode=m;document.body.classList.remove('m-street','m-split','m-plan');document.body.classList.add('m-'+m);
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
+  const mp=$('map');
+  if(m==='plan'){$('stage').appendChild(mp)}else{$('legend').before(mp)}
+  if(map){setTimeout(()=>{map.invalidateSize();if(m==='plan'&&pts[cur])map.setView(pts[cur].ll,17);else if(line)map.fitBounds(line.getBounds(),{padding:[16,16]})},50)}
+  try{localStorage.setItem('mod2mode',m)}catch(e){}
+}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
+
+// ---------- route list with progress ----------
+function fillRoutes(){
+  const done=store.get('mod2done')||{};
+  $('route').innerHTML=Object.keys(ROUTES).map(k=>{const d=done[k];return '<option value="'+k.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+(d?'✓ ':'')+k.replace(/&/g,'&amp;')+(d&&d.score!=null?' ('+d.score+'%)':'')+'</option>'}).join('');
+}
+$('rand').addEventListener('click',()=>{const k=Object.keys(ROUTES);$('route').value=k[Math.floor(Math.random()*k.length)];load()});
+
+// ---------- show me tell me (DVSA list) ----------
+const SMT=[
+ ['Tell me','Where would you check the engine oil level, and how would you check there’s enough oil?','Find the dipstick or sight glass (handbook). Bike upright on level ground, engine off. Level must sit between the MIN and MAX marks.'],
+ ['Show me','Show me how you’d check the horn works (off-road only).','Ignition on, press the horn button – it should sound.'],
+ ['Tell me','How would you check you have a safe level of hydraulic brake fluid?','Find the reservoir(s), check the level is between the high and low marks.'],
+ ['Tell me','How would you check the lights and reflectors are clean and working?','Operate the switch (ignition on if needed), walk round and look – clean and working.'],
+ ['Show me','Show me how you’d check the brake lights work.','Apply the front lever and the rear pedal in turn and check the light – use a reflection in a window/garage door or ask someone.'],
+ ['Tell me','How would you check the chain’s condition and tension?','Check for wear and correct tension (play) per the handbook, check rear wheel alignment, keep it clean and lubricated.'],
+ ['Show me','Show me how you’d check the steering moves freely.','Turn the bars lock to lock – smooth, no tight spots, cables not snagging or pinching.'],
+ ['Tell me','How would you check the tyres are safe to use?','Pressures with a reliable gauge (cold) to the handbook, tread at least 1mm across ¾ of the width all the way round, no cuts, bulges or embedded objects.'],
+ ['Show me','Show me how you’d check the front brake works.','Wheel the bike forward and apply the front brake – it should stop the bike.'],
+ ['Tell me','How would you check the brakes before starting a journey?','Lever and pedal shouldn’t feel spongy or slack, no excessive travel; test as you set off – the bike shouldn’t pull.'],
+ ['Show me','Show me how you’d check the engine cut-out switch works.','Operate the kill switch – RUN to STOP and back – and say it cuts the engine in an emergency. No need to have the engine running.'],
+ ['Show me','Show me how you’d switch on the rear fog light and explain when you’d use it (if fitted).','Switch it on (dipped lights on first if needed), check the warning light. Use when visibility is seriously reduced – under about 100m.'],
+ ['Show me','Show me how you’d switch from dipped to main beam and how you’d know it’s on.','Operate the dip switch, check the blue main beam warning light on the dash.']
+];
+function smtRender(list){$('smt').innerHTML=list.map(x=>'<div class="card" tabindex="0" role="button"><b>'+x[0]+'</b>'+x[1]+'<div class="a">'+x[2]+'</div></div>').join('');$('smt').querySelectorAll('.card').forEach(c=>{const t=()=>c.classList.toggle('open');c.addEventListener('click',t);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}})})}
+smtRender(SMT);
+$('sm2').addEventListener('click',()=>{const sh=SMT.filter(x=>x[0]==='Show me'),te=SMT.filter(x=>x[0]==='Tell me');smtRender([te[Math.floor(Math.random()*te.length)],sh[Math.floor(Math.random()*sh.length)]])});
+
+fillRoutes();
+setMode((()=>{try{return localStorage.getItem('mod2mode')||'split'}catch(e){return 'split'}})());
 $('load').addEventListener('click',load);
 $('play').addEventListener('click',play);
 $('prev').addEventListener('click',()=>{stop();go(cur-1)});

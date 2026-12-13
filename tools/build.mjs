@@ -31,22 +31,29 @@ async function overpass(q) {
   throw new Error('Overpass failed');
 }
 
-// 1. every named road / A-road used anywhere, in one request
-const names = new Set(), refs = new Set();
-for (const J of Object.values(ROUTES)) for (const p of J) for (const n of p) (isRef(n) ? refs : names).add(n);
-const esc = x => x.replace(/[^A-Za-z0-9 '\-]/g, '.');
-let q = '[out:json][timeout:180];(';
-q += 'way["highway"]["name"~"^(' + [...names].map(esc).join('|') + ')$"](' + BB + ');';
-if (refs.size) q += 'way["highway"]["ref"~"(^|;)(' + [...refs].join('|') + ')(;|$)"](' + BB + ');';
-q += ');out geom tags;';
-console.log('Fetching', names.size, 'roads…');
-const roads = await overpass(q);
-const byRoad = {};
+// 1. every named road in the area, in one request, then match the route list's names (fuzzy – spellings differ)
+const names = new Set();
+for (const J of Object.values(ROUTES)) for (const p of J) for (const n of p) names.add(n);
+console.log('Fetching all roads in the area…');
+const roads = await overpass('[out:json][timeout:180];way["highway"]["highway"!~"footway|path|cycleway|steps|service|track|bridleway|pedestrian"](' + BB + ');out geom tags;');
+const raw = {};
 for (const e of roads.elements) {
   if (!e.geometry) continue; const t = e.tags || {}; const g = e.geometry.map(x => [x.lat, x.lon]);
   const keys = new Set([t.name, ...(t.ref || '').split(';')].filter(Boolean));
-  for (const k of keys) (byRoad[k] = byRoad[k] || []).push(g);
+  for (const k of keys) (raw[k] = raw[k] || []).push(g);
 }
+const norm = x => x.toLowerCase().replace(/\bst\b\.?/g, 'saint').replace(/['’.]/g, '').replace(/\s+/g, ' ').trim();
+function lev(a, b) { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
+const rawKeys = Object.keys(raw), rawNorm = rawKeys.map(norm);
+const byRoad = {}, renamed = {};
+for (const n of names) {
+  if (raw[n]) { byRoad[n] = raw[n]; continue; }
+  const nn = norm(n.replace(/ Street$/, ' Street')); let best = -1, bd = 3;
+  rawNorm.forEach((r, i) => { if (r === nn) { best = i; bd = -1; } else if (bd >= 0 && Math.abs(r.length - nn.length) <= 2 && r[0] === nn[0]) { const d = lev(r, nn); if (d < bd) { bd = d; best = i; } } });
+  if (best >= 0) { byRoad[n] = raw[rawKeys[best]]; renamed[n] = rawKeys[best]; }
+}
+console.log('Name fixes:', JSON.stringify(renamed));
+console.log('Not on the map:', [...names].filter(n => !byRoad[n]).join(', '));
 
 // all places where road A meets road B (clustered), so roads that cross twice are handled
 function meetings(a, b) {
