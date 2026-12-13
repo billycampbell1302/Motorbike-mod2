@@ -7,6 +7,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b0f14">
 <title>Mod 2 Ride – Ipswich</title>
+<meta name="apple-mobile-web-app-title" content="Mod 2 Ride">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
@@ -183,7 +187,10 @@ button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px s
 .legend{position:absolute;left:10px;top:150px;z-index:6;background:rgba(9,13,19,.85);border-radius:10px;padding:6px 8px;font-size:11px;display:none;gap:4px;flex-direction:column}
 .mapmode .legend{display:flex}
 .legend i{display:inline-block;width:14px;height:5px;border-radius:2px;margin-right:5px;vertical-align:middle}
+@media (min-width:700px){.mapwrap.pip{width:170px;height:170px}.swap{bottom:46px}}
 @media (min-width:900px){
+  .coach{max-height:none}
+  .mapwrap.pip{width:230px;height:230px}
   #v-ride.on{flex-direction:row}
   .stage{flex:1 1 60%}
   .dock{flex:0 0 380px;border-top:0;border-left:1px solid var(--line);overflow:auto}
@@ -295,10 +302,10 @@ button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px s
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="routes.js?v=16"></script>
+<script src="routes.js?v=17"></script>
 <script>
 {
-const BUILD=16;
+const BUILD=17;
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const R2=Math.PI/180;
@@ -332,9 +339,10 @@ function limitAt(p,name){let best=null,bd=18;for(const s of limits){if(Math.abs(
 const ORD=['','1st','2nd','3rd','4th','5th','6th','7th'];
 function side(mod){return (mod||'').includes('left')?'left':(mod||'').includes('right')?'right':''}
 const isRb=s=>/roundabout|rotary/.test(s.type)&&!/^exit/.test(s.type);
+const dirOf=s=>isRb(s)?(s.dir==='ahead'?'':(s.dir||side(s.mod))):side(s.mod);
 function instr(s){
-  const sd=side(s.mod),onto=s.name?'onto '+s.name:(s.ref?'onto the '+s.ref:'');
-  if(isRb(s))return{main:s.exit?'Take the '+ORD[s.exit]+' exit':(sd?'Roundabout – turn '+sd:'Roundabout – straight on'),onto};
+  const sd=dirOf(s),onto=s.name?'onto '+s.name:(s.ref?'onto the '+s.ref:'');
+  if(isRb(s))return{main:s.exit?'Take the '+ORD[s.exit]+' exit'+(sd?' ('+sd+')':' (ahead)'):(sd?'Roundabout – turn '+sd:'Roundabout – straight on'),onto};
   switch(s.type){
     case 'merge':case 'on ramp':return{main:'Join '+(s.ref?'the '+s.ref:'the main road'),onto:''};
     case 'off ramp':return{main:'Take the slip road',onto};
@@ -353,7 +361,7 @@ function arrowSVG(s,col){
   let a=ANG[s.mod]!=null?ANG[s.mod]:0;
   if(isRb(s)){
     // UK roundabout: clockwise; exit angle from exit number when we have it
-    if(s.exit&&!s.mod)a=-90+90*(s.exit-1);
+    if(s.ang!=null)a=Math.max(-150,Math.min(180,s.ang));
     const cx=24,cy=22,r=8,ex=cx+r*Math.sin(a*R2),ey=cy-r*Math.cos(a*R2),tx=cx+19*Math.sin(a*R2),ty=cy-19*Math.cos(a*R2);
     const h1=a*R2+Math.PI*0.82,h2=a*R2-Math.PI*0.82;
     return '<svg viewBox="0 0 48 48" fill="none" stroke="'+col+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="22" r="8" stroke-opacity=".55"/><path d="M24 44V30"/><path d="M24 30 A8 8 0 '+(a<0?1:0)+' 1 '+ex.toFixed(1)+' '+ey.toFixed(1)+'" stroke-opacity="'+(1)+'"/><path d="M'+ex.toFixed(1)+' '+ey.toFixed(1)+'L'+tx.toFixed(1)+' '+ty.toFixed(1)+'"/><path d="M'+(tx+7*Math.sin(h1)).toFixed(1)+' '+(ty-7*Math.cos(h1)).toFixed(1)+'L'+tx.toFixed(1)+' '+ty.toFixed(1)+'L'+(tx+7*Math.sin(h2)).toFixed(1)+' '+(ty-7*Math.cos(h2)).toFixed(1)+'"/></svg>';
@@ -365,7 +373,7 @@ function arrowSVG(s,col){
 }
 
 function checksFor(s,dTo,limitAhead,curL){
-  const sd=side(s.mod),rb=/roundabout|rotary/.test(s.type)&&s.type!=='exit roundabout';
+  const sd=dirOf(s),rb=isRb(s);
   const dual=/^A1[24]/.test(s.ref||'')||/^A1[24]/.test(s.name||'');
   const out=[];let level='',title='Ride';
   if(s.type==='arrive'&&dTo<150){title='Back to the centre';out.push('Mirrors, signal, lifesaver on the turn-in side','Into the bay: front brake gently, left foot down, right foot on the rear brake','Neutral, engine off, stay on the bike until the examiner speaks');return{title,out,level:'warn'}}
@@ -376,8 +384,8 @@ function checksFor(s,dTo,limitAhead,curL){
   }else if(dTo>60){
     level='warn';title='Approach – Observation, Signal, Position, Speed';
     if(rb){
-      if(sd==='right')out.push('Mirrors + RIGHT lifesaver, signal RIGHT, move to the right lane / right of your lane');
-      else if(sd==='left')out.push('Mirrors + LEFT lifesaver, signal LEFT, left lane');
+      if(sd==='right')out.push('Mirrors, signal RIGHT, then RIGHT lifesaver before moving to the right lane / right of your lane');
+      else if(sd==='left')out.push('Mirrors (centre + left), signal LEFT, left lane');
       else out.push('Ahead: left lane (unless markings say), no signal on approach');
       if(s.exit)out.push('You want exit '+s.exit);
       out.push('Brake progressively (both brakes), then down the gears – be in the right gear before you arrive','Look RIGHT early – if it’s clear keep rolling, don’t stop for nothing');
@@ -456,7 +464,7 @@ function exAt(d){
 }
 
 function answersFor(s){
-  const sd=side(s.mod),rb=/roundabout|rotary/.test(s.type);
+  const sd=dirOf(s),rb=isRb(s);
   const Q=[];
   if(rb){
     Q.push({q:'You want '+(s.exit?'exit '+s.exit:'to go '+(sd||'ahead'))+'. Signal on approach?',o:['Left','Right','No signal'],a:sd==='right'?'Right':sd==='left'?'Left':'No signal',why:'Signal on approach for left or right; going ahead, no signal until you pass the exit before yours.'});
@@ -481,7 +489,7 @@ let voUnlocked=false,speaking=null,capT;
 function unlockAudio(){if(voUnlocked)return;try{vo.src=SILENT;const p=vo.play();if(p)p.then(()=>{voUnlocked=true}).catch(()=>{})}catch(e){}}
 function caption(t){$('sayT').textContent=t;$('say').classList.add('on');clearTimeout(capT);capT=setTimeout(()=>$('say').classList.remove('on'),4500)}
 function lineFor(s){
-  const sd=side(s.mod);
+  const sd=dirOf(s);
   if(isRb(s))return s.exit&&s.exit<=6?['rb'+s.exit,'At the roundabout, take the '+['','first','second','third','fourth','fifth','sixth'][s.exit]+' exit, please.']:(sd?['rb'+sd[0].toUpperCase(),'At the roundabout, turn '+sd+', please.']:['rbA','At the roundabout, follow the road ahead, please.']);
   switch(s.type){
     case 'merge':case 'on ramp':return['join','Follow the road ahead, and join the dual carriageway.'];
@@ -593,6 +601,16 @@ async function loadRoute(k){
   pts.length=0;for(let d=0;d<total;d+=STEP)pts.push({d,ll:at(d)});pts.push({d:total,ll:at(total)});
   // heading = average direction of the road 12–30 m ahead (follows bends and the roundabout circle)
   for(const p of pts){let x=0,y=0;for(const ah of [12,20,30]){const b=bearing(p.ll,at(p.d+ah))*R2;x+=Math.sin(b);y+=Math.cos(b)}p.h=(Math.atan2(x,y)/R2+360)%360}
+  // roundabouts: work out left / ahead / right from the road itself (entry vs exit direction), not the router's label
+  for(let i=0;i<steps.length;i++){const s=steps[i];if(!isRb(s))continue;
+    const ex=steps.slice(i+1).find(x=>/^exit (roundabout|rotary)/.test(x.type));
+    const outAt=ex&&ex.at-s.at<900?ex.at:s.at+15;
+    if(ex&&ex.at-s.at<900&&ex.name)s.name=ex.name;else if(/roundabout|interchange/i.test(s.name)){const nx=steps.slice(i+1).find(x=>x.name&&!/roundabout|interchange/i.test(x.name));if(nx&&nx.at-s.at<900)s.name=nx.name}
+    const bIn=bearing(at(s.at-30),at(s.at-2)),bOut=bearing(at(outAt+2),at(outAt+30));
+    let a=((bOut-bIn+540)%360)-180;s.ang=a;
+    s.dir=a<-50?'left':a>50?'right':'ahead';
+    if(a>150||a<-150)s.dir='right';   // back the way you came = full right turn
+  }
   for(const p of pts){let s=steps[0];for(const x of steps){if(x.at<=p.d+1)s=x;else break}p.road=s.name||(s.ref||'')}
   limits=(P.limits||[]).map(x=>({a:[x[0],x[1]],b:[x[2],x[3]],L:parseLimit(x[4]),name:x[5]})).filter(x=>x.L);
   for(const p of pts)p.L=limitAt(p.ll,p.road);
@@ -808,7 +826,7 @@ async function checkUpdate(manual){
   }catch(e){if(manual)toast('Couldn’t check for updates – no signal?',true)}
 }
 $('updChk').onclick=()=>checkUpdate(true);
-$('upd').onclick=()=>{location.replace(location.pathname+'?v='+($('upd').dataset.b||Date.now()))};
+$('upd').onclick=async()=>{try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+($('upd').dataset.b||Date.now()))};
 
 // ---------- start ----------
 (async()=>{
@@ -818,6 +836,11 @@ $('upd').onclick=()=>{location.replace(location.pathname+'?v='+($('upd').dataset
   const last=store.get('mod2last',null);if(last&&ROUTES[last])$('blank').querySelector('p').insertAdjacentHTML('afterend','<p><button class="ghost" type="button" id="resume">↻ Carry on with '+esc(last.replace(/^2026 list – /,''))+'</button></p>');
   if($('resume'))$('resume').onclick=()=>loadRoute(last);
   checkUpdate(false);
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(!standalone&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document&&!store.get('mod2hint',false)){
+    setTimeout(()=>{toast('📲 Add to your Home Screen: tap <b>Share</b> ⬆︎ then <b>Add to Home Screen</b>',false,8000);store.set('mod2hint',true)},2500);
+  }
 })();
 
 }
