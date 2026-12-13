@@ -77,6 +77,12 @@ button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px s
 .sign.nsl{border-color:#fff;overflow:hidden}
 .sign.nsl::after{content:"";position:absolute;width:120%;height:9px;background:#111;transform:rotate(-45deg)}
 .sign.unk{border-color:#9aa4b2;font-size:12px;line-height:1.05;text-align:center;color:#555}
+.indep{position:absolute;left:8px;right:8px;top:8px;z-index:6;display:flex;gap:10px;align-items:center;background:rgba(9,13,19,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:16px;padding:10px 12px;border-left:5px solid #a855f7;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.indep .ib{flex:1}.indep b{display:block;font:800 18px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;color:#d8b4fe}
+.indep span{font-size:13px;color:var(--mute)}
+.indep button{flex:none;background:#a855f7;color:#fff;border-radius:10px;padding:8px 10px;font-weight:700;font-size:13px;min-height:40px}
+.rail .zone{position:absolute;top:-2px;height:10px;background:rgba(168,85,247,.55);border-radius:3px}
+body.indep-on .mapwrap.pip{display:none}
 .cues{position:absolute;left:10px;top:92px;z-index:6;display:flex;flex-direction:column;gap:6px}
 .cue{width:64px;border-radius:12px;background:rgba(9,13,19,.86);padding:6px 4px 5px;text-align:center;display:none;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .cue.on{display:block}
@@ -233,6 +239,7 @@ button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px s
           <div class="turn" id="turnIc"></div>
           <div class="bt"><div class="bdist num" id="bdist">–</div><div class="bwhat" id="bwhat"></div><div class="bonto" id="bonto"></div></div>
         </div>
+        <div class="indep" id="indep" hidden><div class="ib"><b>Independent riding</b><span id="indepT">Remember the examiner's directions</span></div><button type="button" id="rep">🔁 Ask to repeat</button></div>
         <div class="then" id="then"></div>
         <div class="sign" id="sign" hidden></div>
         <div class="road" id="road" hidden></div>
@@ -286,7 +293,7 @@ button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px s
 
     <!-- QUESTIONS -->
     <section class="view" id="v-qs" aria-label="Show me tell me"><div class="page">
-      <h2>Show me, tell me</h2><p class="lead">You'll get one show me and one tell me question at the start of Mod 2. Tap a card for the answer.</p>
+      <h2>Show me, tell me</h2><p class="lead">Answers for your <b>2017 Suzuki SV650</b>. You get one show me and one tell me question at the start of Mod 2. Tap a card for the answer – then go and find each item on the actual bike.</p>
       <button class="ghost" id="sm2" type="button">🎲 Give me 2, like the examiner</button>
       <div id="smt" style="margin-top:12px"></div>
     </div></section>
@@ -309,6 +316,7 @@ button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px s
     <div class="seg" id="pace"><button type="button" data-v="6000">Very slow</button><button type="button" data-v="4000">Slow</button><button type="button" data-v="2800">Normal</button><button type="button" data-v="1800">Fast</button></div></div>
   <label class="row"><div class="t"><b>Stop before each junction</b><span>Pauses on the approach so you can run your checks</span></div><input type="checkbox" class="sw" id="jpause"></label>
   <label class="row"><div class="t"><b>Skip long straights</b><span>Moves faster where nothing is happening</span></div><input type="checkbox" class="sw" id="skip"></label>
+  <label class="row"><div class="t"><b>Independent riding section</b><span>About 10 minutes of each route with no turn-by-turn – directions given in a series, like the test</span></div><input type="checkbox" class="sw" id="indOn"></label>
   <label class="row"><div class="t"><b>Quiz me</b><span>Speed limit, signal and lifesaver questions at junctions</span></div><input type="checkbox" class="sw" id="quizOn"></label>
   <label class="row"><div class="t"><b>Examiner voice</b><span>Spoken directions, like the earpiece (captions always show)</span></div><input type="checkbox" class="sw" id="voice"></label>
   <div class="row" style="display:block"><div class="t"><b>Examiner's voice</b><span>Recorded British voices</span></div>
@@ -320,10 +328,10 @@ button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px s
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="routes.js?v=19"></script>
+<script src="routes.js?v=20"></script>
 <script>
 {
-const BUILD=19;
+const BUILD=20;
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const R2=Math.PI/180;
@@ -338,7 +346,7 @@ let PRE=null;
 async function prebuilt(){if(PRE)return PRE;try{const r=await fetch('data/routes.json?v='+Date.now(),{cache:'no-store'});if(r.ok)PRE=JSON.parse(await r.text())}catch(e){}return PRE}
 
 // ---------- settings ----------
-const S=Object.assign({pace:4000,jpause:true,skip:true,quiz:false,voice:true,vox:'m'},store.get('mod2set',{}));
+const S=Object.assign({pace:4000,jpause:true,skip:true,quiz:false,voice:true,vox:'m',indep:true},store.get('mod2set',{}));
 const saveS=()=>store.set('mod2set',S);
 
 // ---------- toast ----------
@@ -441,20 +449,21 @@ const TIPS=[
  [/Bixley|Foxhall|Arundel|Ashdown|Penshurst|Chilton|Princethorpe/,'Estate roads: T-junctions and 20/30 limits – full stops where you can’t see, lifesavers before every turn.']
 ];
 
+// Show me / tell me – DVSA list, answered for a 2017 Suzuki SV650 (ABS). Figures from Suzuki's SV650 owner's manual (2016+ model).
 const SMT=[
- ['Tell me','Where would you check the engine oil level, and how would you check there’s enough oil?','Find the dipstick or sight glass (handbook). Bike upright on level ground, engine off. Level must sit between the MIN and MAX marks.'],
- ['Show me','Show me how you’d check the horn works (off-road only).','Ignition on, press the horn button – it should sound.'],
- ['Tell me','How would you check you have a safe level of hydraulic brake fluid?','Find the reservoir(s), check the level is between the high and low marks.'],
- ['Tell me','How would you check the lights and reflectors are clean and working?','Operate the switch (ignition on if needed), walk round and look – clean and working.'],
- ['Show me','Show me how you’d check the brake lights work.','Apply the front lever and the rear pedal in turn and check the light – use a reflection in a window/garage door or ask someone.'],
- ['Tell me','How would you check the chain’s condition and tension?','Check for wear and correct tension (play) per the handbook, check rear wheel alignment, keep it clean and lubricated.'],
- ['Show me','Show me how you’d check the steering moves freely.','Turn the bars lock to lock – smooth, no tight spots, cables not snagging or pinching.'],
- ['Tell me','How would you check the tyres are safe to use?','Pressures with a reliable gauge (cold) to the handbook, tread at least 1mm across ¾ of the width all the way round, no cuts, bulges or embedded objects.'],
- ['Show me','Show me how you’d check the front brake works.','Wheel the bike forward and apply the front brake – it should stop the bike.'],
- ['Tell me','How would you check the brakes before starting a journey?','Lever and pedal shouldn’t feel spongy or slack, no excessive travel; test as you set off – the bike shouldn’t pull.'],
- ['Show me','Show me how you’d check the engine cut-out switch works.','Operate the kill switch – RUN to STOP and back – and say it cuts the engine in an emergency. No need to have the engine running.'],
- ['Show me','Show me how you’d switch on the rear fog light and explain when you’d use it (if fitted).','Switch it on (dipped lights on first if needed), check the warning light. Use when visibility is seriously reduced – under about 100m.'],
- ['Show me','Show me how you’d switch from dipped to main beam and how you’d know it’s on.','Operate the dip switch, check the blue main beam warning light on the dash.']
+ ['Tell me','Identify where you’d check the engine oil level and tell me how you’d check there’s enough oil.','SV650: oil sight glass on the RIGHT side of the engine, low down. Run the engine ~3 min, switch off, wait ~3 min, hold the bike upright (not on the side stand). Level should sit between the L and F lines.'],
+ ['Show me','Show me how you’d check the horn works (off-road only).','Ignition on, press the horn button on the LEFT switchgear – it should sound.'],
+ ['Tell me','Identify where the brake fluid reservoirs are and tell me how you’d check you have a safe level.','Front: reservoir on the RIGHT handlebar, check through its window. Rear: reservoir on the right side, near the rear brake pedal. Both above the LOWER line (DOT 4 fluid).'],
+ ['Tell me','Tell me how you’d check the lights and reflectors are clean and working.','Ignition on – the headlight comes on automatically. Check headlight (dip and main), tail light, brake light, all four indicators and the number plate light, and that the reflectors are clean and not broken.'],
+ ['Show me','Show me how you’d check the brake lights work.','Squeeze the front lever, then press the rear pedal (separately) and check the brake light comes on for each – use a reflection in a window or garage door, or ask someone to look.'],
+ ['Tell me','Tell me how you’d check the condition and adjustment of the chain.','Check for wear, tight spots and rust, and that it’s lubricated. Slack on the SV650: 20–30 mm, measured midway between the sprockets. Check the adjuster marks are the same both sides so the rear wheel is aligned. Roll the bike to check the whole chain.'],
+ ['Show me','Show me how you’d check the steering moves freely.','Turn the bars full lock to full lock – smooth, no notches or tight spots, and the throttle and clutch cables aren’t pulling or getting trapped. Throttle should still snap shut at both locks.'],
+ ['Tell me','Tell me how you’d check the tyres are safe to use.','Check cold with a reliable gauge: SV650 front 33 psi (225 kPa), rear 36 psi (250 kPa). Law: at least 1 mm tread across ¾ of the width and visible tread on the rest (Suzuki recommends replacing at 1.6 mm front / 2 mm rear). No cuts, bulges or anything stuck in them.'],
+ ['Show me','Show me how you’d check the front brake works.','Wheel the bike forward and squeeze the front brake lever – the bike should stop and the lever should feel firm.'],
+ ['Tell me','Tell me how you’d check the brakes before starting a journey.','Lever and pedal should feel firm, not spongy, with no excessive travel. Test them gently as you move off. On the ABS SV650 the ABS light on the dash should go out once you’re moving.'],
+ ['Show me','Show me how you’d check the engine cut-out switch works.','The red engine stop switch is on the RIGHT switchgear. Move it from RUN to OFF and back – in OFF the engine can’t start or run. No need to have the engine running.'],
+ ['Show me','Show me how you’d switch on the rear fog light (if fitted) and explain when you’d use it.','The SV650 doesn’t have a rear fog light – just say so. (If a bike has one: use it when visibility is seriously reduced, generally under 100 m.)'],
+ ['Show me','Show me how you’d switch from dipped to main beam and explain how you’d know main beam is on.','Use the dimmer switch on the LEFT switchgear. The blue main beam light comes on in the dash.']
 ];
 
 function planExercises(){
@@ -534,13 +543,52 @@ function say(k,text){
   });
   return speaking;
 }
+function sayChain(parts){ // [[key,text],...] played one after another
+  const text=parts.map(x=>x[1]).join(' ');caption(text);clearTimeout(capT);capT=setTimeout(()=>$('say').classList.remove('on'),3000+text.length*55);
+  if(!S.voice)return Promise.resolve();
+  const was=S.voice;let chain=Promise.resolve();
+  speaking=(async()=>{for(const [k,t] of parts){await new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};vo.onended=fin;vo.onerror=()=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){fin()}};vo.src='audio/'+S.vox+'/'+k+'.mp3?b='+BUILD;const pr=vo.play();if(pr)pr.catch(()=>vo.onerror());setTimeout(fin,9000)})}speaking=null})();
+  return speaking;
+}
+// ---------- independent riding ----------
+let IND=null; // {from,to,sets:[[turns]],said:Set}
+function planIndependent(){
+  IND=null;if(!S.indep||T.length<6)return;
+  const total=pts[pts.length-1].d,want=Math.min(5200,total*0.45);
+  const cand=T.filter(t=>t.at>total*0.25&&t.at<total-want-400&&t.type!=='arrive');
+  if(!cand.length)return;
+  const start=cand[0];const from=start.at-340;
+  const inside=T.filter(t=>t.at>=start.at&&t.at<=from+want&&t.type!=='arrive');
+  if(inside.length<3)return;
+  const last=inside[inside.length-1],to=Math.min(Math.max(last.clearAt+20,from+want),total-500);
+  const sets=[];for(let i=0;i<inside.length;i+=3)sets.push(inside.slice(i,i+3));
+  IND={from,to,sets,said:new Set()};
+  exs=exs.filter(e=>e.d<from-300||e.d>to+300);
+}
+const inInd=d=>IND&&d>=IND.from&&d<IND.to;
+function setLine(set){const parts=[];set.forEach((t,i)=>{const l=lineFor(t).slice();if(i){parts.push(['then','Then,']);l[1]=l[1][0].toLowerCase()+l[1].slice(1)}parts.push(l)});return parts}
+function indepVoice(p){
+  if(!IND)return false;
+  if(p.d>=IND.from-260&&p.d<IND.from&&!IND.said.has('intro')){IND.said.add('intro');sayChain([['indep','Shortly, I\'d like you to ride independently. I\'ll give you a series of directions to remember. If you forget them, just ask me and I\'ll repeat them.']]);return true}
+  if(inInd(p.d)){
+    // give the next set once you're clear of the previous set's last junction
+    for(let i=0;i<IND.sets.length;i++){const set=IND.sets[i];const prevEnd=i?IND.sets[i-1][IND.sets[i-1].length-1].clearAt:IND.from;
+      if(p.d>=prevEnd&&p.d<set[set.length-1].clearAt&&!IND.said.has(i)){IND.said.add(i);IND.cur=i;sayChain(setLine(set));return true}}
+    return true;   // stay quiet otherwise
+  }
+  if(p.d>=IND.to&&p.d<IND.to+200&&!IND.said.has('end')){IND.said.add('end');sayChain([['indepEnd','Thank you. That\'s the end of the independent riding. Please follow my directions again.']]);return true}
+  return false;
+}
+$('rep').onclick=()=>{if(!IND)return;const p=pts[cur];let i=IND.sets.findIndex(set=>p.d<set[set.length-1].clearAt);if(i<0)i=IND.sets.length-1;unlockAudio();sayChain([['repeat','No problem. Here they are again.'],...setLine(IND.sets[i])])};
 function voiceFor(nx,dTo,p){
+  if(indepVoice(p))return;
   const last=lastT(p),onIt=[...T].reverse().find(s=>s.at<=p.d&&s.clearAt>p.d);
   if(onIt&&onIt!==nx)return;                       // still on a junction/roundabout
   if(last&&nx){const gap=nx.at-last.clearAt;if(p.d<last.clearAt+(gap<120?0:30))return} // examiner waits till you're clear
   if(p.d<40&&!spoken.has('start')){spoken.add('start');say('start',LINES.start);return}
   const e=exs.find(e=>p.d>=e.d-150&&p.d<e.d);if(e&&!spoken.has('ex'+e.d)){spoken.add('ex'+e.d);say('pull',LINES.pull);return}
   const e2=exs.find(e=>p.d>=e.d&&p.d<e.d+90);if(e2&&!spoken.has('mv'+e2.d)){spoken.add('mv'+e2.d);const k=e2.kind==='angle'?'angle':e2.kind==='hill'?'hill':'moveoff';say(k,LINES[k]);return}
+  if(IND&&nx&&nx.at>=IND.sets[0][0].at&&nx.at<=IND.to)return; // part of the independent section
   if(nx&&dTo<330&&dTo>40&&!spoken.has(nx.at)){spoken.add(nx.at);const l=lineFor(nx);say(l[0],l[1])}
 }
 
@@ -553,7 +601,7 @@ function jState(s){const j=J()[jkey(s)];if(!j)return'';if(j.conf===1||(j.qn&&j.q
 function paintJ(n){const m=jmarks[n];if(!m)return;const el=m.getElement();if(el&&el.firstChild)el.firstChild.className='jn '+jState(T[n])}
 
 // ---------- quiz ----------
-function quizDue(i){if(!S.quiz||!pts[i])return null;const p=pts[i];const t=T.find(s=>s.at>p.d&&s.at-p.d<=150&&s.type!=='arrive');if(!t||asked.has(t.at))return null;asked.add(t.at);return t}
+function quizDue(i){if(!S.quiz||!pts[i]||inInd(pts[i].d))return null;const p=pts[i];const t=T.find(s=>s.at>p.d&&s.at-p.d<=150&&s.type!=='arrive');if(!t||asked.has(t.at))return null;asked.add(t.at);return t}
 
 function askQuiz(s){
   paused.add(s.at);{let i=pts.findIndex(q=>q.d>=s.at-45);if(i>cur)go(i)}
@@ -645,7 +693,7 @@ async function loadRoute(k){
   // car park section (before the first named road)
   const first=T[0];pts.forEach(p=>p.park=first&&p.d<first.at&&!steps[0].name);
   cur=0;spoken=new Set();paused=new Set();asked=new Set();passed=new Set();quizScore={ok:0,n:0};results={};
-  planExercises();
+  planExercises();planIndependent();
   $('blank').hidden=true;$('mapwrap').classList.remove('hide');['banner','sign','road','rail','cues'].forEach(i=>$(i).hidden=false);
   drawMap(geo);buildRail();renderTurns();renderRoutes();
   $('sub').textContent=k.replace(/^2026 list – /,'').replace(/ \(newer\)/,'')+' · '+(R.distance/1609).toFixed(1)+' mi';
@@ -676,7 +724,9 @@ function show(){
   const nx=nextT(p);
   const prev=lastT(p);
   const dTo=nx?Math.max(0,nx.at-p.d):0;
-  // banner
+  // banner (hidden during independent riding – you remember the directions)
+  const ind=inInd(p.d);document.body.classList.toggle('indep-on',ind);$('indep').hidden=!ind;$('banner').hidden=ind;
+  if(ind){const left=IND.sets.findIndex(set=>p.d<set[set.length-1].clearAt);const rem=T.filter(t=>t.at>p.d&&t.at<IND.to).length;$('indepT').textContent=rem?rem+' junction'+(rem>1?'s':'')+' left in this section':'Nearly done';if(mapFull)setMapFull(false)}
   const ins=instr(nx);
   $('turnIc').innerHTML=arrowSVG(nx);
   $('bdist').innerHTML=dTo<15?'Now':dTo>=1000?(dTo/1609).toFixed(1)+'<small>mi</small>':(Math.round(dTo/10)*10)+'<small>m</small>';
@@ -694,7 +744,7 @@ function show(){
   if(p.d<45)c={title:'Leaving the test centre',level:'now',out:['First gear, rear brake on – mirrors, then LIFESAVER RIGHT','Walking pace through the car park – smooth clutch, feet up together','At the exit: give way, look right, left, right – lifesaver on the side you turn']};
   else if(ex)c=ex;
   else if(prev&&p.d-prev.clearAt<60&&prev.type!=='arrive'&&(side(prev.mod)||isRb(prev)))c={title:'Just through '+(isRb(prev)?'the roundabout':'the junction'),level:'after',out:['CANCEL YOUR INDICATOR – the bike won’t do it for you','Rear observation (mirrors)','Back up to the limit promptly if safe'],rate:prev};
-  else c=checksFor(nx,dTo,ahead,p.L);
+  else{c=checksFor(nx,dTo,ahead,p.L);if(ind){c.out=c.out.filter(x=>!/^You want exit/.test(x));if(c.level==='')c.title='Independent riding – remember the directions'}}
   const ph=PH[c.level]||PH[''];document.documentElement.style.setProperty('--phase',ph[1]);
   $('chip').textContent=ph[0];$('ctitle').textContent=c.title;
   $('clist').innerHTML=c.out.map(t=>'<li class="'+(/LIFESAVER|CANCEL|STOP|DROPS/.test(t)?'key':'')+'"><span class="ic">'+icon(t)+'</span><span>'+esc(t)+'</span></li>').join('')+(c.rate?'<li><span class="ic">★</span><span>How was that? <button type="button" class="rt" data-c="1">😬</button> <button type="button" class="rt" data-c="2">🙂</button> <button type="button" class="rt" data-c="3">😎</button></span></li>':'');
@@ -746,8 +796,9 @@ function jump(dir){const p=pts[cur];const t=dir>0?T.find(s=>s.at>p.d+170):[...T]
 
 // ---------- rail ----------
 function buildRail(){
-  const tr=$('track');tr.querySelectorAll('.tick').forEach(x=>x.remove());const total=pts[pts.length-1].d;
+  const tr=$('track');tr.querySelectorAll('.tick,.zone').forEach(x=>x.remove());const total=pts[pts.length-1].d;
   T.forEach((t,n)=>{const d=document.createElement('i');d.className='tick';d.dataset.n=n;d.style.left=(t.at/total*100)+'%';tr.appendChild(d)});
+  if(IND){const z=document.createElement('i');z.className='zone';z.style.left=(IND.from/total*100)+'%';z.style.width=((IND.to-IND.from)/total*100)+'%';tr.appendChild(z)}
   exs.forEach(e=>{const d=document.createElement('i');d.className='tick ex';d.style.left=(e.d/total*100)+'%';tr.appendChild(d)});
   markRail();
 }
@@ -859,12 +910,13 @@ $('setBtn').onclick=()=>openSheet(true);$('shDone').onclick=()=>openSheet(false)
 function syncSettings(){
   document.querySelectorAll('#pace button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===S.pace)));
   document.querySelectorAll('#vox button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S.vox)));
-  for(const k of ['jpause','skip','voice'])$(k).checked=!!S[k];$('quizOn').checked=!!S.quiz;
+  for(const k of ['jpause','skip','voice'])$(k).checked=!!S[k];$('quizOn').checked=!!S.quiz;$('indOn').checked=!!S.indep;
 }
 document.querySelectorAll('#pace button').forEach(b=>b.onclick=()=>{S.pace=+b.dataset.v;saveS();syncSettings()});
 document.querySelectorAll('#vox button').forEach(b=>b.onclick=()=>{S.vox=b.dataset.v;saveS();syncSettings();unlockAudio();say('hello',LINES.hello)});
 for(const k of ['jpause','skip'])$(k).onchange=()=>{S[k]=$(k).checked;saveS()};
 $('quizOn').onchange=()=>{S.quiz=$('quizOn').checked;saveS()};
+$('indOn').onchange=()=>{S.indep=$('indOn').checked;saveS();if(key)toast('Reload the route to apply')};
 $('voice').onchange=()=>{S.voice=$('voice').checked;saveS();if(S.voice){unlockAudio();say('hello',LINES.hello)}};
 $('vtest').onclick=()=>{unlockAudio();const was=S.voice;S.voice=true;$('vstat').textContent='Playing…';
   let ok=false;const t0=Date.now();vo.onplaying=()=>{ok=true;$('vstat').textContent='✓ Playing the recorded examiner voice. No sound? Check the volume buttons.'};

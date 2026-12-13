@@ -24,3 +24,7 @@ hill	When you're ready, move off. Take care on the hill.
 arrive	Turn into the test centre, please, and pull up where we started.
 end	That's the end of your test. Please switch off your engine.
 hello	Examiner voice is on. Listen for my directions as you ride.
+indep	Shortly, I'd like you to ride independently. I'll give you a series of directions to remember. If you forget them, just ask me and I'll repeat them.
+then	Then,
+indepEnd	Thank you. That's the end of the independent riding. Please follow my directions again.
+repeat	No problem. Here they are again.
