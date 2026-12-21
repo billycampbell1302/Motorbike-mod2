@@ -178,10 +178,12 @@ table.cmp th{color:var(--mute);font-weight:600}
 <section id="v-finds" hidden>
   <div id="findsBanner"></div>
   <div class="card" style="padding:10px 12px">
+    <input id="findSearch" type="search" placeholder="Search model, seller, location or registration…" style="width:100%;margin-bottom:8px">
     <div class="row3">
       <select id="sort"><option value="score">Best overall</option><option value="fit">Fits you best</option><option value="deal">Best deal</option><option value="price">Cheapest</option><option value="distance">Nearest</option><option value="new">Newest</option></select>
-      <label class="chip" style="margin:0;justify-content:center"><input type="checkbox" id="fBudget" checked> In budget</label>
-      <label class="chip" style="margin:0;justify-content:center"><input type="checkbox" id="fAbs" checked> ABS ok</label>
+      <select id="fSource"><option value="all">All marketplaces</option><option value="ebay">eBay</option><option value="autotrader">AutoTrader</option><option value="gumtree">Gumtree</option><option value="facebook">Facebook</option><option value="email">Email alerts</option></select>
+      <label class="chip" style="margin:0;justify-content:center"><input type="checkbox" id="fBudget" checked> Within budget</label>
+      <label class="chip" style="margin:0;justify-content:center"><input type="checkbox" id="fAbs" checked> Confirmed ABS</label>
     </div>
   </div>
   <div id="finds"></div>
@@ -412,10 +414,14 @@ function renderFinds(){
   B.innerHTML = FINDS.status==='needs-keys' ? `<div class="banner warn">${esc(FINDS.message)}</div>` : `<div class="mute small" style="margin:0 2px 10px">Last scan ${new Date(FINDS.updated).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})} · ${FINDS.items.length} bikes · <a href="#" id="reload">refresh</a></div>`;
   $('#reload')?.addEventListener('click', e=>{e.preventDefault(); loadFinds(true);});
   let items = (FINDS.items||[]).map(it=>{ const l = mergedListing(it); const rv = l.mot ? A.reviewMot(l.mot) : null; return { l, rv, sc: A.scoreListing(l, rv, REQ) }; });
-  if($('#fBudget').checked) items = items.filter(x=>!x.l.price || x.l.price <= REQ.budget*1.1);
-  if($('#fAbs').checked) items = items.filter(x=>x.l.abs!=='no');
+  const q = ($('#findSearch')?.value||'').trim().toLowerCase();
+  if(q) items = items.filter(({l}) => [l.title,l.modelKey,l.sellerName,l.seller,l.location,l.outcode,l.reg,l.sourceName,l.source].some(v=>String(v||'').toLowerCase().includes(q)));
+  const source = $('#fSource')?.value || 'all';
+  if(source!=='all') items = items.filter(({l}) => String(l.source||l.sourceName||'').toLowerCase().includes(source));
+  if($('#fBudget').checked) items = items.filter(x=>x.l.price!=null && x.l.price <= REQ.budget);
+  if($('#fAbs').checked) items = items.filter(x=>x.l.abs==='yes');
   const k = $('#sort').value;
-  items.sort((a,b)=> k==='fit'? b.sc.fit.score-a.sc.fit.score : k==='deal'? b.sc.deal.score-a.sc.deal.score : k==='price'? (a.l.price||1e9)-(b.l.price||1e9) : k==='distance'? (a.l.distance??1e9)-(b.l.distance??1e9) : k==='new'? String(b.l.firstSeen).localeCompare(a.l.firstSeen) : b.sc.score-a.sc.score);
+  items.sort((a,b)=> k==='fit'? b.sc.fit.score-a.sc.fit.score : k==='deal'? b.sc.deal.score-a.sc.deal.score : k==='price'? (a.l.price||1e9)-(b.l.price||1e9) : k==='distance'? (a.l.distance??1e9)-(b.l.distance??1e9) : k==='new'? Date.parse(b.l.listed||b.l.firstSeen||0)-Date.parse(a.l.listed||a.l.firstSeen||0) : b.sc.score-a.sc.score);
   L.innerHTML = items.length ? items.map(({l,sc},i)=>`<div class="card listing" data-i="${i}">
       ${l.image?`<img src="${esc(l.image)}" alt="" loading="lazy">`:'<div style="background:var(--s2);border-radius:10px"></div>'}
       <div><div class="ti">${esc(l.title)}</div>
@@ -426,7 +432,8 @@ function renderFinds(){
     : `<div class="card mute">Nothing matches right now. Try untoggling the filters.</div>`;
   L.onclick = e => { const c = e.target.closest('.listing'); if(c) openSheet(items[+c.dataset.i].l); };
 }
-['#sort','#fBudget','#fAbs'].forEach(s=>$(s).onchange = renderFinds);
+['#sort','#fBudget','#fAbs','#fSource'].forEach(s=>$(s).onchange = renderFinds);
+$('#findSearch').oninput = renderFinds;
 
 function openSheet(l){
   const s = document.createElement('div'); s.className='sheet';
@@ -466,8 +473,8 @@ async function renderShort(){
   await ensureFinds();
   const all = allBikes();
   const rejected = all.filter(x=>x.st==='rejected'), live = all.filter(x=>x.st!=='rejected');
-  const eligible = x => !x.sc.fit.dealbreakers.length && x.sc.fit.score >= REQ.minFit;
-  const kept = live.filter(x=>x.st==='kept');
+  const eligible = x => !x.sc.fit.dealbreakers.length && x.sc.fit.score >= REQ.minFit && x.l.price!=null && x.l.price<=REQ.budget && (!REQ.absRequired || x.l.abs==='yes') && !x.l.writeOff;
+  const kept = live.filter(x=>x.st==='kept' && eligible(x));
   const auto = live.filter(x=>x.st!=='kept' && eligible(x)).sort((a,b)=>b.sc.score-a.sc.score).slice(0, Math.max(0, REQ.picks - kept.length));
   const picks = [...kept, ...auto];
   const done = x => x.l.mot && x.l.quote;
