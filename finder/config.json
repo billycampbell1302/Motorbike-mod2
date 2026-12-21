@@ -63,14 +63,16 @@
       {
         "key": "gumtree",
         "name": "Gumtree",
-        "actor": "bovi/gumtree-scraper",
+        "actor": "abotapi/gumtree-uk-scraper",
         "maxItems": 50,
         "input": {
-          "query": "{kw}",
-          "category": "cars-vans-motorbikes",
-          "priceMin": 800,
-          "priceMax": "{budget}",
-          "maxItems": 10
+          "mode": "search",
+          "category": "motors",
+          "keywords": "{kw}",
+          "minPrice": 800,
+          "maxPrice": "{budget}",
+          "maxItems": 10,
+          "fetchDetails": false
         },
         "perKeyword": true,
         "maxItemsPerKeyword": 10,

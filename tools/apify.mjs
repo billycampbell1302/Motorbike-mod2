@@ -57,7 +57,10 @@ export function normalise(r, src) {
   // some scrapers only return the link – the advert title is in the Gumtree URL slug
   const slug = (urlRaw.match(/\/p\/[^/]+\/([^/?#]+)\/\d+/) || [])[1];
   const title = String(pick(r, ['title', 'name', 'heading', 'vehicle.title', 'subTitle']) || (slug ? slug.replace(/[-.]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : '')).trim();
-  const desc = String(pick(r, ['description', 'subTitle', 'summary', 'attributes']) || '');
+  const attrs = Array.isArray(r.attributes) ? r.attributes : [];
+  const attr = re => { const a = attrs.find(x => re.test(String(x?.key || x?.name || ''))); return a ? a.value : null; };
+  const descRaw = pick(r, ['description', 'subTitle', 'summary']);
+  const desc = (typeof descRaw === 'string' ? descRaw : '') + (attrs.length ? ' ' + attrs.map(a => `${a?.name || a?.key}: ${a?.value}${a?.unit ? ' ' + a.unit : ''}`).join(', ') : '');
   const text = `${title} ${desc} ${pick(r, ['subTitle']) || ''}`;
   const url = pick(r, ['url', 'link', 'listingUrl', 'portalUrl', 'adUrl']);
   if (!title || !url) return null;
@@ -65,9 +68,9 @@ export function normalise(r, src) {
   const images = (Array.isArray(imgsRaw) ? imgsRaw : [imgsRaw]).map(imgUrl).filter(Boolean);
   const one = imgUrl(pick(r, ['imageUrl', 'primaryImageUrl', 'image', 'thumbnail', 'mainImage']));
   if (one && !images.includes(one)) images.unshift(one);
-  let year = toNum(pick(r, ['year', 'registrationYear', 'manufactureYear', 'vehicle.year']));
+  let year = toNum(pick(r, ['year', 'registrationYear', 'manufactureYear', 'vehicle.year']) ?? attr(/registration_year|^year/i));
   if (!year || year < 1980 || year > 2030) year = toNum((text.match(/\b(19[89]\d|20[0-2]\d)\b/) || [])[1]);
-  let mileage = toNum(pick(r, ['mileage', 'odometer', 'vehicle.mileage', 'specs.mileage']));
+  let mileage = toNum(pick(r, ['mileage', 'odometer', 'vehicle.mileage', 'specs.mileage']) ?? attr(/mileage/i));
   if (mileage == null) { const k = text.match(/\b(\d{1,3}(?:\.\d)?)\s?k\s*(?:miles|mi\b)/i); const m = text.match(/(\d{1,3}(?:,\d{3})+|\d{3,6})\s*miles(?!\s*(away|from))/i); mileage = k ? Math.round(parseFloat(k[1]) * 1000) : m ? toNum(m[1]) : null; }
   const model = identify(text);
   const regs = findRegs(text);
