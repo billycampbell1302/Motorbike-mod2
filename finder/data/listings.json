@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T14:58:49.409Z",
+ "updated": "2026-12-21T15:00:22.012Z",
  "status": "needs-keys",
  "message": "Add EBAY_CLIENT_ID and EBAY_CLIENT_SECRET secrets to start scanning eBay.",
  "items": []
