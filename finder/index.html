@@ -245,6 +245,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const store = { get(k,d){ try{ const v = localStorage.getItem('bf.'+k); return v ? JSON.parse(v) : d; }catch{ return d; } }, set(k,v){ try{ localStorage.setItem('bf.'+k, JSON.stringify(v)); }catch{} } };
 const toast = t => { const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.append(d); setTimeout(()=>d.remove(),2200); };
 let REQ = { ...A.DEFAULTS, ...store.get('req', {}) };
+REQ.budget = Math.min(Number(REQ.budget) || 2500, 2500); // scanner discovery ceiling
 // Everything you've added locally, per bike: { listing (snapshot), status: 'kept'|'rejected'|null, mot, quote, abs, reg }
 function getBikes(){ let b = store.get('bikes', null);
   if(!b){ b = {}; for(const l of store.get('short',[])) b[l.id] = { listing:l, status:'kept', mot:l.mot||null, quote:l.quote||null };
