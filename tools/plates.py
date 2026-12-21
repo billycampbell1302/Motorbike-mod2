@@ -19,15 +19,23 @@ TO_LETTER = {"0": "O", "1": "I", "2": "Z", "5": "S", "8": "B", "6": "G", "4": "A
 TO_DIGIT = {"O": "0", "Q": "0", "D": "0", "I": "1", "L": "1", "Z": "2", "S": "5", "B": "8", "G": "6", "A": "4", "T": "7"}
 
 
+def valid_age(t: str) -> bool:
+    # current-style plates: age code 02-26 (March) or 51-76 (September)
+    if UK[0].match(t):
+        n = int(t[2:4])
+        return 2 <= n <= 26 or 51 <= n <= 76
+    return True
+
+
 def clean(text: str) -> str | None:
     t = re.sub(r"[^A-Z0-9]", "", (text or "").upper())
-    if any(p.match(t) for p in UK):
+    if any(p.match(t) for p in UK) and valid_age(t):
         return t
     if len(t) == 7:  # try fixing the current format position by position: LLNNLLL
         fixed = "".join(
             (TO_LETTER.get(c, c) if i in (0, 1, 4, 5, 6) else TO_DIGIT.get(c, c)) for i, c in enumerate(t)
         )
-        if UK[0].match(fixed):
+        if UK[0].match(fixed) and valid_age(fixed):
             return fixed
     return None
 
@@ -83,7 +91,7 @@ def main():
                 best = (hit[0], hit[1], url)
             if best and best[1] > 0.9:
                 break
-        if best:
+        if best and best[1] >= 0.8:
             out[job["id"]] = {"reg": best[0], "confidence": round(best[1], 2), "photo": best[2]}
             print(job["id"], best[0], round(best[1], 2))
     json.dump(out, open(dst, "w"), indent=1)

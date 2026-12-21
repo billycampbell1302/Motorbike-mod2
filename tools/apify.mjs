@@ -53,7 +53,10 @@ async function runActor(src, input, token) {
 
 // Turn any scraper's record into a Bike Finder listing (field names differ between scrapers)
 export function normalise(r, src) {
-  const title = String(pick(r, ['title', 'name', 'heading', 'vehicle.title', 'subTitle']) || '').trim();
+  const urlRaw = String(pick(r, ['url', 'link', 'listingUrl', 'portalUrl', 'adUrl']) || '');
+  // some scrapers only return the link – the advert title is in the Gumtree URL slug
+  const slug = (urlRaw.match(/\/p\/[^/]+\/([^/?#]+)\/\d+/) || [])[1];
+  const title = String(pick(r, ['title', 'name', 'heading', 'vehicle.title', 'subTitle']) || (slug ? slug.replace(/[-.]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : '')).trim();
   const desc = String(pick(r, ['description', 'subTitle', 'summary', 'attributes']) || '');
   const text = `${title} ${desc} ${pick(r, ['subTitle']) || ''}`;
   const url = pick(r, ['url', 'link', 'listingUrl', 'portalUrl', 'adUrl']);
