@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-21T17:21:06.129Z",
+ "updated": "2026-12-21T17:26:01.668Z",
  "status": "ok",
- "message": "30 from AutoTrader/Gumtree/Facebook (AutoTrader: 0 kept of 0; Gumtree: 0 kept of 0; Facebook: 1 kept of 4)",
+ "message": "31 from AutoTrader/Gumtree/Facebook (AutoTrader: 0 kept of 0; Gumtree: 0 kept of 0; Facebook: 2 kept of 9)",
  "motApi": false,
- "count": 28,
+ "count": 29,
  "items": [
   {
    "id": "ap-18fa3731259f",
@@ -113,10 +113,10 @@
    "title": "2011 Suzuki Vstrom dl650",
    "price": 1400,
    "priceKind": "fixed",
-   "image": "https://scontent.ffcm1-1.fna.fbcdn.net/v/t39.84726-6/939330807_947459491666885_4359694814808711149_n.jpg?stp=c0.0.260.260a_dst-jpg_p261x260_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=92e707&_nc_ohc=mB7zglMiUcIQ7kNvwFu1-Xz&_nc_oc=AdqPpppB1j6BT-elBIbwzYe_uaGpu9U0NQKSSAz2TFyuHACLokWthC6lniIo-vqybr0DfPeEugJLSlrc8Lupkxzr&_nc_zt=14&_nc_ht=scontent.ffcm1-1.fna&_nc_gid=V5uw96fPuTbCyGnD9Zs84w&_nc_ss=70389&oh=00_AQUbBAEG4z5r4KSC8MtgjhoHWstoLkE3DcFnmBq3uSt3Vw&oe=6B2F1BA3",
+   "image": "https://scontent-ord5-2.xx.fbcdn.net/v/t39.84726-6/939330807_947459491666885_4359694814808711149_n.jpg?stp=c0.0.260.260a_dst-jpg_p261x260_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=92e707&_nc_ohc=mB7zglMiUcIQ7kNvwFbAXuD&_nc_oc=AdoKiFD7N3uwD4CA8NQdr8we_5aSlVL7tIotmqowoMGfaGVF6Q7o0_XX_arYdTLD-wY&_nc_zt=14&_nc_ht=scontent-ord5-2.xx&_nc_gid=OMjXciN-D-D_8ey0KzWtjA&_nc_ss=70389&oh=00_AQXMf1EicIVK2RtU3C2cHnUHueaPjevn-Li6Gi14WwGNtw&oe=6B2F1BA3",
    "images": [
-    "https://scontent.ffcm1-1.fna.fbcdn.net/v/t39.84726-6/939330807_947459491666885_4359694814808711149_n.jpg?stp=c0.0.260.260a_dst-jpg_p261x260_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=92e707&_nc_ohc=mB7zglMiUcIQ7kNvwFu1-Xz&_nc_oc=AdqPpppB1j6BT-elBIbwzYe_uaGpu9U0NQKSSAz2TFyuHACLokWthC6lniIo-vqybr0DfPeEugJLSlrc8Lupkxzr&_nc_zt=14&_nc_ht=scontent.ffcm1-1.fna&_nc_gid=V5uw96fPuTbCyGnD9Zs84w&_nc_ss=70389&oh=00_AQUbBAEG4z5r4KSC8MtgjhoHWstoLkE3DcFnmBq3uSt3Vw&oe=6B2F1BA3",
-    "https://scontent.ftpa1-2.fna.fbcdn.net/v/t39.84726-6/939330807_947459491666885_4359694814808711149_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=92e707&_nc_ohc=mB7zglMiUcIQ7kNvwEXbpIL&_nc_oc=AdrgMTl9wD9pwUvMYLtwJgT7rJNZURpkL3LgN-Iu0T0CyQwi-xYDzlgRsX0L3WtBnGZx-nbURklZg_Er5Qgz3xce&_nc_zt=14&_nc_ht=scontent.ftpa1-2.fna&_nc_gid=5fpcZaXsWCHDItLWv0WNZQ&_nc_ss=70389&oh=00_AQWkBhRlf4M12UFjGRGcP5wdcMqHHR6-dxtKEillDXscqw&oe=6B2F1BA3"
+    "https://scontent-ord5-2.xx.fbcdn.net/v/t39.84726-6/939330807_947459491666885_4359694814808711149_n.jpg?stp=c0.0.260.260a_dst-jpg_p261x260_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=92e707&_nc_ohc=mB7zglMiUcIQ7kNvwFbAXuD&_nc_oc=AdoKiFD7N3uwD4CA8NQdr8we_5aSlVL7tIotmqowoMGfaGVF6Q7o0_XX_arYdTLD-wY&_nc_zt=14&_nc_ht=scontent-ord5-2.xx&_nc_gid=OMjXciN-D-D_8ey0KzWtjA&_nc_ss=70389&oh=00_AQXMf1EicIVK2RtU3C2cHnUHueaPjevn-Li6Gi14WwGNtw&oe=6B2F1BA3",
+    "https://scontent-atl3-1.xx.fbcdn.net/v/t39.84726-6/939330807_947459491666885_4359694814808711149_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=92e707&_nc_ohc=mB7zglMiUcIQ7kNvwGEBm_Z&_nc_oc=AdrpEil57AINZU6HnGsYm0qvR67OiQdnl4qIAPcoJfABh56TVwsGVFej9HLYddFkth6Wwi5BZt7Vr_RCKURVDDaD&_nc_zt=14&_nc_ht=scontent-atl3-1.xx&_nc_gid=lQECx3kaGooci-V9cFs05w&_nc_ss=70389&oh=00_AQWzkvZbYe0zwAbpAWm63T-yFRyEVDENtGX_f7YjO6qrBQ&oe=6B2F1BA3"
    ],
    "location": "Cambridge, Cambridgeshire",
    "lat": 52.182312011719,
@@ -135,7 +135,7 @@
    "desc": "Great condition, \nNo faults or fails. One scratch ",
    "extras": [],
    "firstSeen": "2026-12-21T17:11:42.953Z",
-   "lastSeen": "2026-12-21T17:11:42.953Z",
+   "lastSeen": "2026-12-21T17:25:08.374Z",
    "score": 77,
    "verdict": "Strong",
    "fit": 84,
@@ -563,6 +563,53 @@
    "verdict": "Worth a look",
    "fit": 82,
    "deal": 61
+  },
+  {
+   "id": "ap-2589a57e0902",
+   "source": "facebook",
+   "sourceName": "Facebook",
+   "url": "https://www.facebook.com/marketplace/item/2247235639177192/",
+   "title": "2013 Suzuki vstrom 650",
+   "price": 1300,
+   "priceKind": "fixed",
+   "image": "https://scontent-lax7-1.xx.fbcdn.net/v/t39.30808-6/860300530_40539810085618070_1477275837427245192_n.jpg?stp=c0.169.1536.1536a_dst-jpg_tt6&cstp=mx1536x1536&ctp=s261x260&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=454cf4&_nc_ohc=P7IU4ier1soQ7kNvwFl6HqK&_nc_oc=Adp7Sa9GyCtM2JNXmd35uMef2MTmP532mwwC9slDeaSgvVXMZVr1suBiJKWjzzJ7NuQPX5NyRdeIfOot-45QcBEr&_nc_zt=23&_nc_ht=scontent-lax7-1.xx&_nc_gid=8BLUDswVWqyGtNuEvlTx9Q&_nc_ss=73389&oh=00_AQXI3MhJzxAzB1rseqFhAWxribiCh_Acg5piPTVFiYObBw&oe=6B2F37F8",
+   "images": [
+    "https://scontent-lax7-1.xx.fbcdn.net/v/t39.30808-6/860300530_40539810085618070_1477275837427245192_n.jpg?stp=c0.169.1536.1536a_dst-jpg_tt6&cstp=mx1536x1536&ctp=s261x260&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=454cf4&_nc_ohc=P7IU4ier1soQ7kNvwFl6HqK&_nc_oc=Adp7Sa9GyCtM2JNXmd35uMef2MTmP532mwwC9slDeaSgvVXMZVr1suBiJKWjzzJ7NuQPX5NyRdeIfOot-45QcBEr&_nc_zt=23&_nc_ht=scontent-lax7-1.xx&_nc_gid=8BLUDswVWqyGtNuEvlTx9Q&_nc_ss=73389&oh=00_AQXI3MhJzxAzB1rseqFhAWxribiCh_Acg5piPTVFiYObBw&oe=6B2F37F8",
+    "https://scontent-ord5-1.xx.fbcdn.net/v/t39.30808-6/860300530_40539810085618070_1477275837427245192_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x2048&ctp=s960x960&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=454cf4&_nc_ohc=P7IU4ier1soQ7kNvwFIidOm&_nc_oc=Ado8FmqQ_OWUKd1AMjKcJ9WKzFjHjJ9fJVqrqtmMK_cnNP13knFjhhhrqnejOhgmhiLag4usPjQbNrnZggeexVhL&_nc_zt=23&_nc_ht=scontent-ord5-1.xx&_nc_gid=Yj4CF8LfhUaAzC5wDY_-QA&_nc_ss=70389&oh=00_AQXTtspueqKpQUxkLe1dN-c0cs1dWQ2lQmtVxi9WT-76LA&oe=6B2F37F8",
+    "https://scontent-ord5-2.xx.fbcdn.net/v/t39.30808-6/820085898_39789496393982780_7240201318807712750_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x2048&ctp=s960x960&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=eiWwo2TlTN0Q7kNvwEsYAX8&_nc_oc=AdpctSs7Rb2x3XNmGZsR-7HWSPXEFHoTtq4aYBMVj5KH00hQj_gUVID6SlyMJA6dovs3mGuIWIDWtnQlndW6RCpd&_nc_zt=23&_nc_ht=scontent-ord5-2.xx&_nc_gid=Yj4CF8LfhUaAzC5wDY_-QA&_nc_ss=70389&oh=00_AQXcQuGX8WzedjFfwtgzZKDoWYoTjBUP4MbGlqXUTObQnQ&oe=6B2F4D9D",
+    "https://scontent-ord5-1.xx.fbcdn.net/v/t39.30808-6/820526053_39789495847316168_2635257603171345622_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x2048&ctp=s960x960&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=Q6ByhY3fsnsQ7kNvwEFmN9v&_nc_oc=AdoDHFXqOryHVuQ9l6hlt6zUH3xjM-4w14nzTEClyg9_qrS7jUpnjV_ncsmvjGS7eQN59J23SIQh7eonpKp8KSPo&_nc_zt=23&_nc_ht=scontent-ord5-1.xx&_nc_gid=Yj4CF8LfhUaAzC5wDY_-QA&_nc_ss=70389&oh=00_AQXo69x9OkXtrv2CfWURG5vbuvFOYptpgRi5J_HM9M1o4g&oe=6B2F23D1",
+    "https://scontent-ord5-2.xx.fbcdn.net/v/t39.30808-6/820336686_39789496257316127_5518155633291708621_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x2048&ctp=s960x960&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=pazBkTFxTW4Q7kNvwFxesIh&_nc_oc=Adp2bYsLdUn1TdNlOxFcFiR5IeFh7AI-wvt0k8X1O_HHj8Jm6n6y78s6ckbQ6APPiYUxVTnxWmwfFiM_7Fhxumhz&_nc_zt=23&_nc_ht=scontent-ord5-2.xx&_nc_gid=Yj4CF8LfhUaAzC5wDY_-QA&_nc_ss=70389&oh=00_AQWtWr7tTAKUXNdqyURGswJkSifadlGOf5tgWc2qhJxd7g&oe=6B2F1C72",
+    "https://scontent-ord5-1.xx.fbcdn.net/v/t39.30808-6/824484993_39789496327316120_881237242080509020_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x2048&ctp=s960x960&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=IFUxYpve7f0Q7kNvwF8olYe&_nc_oc=Adq8mBr0_kqTJFp4tIeVPEE1rPmqCGo-WrVm_K33foUwWn8xLYTTAp0xrvPdSXof11KFEtpX8SyvFRoIDVvtHZ8b&_nc_zt=23&_nc_ht=scontent-ord5-1.xx&_nc_gid=Yj4CF8LfhUaAzC5wDY_-QA&_nc_ss=70389&oh=00_AQUl9nK27DPTTrYncQYfrTj-7-8lTB7nHjf25tH_Iy9EjA&oe=6B2F2F2B",
+    "https://scontent-ord5-1.xx.fbcdn.net/v/t39.30808-6/821282176_39789496003982819_4826867355524131263_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x2048&ctp=s960x960&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=-xtSnoNN570Q7kNvwHMnnC8&_nc_oc=AdrU835V0AVEWLgS_-nBWE3oD383CQnj-EDBni01ElY8hKOuxy3VTDt4PkzWDcUNKfmYIfBkNhkYycp3XhcuV6g2&_nc_zt=23&_nc_ht=scontent-ord5-1.xx&_nc_gid=Yj4CF8LfhUaAzC5wDY_-QA&_nc_ss=70389&oh=00_AQWtBXXsdr8H_YviNX4cN8qOoh_eF5U5IDWQPG8nV9rv0A&oe=6B2F328C",
+    "https://scontent-ord5-2.xx.fbcdn.net/v/t39.30808-6/823648229_39789496310649455_6034622833891359376_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x2048&ctp=s960x960&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=l4ffgyabe_QQ7kNvwGQ1Bbc&_nc_oc=AdoYbSon2_UZaRMXe3CgU73PqiuDEClEnHzj0nv6Uq-Bllb6iMraaEdCrk6PIagKOvC6C-YA3TMiqOTu5SjsrMSu&_nc_zt=23&_nc_ht=scontent-ord5-2.xx&_nc_gid=Yj4CF8LfhUaAzC5wDY_-QA&_nc_ss=70389&oh=00_AQXxjljmMFi3UGjL3Vb6HzCeAinM8oOCrDsMSqS8IR1JHQ&oe=6B2F1734"
+   ],
+   "location": "Spilsby",
+   "lat": 53.176574707031,
+   "lon": 0.1373291015625,
+   "distance": 98,
+   "year": 2013,
+   "mileage": null,
+   "modelKey": "vstrom650",
+   "abs": "likely",
+   "writeOff": null,
+   "seller": "private",
+   "sellerName": "Paul Harrison",
+   "listed": "2026-09-25T13:51:49.000Z",
+   "reg": null,
+   "regSource": null,
+   "desc": "Suzuki vstrom 650 gen2. May take 175 250 trials bike in px or exchange,\nMOT till October 10th 2027. No advisory’s \nThe bikes mileage is 81000 but I have replaced the engine with a 31000.\nThe bike is in good condition for mileage obviously it is used and not perfect but with the replacement engine runs rides perfect.\nThe bike has been lowered by 25mm front and back but still have original dog bones to put back to standard. I still find the bike too tall for myself.\nAny questions please ask I will not respond to is this still available if it is on here it is still for sale.\nI still have the receipt from the breakers I purchased the engine from.\nAfter several questions about service history, unfortunately i did not receive any history only the v5, i did however do a HPI check when i purchased the bike and is still here on my phone. All clear.",
+   "extras": [
+    {
+     "key": "history",
+     "label": "Service history"
+    }
+   ],
+   "firstSeen": "2026-12-21T17:25:08.373Z",
+   "lastSeen": "2026-12-21T17:25:08.373Z",
+   "score": 72,
+   "verdict": "Worth a look",
+   "fit": 90,
+   "deal": 54
   },
   {
    "id": "ap-3df1c22ae029",
