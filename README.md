@@ -29,3 +29,8 @@ https://billycampbell1302.github.io/Motorbike-mod2/finder/
 ### Auto Trader source
 
 Auto Trader scraping is currently paused in the automated scan to keep the finder free. The previous scraper returned HTTP 403, and replacement Apify actors charge per result. No paid actor is enabled. You can still search Auto Trader directly: https://www.autotrader.co.uk/bikes
+
+
+### Manual Auto Trader advert import
+
+Auto Trader is deliberately excluded from automated scraping. In the Bike Finder, open **Check → Import an Auto Trader advert**, paste the advert URL, then enter the title, asking price, mileage, ABS status, distance and any other details visible on the advert. Add the MOT history PDF if available, choose **Check this bike**, then **＋ Shortlist**. The advert is saved locally on that device and also appears under **Finds → AutoTrader**. The app does not fetch Auto Trader pages, use a scraper, or incur an Auto Trader scraping charge. Local imports are stored in browser storage, so they do not automatically sync to another device or browser.
