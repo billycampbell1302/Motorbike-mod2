@@ -29,9 +29,11 @@ async function call(path, token, opts = {}) {
 }
 
 async function runActor(src, input, token) {
-  const qs = new URLSearchParams({ maxItems: String(src.maxItems || 80) });
+  // limits come from each scraper's own input (maxResults / maxItems / maxListings);
+  // a run-level cap made pay-per-event scrapers stop before saving anything
+  const qs = new URLSearchParams();
   if (src.maxChargeUsd) qs.set('maxTotalChargeUsd', String(src.maxChargeUsd));
-  const run = (await call(`/acts/${src.actor.replace('/', '~')}/runs?${qs}`, token, { method: 'POST', body: JSON.stringify(input) })).data;
+  const run = (await call(`/acts/${src.actor.replace('/', '~')}/runs${qs.toString() ? "?" + qs : ""}`, token, { method: 'POST', body: JSON.stringify(input) })).data;
   const t0 = Date.now();
   let st = run;
   while (!['SUCCEEDED', 'FAILED', 'ABORTED', 'TIMED-OUT'].includes(st.status)) {
