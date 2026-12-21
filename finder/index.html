@@ -103,6 +103,16 @@ summary{cursor:pointer;font-weight:600;color:var(--mute);padding:4px 0}
 .sw input:checked+span{background:var(--green)}
 .sw input:checked+span:after{left:23px}
 .qs li{margin:6px 0}
+.todo{display:grid;gap:8px;margin-top:10px}
+.td{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:center;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:10px}
+.td>b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--s3);font:800 12px Inter}
+.td.ok{border-color:rgba(16,185,129,.4)} .td.ok>b{background:var(--green);color:#111}
+.td .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.td .ctl input{width:130px;padding:8px 10px}
+.td .ctl .btn{padding:8px 12px;font-size:14px}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.acts .btn{padding:9px 12px;font-size:14px}
+.sec{font:800 16px "Barlow Condensed";text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:18px 2px 8px}
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);background:var(--s3);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:600;z-index:20}
 table.cmp{width:100%;border-collapse:collapse;font-size:13px}
 table.cmp th,table.cmp td{padding:7px 6px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
@@ -155,6 +165,7 @@ table.cmp th{color:var(--mute);font-weight:600}
       <div><label>Miles from you</label><input id="dist" inputmode="numeric" placeholder="20"></div>
       <div><label>Seller</label><select id="seller"><option value="private">Private</option><option value="dealer">Dealer</option></select></div>
     </div>
+    <label>Insurance quote £ per year (if you have one)</label><input id="quote" inputmode="numeric" placeholder="e.g. 380">
     <label>Comes with</label>
     <div class="chips" id="extrasPick"></div>
     <label>Advert link</label><input id="link" placeholder="Facebook / eBay / dealer link">
@@ -192,6 +203,12 @@ table.cmp th{color:var(--mute);font-weight:600}
     <input type="range" id="rCc" min="400" max="1200" step="50">
     <label>Insurance group you're happy with (up to): <span id="insV" class="num" style="font-size:18px;color:var(--ink)"></span> <span class="small">/ 17</span></label>
     <input type="range" id="rIns" min="5" max="17" step="1">
+    <label>Insurance target: <span id="insMV" class="num" style="font-size:18px;color:var(--ink)"></span> a month</label>
+    <input type="range" id="rInsM" min="15" max="100" step="5">
+    <label>Auto-pick how many for your shortlist: <span id="picksV" class="num" style="font-size:18px;color:var(--ink)"></span></label>
+    <input type="range" id="rPicks" min="2" max="10" step="1">
+    <label>Only auto-pick bikes that fit at least: <span id="minFitV" class="num" style="font-size:18px;color:var(--ink)"></span> / 100</label>
+    <input type="range" id="rMinFit" min="40" max="90" step="5">
     <div class="toggle" style="margin-top:12px"><div><b>ABS is a must-have</b><div class="small mute">Bikes without ABS are capped and marked "No ABS"</div></div><label class="sw"><input type="checkbox" id="rAbs"><span></span></label></div>
   </div>
   <div class="card">
@@ -225,6 +242,13 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const store = { get(k,d){ try{ const v = localStorage.getItem('bf.'+k); return v ? JSON.parse(v) : d; }catch{ return d; } }, set(k,v){ try{ localStorage.setItem('bf.'+k, JSON.stringify(v)); }catch{} } };
 const toast = t => { const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.append(d); setTimeout(()=>d.remove(),2200); };
 let REQ = { ...A.DEFAULTS, ...store.get('req', {}) };
+// Everything you've added locally, per bike: { listing (snapshot), status: 'kept'|'rejected'|null, mot, quote, abs, reg }
+function getBikes(){ let b = store.get('bikes', null);
+  if(!b){ b = {}; for(const l of store.get('short',[])) b[l.id] = { listing:l, status:'kept', mot:l.mot||null, quote:l.quote||null };
+    for(const [id,a] of Object.entries(store.get('attached',{}))) b[id] = { ...(b[id]||{}), mot:a.mot, ...(a.abs?{abs:a.abs}:{}) };
+    store.set('bikes', b); }
+  return b; }
+function setBike(id, patch){ const b = getBikes(); b[id] = { ...(b[id]||{}), ...patch }; store.set('bikes', b); }
 
 // ---------- tabs ----------
 function show(v){ for(const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.v===v);
@@ -287,10 +311,11 @@ function formListing(){
   return { id: ATTACH || ('m'+Date.now()), source: ATTACH ? 'ebay' : 'manual', title, year, modelKey: model?.key || null,
     price: num($('#price').value), mileage: num($('#miles').value), abs: absSel || A.inferAbs(title, model, year),
     writeOff: $('#wo').value || null, distance: num($('#dist').value), seller: $('#seller').value, extras,
-    url: $('#link').value.trim() || null, reg: ($('#reg').value||MOT?.reg||'').toUpperCase().replace(/[^A-Z0-9]/g,'') || null, mot: MOT, checkedAt: new Date().toISOString() };
+    url: $('#link').value.trim() || null, quote: num($('#quote').value), reg: ($('#reg').value||MOT?.reg||'').toUpperCase().replace(/[^A-Z0-9]/g,'') || null, mot: MOT, checkedAt: new Date().toISOString() };
 }
 const num = v => { const n = parseInt(String(v||'').replace(/[^\d]/g,''),10); return isNaN(n) ? null : n; };
-$('#go').onclick = () => { const l = formListing(); if(ATTACH){ const att = store.get('attached',{}); att[ATTACH] = { mot: MOT, abs: $('#abs').value||null }; store.set('attached', att); }
+$('#go').onclick = () => { let l = formListing();
+  if(ATTACH){ setBike(ATTACH, { mot: MOT, ...( $('#abs').value ? {abs:$('#abs').value} : {} ), ...(l.quote?{quote:l.quote}:{}) }); const it = (FINDS?.items||[]).find(i=>i.id===ATTACH); if(it) l = { ...mergedListing(it) }; }
   $('#result').innerHTML = renderResult(l); bindResult($('#result'), l); $('#result').scrollIntoView({behavior:'smooth'}); };
 
 // ---------- result rendering ----------
@@ -316,7 +341,7 @@ function renderResult(l){
   const rv = l.mot ? A.reviewMot(l.mot) : null;
   const sc = A.scoreListing(l, rv, REQ);
   const vcol = ['No ABS','Over budget','Avoid'].includes(sc.verdict) ? 'var(--red)' : col(sc.score);
-  const saved = store.get('short',[]).some(s=>s.id===l.id);
+  const saved = getBikes()[l.id]?.status==='kept';
   let h = `<div class="card">
     <h2>${esc(l.title)}</h2>
     <div class="chips" style="margin-bottom:10px">${l.price?`<span class="chip">£${l.price.toLocaleString('en-GB')}</span>`:''}${l.year?`<span class="chip">${l.year}</span>`:''}${(l.mileage??rv?.stats?.lastMiles)!=null?`<span class="chip">${A.fmtMiles(l.mileage??rv.stats.lastMiles)}</span>`:''}${l.reg?`<span class="chip" style="background:var(--vis);color:#111;border:0">${esc(l.reg)}</span>`:''}${l.distance!=null?`<span class="chip">${l.distance} mi away</span>`:''}</div>
@@ -342,6 +367,10 @@ function renderResult(l){
   h += `<div class="card"><h2>Deal &amp; condition · ${sc.deal.score}/100</h2>
     <ul class="list">${sc.deal.reasons.map(([p,t])=>`<li><span class="ic" style="background:${p>0?'var(--green)':p<0?'var(--red)':'var(--s3)'}">${p>0?'+':p<0?'−':'·'}</span><div class="t" style="font-weight:500">${esc(t)}</div><span class="p">${p>0?'+':''}${p}</span></li>`).join('')}</ul></div>`;
 
+  const fy = A.firstYearCost(l, rv);
+  h += `<div class="card"><h2>First-year cost · £${fy.total.toLocaleString('en-GB')}</h2>
+    <ul class="list small">${fy.lines.map(([t,v])=>`<li><span class="ic" style="background:var(--s3);color:var(--ink)">£</span><div>${esc(t)}</div><span class="p" style="color:var(--ink)">£${v.toLocaleString('en-GB')}</span></li>`).join('')}</ul>
+    ${!l.quote?'<p class="small mute" style="margin:6px 0 0">Add your insurance quote to complete this.</p>':''}${!rv?'<p class="small mute" style="margin:4px 0 0">Add the MOT history to include likely repairs.</p>':''}</div>`;
   if(rv){
     h += `<div class="card"><h2>MOT history review</h2>
       <ul class="list">${rv.checks.map(c=>`<li><span class="ic" style="background:${ICON[c.level][1]}">${ICON[c.level][0]}</span><div><div class="t">${esc(c.title)}</div>${c.detail?`<div class="d">${esc(c.detail)}</div>`:''}</div><span></span></li>`).join('')}</ul>
@@ -358,7 +387,9 @@ function renderResult(l){
 }
 function bindResult(root, l){
   root.onclick = async e => { const b = e.target.closest('[data-act]'); if(!b) return;
-    if(b.dataset.act==='save'){ const sh = store.get('short',[]); const i = sh.findIndex(s=>s.id===l.id); if(i>=0){ sh.splice(i,1); toast('Removed from shortlist'); } else { sh.unshift(l); toast('Added to shortlist'); } store.set('short', sh); root.innerHTML = renderResult(l); }
+    if(b.dataset.act==='save'){ const was = getBikes()[l.id]?.status==='kept';
+      setBike(l.id, { listing: { ...l }, status: was ? null : 'kept', ...(l.mot?{mot:l.mot}:{}), ...(l.quote?{quote:l.quote}:{}) });
+      toast(was ? 'Removed from shortlist' : 'Added to shortlist'); root.innerHTML = renderResult(l); }
     if(b.dataset.act==='copyq'){ const rv = A.reviewMot(l.mot); const msg = `Hi, I'm interested in the ${l.title}. A few questions:\n` + rv.questions.map((q,i)=>`${i+1}. ${q}`).join('\n') + '\nThanks'; try{ await navigator.clipboard.writeText(msg); toast('Copied'); }catch{ prompt('Copy this message', msg); } }
     if(b.dataset.act==='attach'){ attachTo(JSON.parse(b.dataset.l)); }
   };
@@ -372,7 +403,8 @@ async function loadFinds(force){
   }
   renderFinds();
 }
-function mergedListing(it){ const att = store.get('attached',{})[it.id]; return att ? { ...it, mot: att.mot || it.mot, abs: att.abs || it.abs } : it; }
+function mergedListing(it){ const b = getBikes()[it.id]; if(!b) return it;
+  return { ...it, mot: b.mot || it.mot || null, abs: b.abs || it.abs, quote: b.quote || it.quote || null, reg: it.reg || b.reg || b.mot?.reg || null }; }
 function renderFinds(){
   const B = $('#findsBanner'), L = $('#finds');
   if(!FINDS){ B.innerHTML = `<div class="banner">No scan results yet. Once eBay keys are added, the scanner fills this every 3 hours. See <b>Your wants</b> for setup.</div>`; L.innerHTML=''; return; }
@@ -406,7 +438,7 @@ function openSheet(l){
       ${l.desc?`<div class="card"><h2>Advert text</h2><p class="small mute" style="white-space:pre-wrap">${esc(l.desc)}</p></div>`:''}
     </div>`;
   document.body.append(s); document.body.style.overflow='hidden';
-  s.querySelector('[data-x]').onclick = () => { s.remove(); document.body.style.overflow=''; };
+  s.querySelector('[data-x]').onclick = () => { s.remove(); document.body.style.overflow=''; if(!$('#v-short').hidden) renderShort(); };
   s.querySelector('[data-attach]')?.addEventListener('click', () => { s.remove(); document.body.style.overflow=''; attachTo(l); });
   bindResult(s.querySelector('.res'), l);
 }
@@ -420,32 +452,105 @@ function attachTo(l){
   toast('Now open the gov.uk check, save as PDF and upload');
 }
 
-// ---------- shortlist ----------
-function renderShort(){
-  const sh = store.get('short',[]);
-  if(!sh.length){ $('#short').innerHTML = `<div class="card"><h2>Shortlist</h2><p class="mute">Bikes you save from a check or the eBay finds appear here so you can compare them side by side.</p></div>`; return; }
-  const rows = sh.map(l=>{ const rv = l.mot ? A.reviewMot(l.mot) : null; return { l, rv, sc: A.scoreListing(l, rv, REQ) }; }).sort((a,b)=>b.sc.score-a.sc.score);
-  const cell = (fn) => rows.map(r=>`<td>${fn(r)}</td>`).join('');
-  $('#short').innerHTML = `<div class="card" style="overflow-x:auto"><h2>Compare</h2><table class="cmp">
-    <tr><th></th>${cell(r=>`<b>${esc(r.l.title)}</b>`)}</tr>
-    <tr><th>Overall</th>${cell(r=>`<b class="num" style="font-size:20px;color:${col(r.sc.score)}">${r.sc.score}</b> ${r.sc.verdict}`)}</tr>
-    <tr><th>Fits you</th>${cell(r=>r.sc.fit.score)}</tr>
-    <tr><th>Deal</th>${cell(r=>r.sc.deal.score)}</tr>
-    <tr><th>Price</th>${cell(r=>r.l.price?'£'+r.l.price.toLocaleString('en-GB'):'?')}</tr>
-    <tr><th>Year · miles</th>${cell(r=>`${r.l.year||'?'} · ${A.fmtMiles(r.l.mileage??r.rv?.stats?.lastMiles)}`)}</tr>
-    <tr><th>ABS</th>${cell(r=>r.l.abs)}</tr>
-    <tr><th>MOT</th>${cell(r=>r.rv?r.rv.checks.filter(c=>c.level==='bad'||c.level==='warn').map(c=>esc(c.title)).join('<br>')||'Clean':'Not checked')}</tr>
-    <tr><th></th>${cell(r=>`<button class="btn" data-open="${esc(r.l.id)}">View</button>`)}</tr>
-  </table></div>`;
-  $('#short').onclick = e => { const b = e.target.closest('[data-open]'); if(b) openSheet(sh.find(x=>x.id===b.dataset.open)); };
+// ---------- shortlist funnel ----------
+async function ensureFinds(){ if(!FINDS){ try{ const r = await fetch('data/listings.json?'+Date.now()); FINDS = r.ok ? await r.json() : null; }catch{ FINDS = null; } } return FINDS; }
+function allBikes(){
+  const B = getBikes(), map = new Map();
+  for(const it of (FINDS?.items||[])) map.set(it.id, it);
+  for(const [id,b] of Object.entries(B)) if(b.listing && !map.has(id)) map.set(id, b.listing);
+  return [...map.values()].map(it=>{ const l = mergedListing(it); const rv = l.mot ? A.reviewMot(l.mot) : null; return { l, rv, sc: A.scoreListing(l, rv, REQ), st: B[l.id]?.status || null, fy: A.firstYearCost(l, rv) }; });
+}
+async function renderShort(){
+  await ensureFinds();
+  const all = allBikes();
+  const rejected = all.filter(x=>x.st==='rejected'), live = all.filter(x=>x.st!=='rejected');
+  const eligible = x => !x.sc.fit.dealbreakers.length && x.sc.fit.score >= REQ.minFit;
+  const kept = live.filter(x=>x.st==='kept');
+  const auto = live.filter(x=>x.st!=='kept' && eligible(x)).sort((a,b)=>b.sc.score-a.sc.score).slice(0, Math.max(0, REQ.picks - kept.length));
+  const picks = [...kept, ...auto];
+  const done = x => x.l.mot && x.l.quote;
+  const need = picks.filter(x=>!done(x)).sort((a,b)=>b.sc.score-a.sc.score);
+  const ready = picks.filter(done).sort((a,b)=>b.sc.score-a.sc.score);
+  const considered = live.length;
+  let h = `<div class="card"><h2>Your shortlist</h2>
+    <p class="small mute" style="margin:0">Picked automatically: the top ${REQ.picks} of <b style="color:var(--ink)">${considered}</b> bikes that fit at least ${REQ.minFit}/100, have ABS and are in budget. Add the MOT history and an insurance quote for each one, and they move to the final ranking. Bikes you pin always stay.</p>
+    <div class="chips" style="margin-top:10px"><span class="chip a">${need.length} need info</span><span class="chip g">${ready.length} ready</span>${rejected.length?`<span class="chip">${rejected.length} ruled out</span>`:''}</div></div>`;
+  if(!picks.length) h += `<div class="card mute">Nothing to pick yet. Check a bike on the <b>Check</b> tab and tap <b>＋ Shortlist</b>, or wait for the eBay scan. You can lower the minimum fit under <b>Your wants</b>.</div>`;
+
+  if(ready.length){
+    h += `<div class="sec">Final ranking</div><div class="card" style="overflow-x:auto"><table class="cmp">`;
+    const cell = fn => ready.map(r=>`<td>${fn(r)}</td>`).join('');
+    h += `<tr><th></th>${cell((r,i)=>`<b>${esc(r.l.title)}</b>`)}</tr>
+      <tr><th>Rank</th>${ready.map((r,i)=>`<td><b class="num" style="font-size:22px;color:${i===0?'var(--vis)':'var(--ink)'}">#${i+1}</b></td>`).join('')}</tr>
+      <tr><th>Overall</th>${cell(r=>`<b class="num" style="font-size:20px;color:${col(r.sc.score)}">${r.sc.score}</b> ${r.sc.verdict}`)}</tr>
+      <tr><th>Fits you</th>${cell(r=>r.sc.fit.score)}</tr>
+      <tr><th>Deal</th>${cell(r=>r.sc.deal.score)}</tr>
+      <tr><th>First-year cost</th>${cell(r=>`<b>£${r.fy.total.toLocaleString('en-GB')}</b>`)}</tr>
+      <tr><th>Price</th>${cell(r=>'£'+(r.l.price||0).toLocaleString('en-GB'))}</tr>
+      <tr><th>Insurance</th>${cell(r=>`£${Math.round(r.l.quote).toLocaleString('en-GB')}/yr`)}</tr>
+      <tr><th>Year · miles</th>${cell(r=>`${r.l.year||'?'} · ${A.fmtMiles(r.l.mileage??r.rv?.stats?.lastMiles)}`)}</tr>
+      <tr><th>MOT flags</th>${cell(r=>r.rv.checks.filter(c=>c.level==='bad'||c.level==='warn').map(c=>esc(c.title)).join('<br>')||'<span style="color:var(--green)">Clean</span>')}</tr>
+      <tr><th></th>${cell(r=>`<div class="acts" style="margin:0"><button class="btn" data-open="${esc(r.l.id)}">View</button><button class="btn" data-rej="${esc(r.l.id)}">✕</button></div>`)}</tr>`;
+    h += `</table></div>`;
+  }
+
+  if(need.length){
+    h += `<div class="sec">Needs your info</div>`;
+    for(const {l,sc,st} of need){
+      const id = esc(l.id);
+      h += `<div class="card" data-id="${id}">
+        <div class="listing" style="padding:0" data-open="${id}">
+          ${l.image?`<img src="${esc(l.image)}" alt="" loading="lazy">`:'<div style="background:var(--s2);border-radius:10px;min-height:80px"></div>'}
+          <div><div class="ti">${st==='kept'?'📌 ':''}${esc(l.title)}</div>
+            <div class="meta">${l.price?'£'+l.price.toLocaleString('en-GB'):'£?'} · ${l.year||'?'} · ${l.mileage?A.fmtMiles(l.mileage):'? mi'}${l.distance!=null?' · '+l.distance+' mi away':''}</div>
+            <div class="minis"><span class="mini" style="color:${col(sc.score)}">${sc.score} ${sc.verdict}</span><span class="mini">Fit ${sc.fit.score}</span><span class="mini">Deal ${sc.deal.score}</span></div></div></div>
+        <div class="todo">
+          <div class="td ${l.mot?'ok':''}"><b>${l.mot?'✓':'1'}</b><div><div class="t">MOT history</div>
+            ${l.mot ? `<div class="small mute">${l.mot.tests.length} tests read${l.mot.reg?' for '+esc(l.mot.reg):''}</div>`
+              : `<div class="ctl">${l.reg ? `<a class="btn blue" href="${govUrl(l.reg)}" target="_blank" rel="noopener">gov.uk: ${esc(l.reg)}</a>` : `<input data-reg="${id}" placeholder="Reg" autocapitalize="characters">`}<label class="btn pri">Upload PDF<input type="file" accept="application/pdf,.pdf" hidden data-mot="${id}"></label></div>`}</div></div>
+          <div class="td ${l.quote?'ok':''}"><b>${l.quote?'✓':'2'}</b><div><div class="t">Insurance quote</div>
+            <div class="ctl"><input data-quote="${id}" inputmode="numeric" placeholder="£ per year" value="${l.quote||''}"><button class="btn" data-savequote="${id}">${l.quote?'Update':'Save'}</button></div></div></div>
+          ${l.abs!=='yes'?`<div class="td"><b>?</b><div><div class="t">ABS ${l.abs==='likely'?'(probably – confirm)':'not confirmed'}</div><div class="ctl"><button class="btn" data-abs="${id}" data-v="yes">Has ABS</button><button class="btn" data-abs="${id}" data-v="no">No ABS</button></div></div></div>`:''}
+        </div>
+        <div class="acts">${st==='kept'?`<button class="btn" data-unpin="${id}">Unpin</button>`:`<button class="btn" data-pin="${id}">📌 Pin</button>`}<button class="btn" data-rej="${id}">✕ Not for me</button><button class="btn" data-open="${id}">Full report</button></div>
+      </div>`;
+    }
+  }
+  if(rejected.length) h += `<details class="card"><summary>Ruled out (${rejected.length})</summary>${rejected.map(({l})=>`<div class="toggle"><span class="small">${esc(l.title)}</span><button class="btn" data-restore="${esc(l.id)}">Restore</button></div>`).join('')}</details>`;
+  $('#short').innerHTML = h;
+  const find = id => all.find(x=>x.l.id===id);
+  const S = $('#short');
+  S.onclick = e => {
+    const t = e.target.closest('[data-open],[data-rej],[data-pin],[data-unpin],[data-restore],[data-savequote],[data-abs]'); if(!t || t.tagName==='INPUT') return;
+    const d = t.dataset, x = find(d.open||d.rej||d.pin||d.unpin||d.restore||d.savequote||d.abs);
+    if(d.open){ if(e.target.closest('label,input,button:not([data-open]),a')) return; openSheet(x.l); return; }
+    if(d.rej){ setBike(d.rej, { status:'rejected', listing: x.l }); toast('Ruled out – next best moves up'); }
+    if(d.pin){ setBike(d.pin, { status:'kept', listing: x.l }); toast('Pinned'); }
+    if(d.unpin){ setBike(d.unpin, { status:null }); }
+    if(d.restore){ setBike(d.restore, { status:null }); }
+    if(d.savequote){ const v = num(S.querySelector(`[data-quote="${CSS.escape(d.savequote)}"]`).value); if(!v){ toast('Type the yearly price'); return; } setBike(d.savequote, { quote: v < 150 ? v*12 : v, listing: x.l }); toast(v<150?`Saved as £${v*12}/yr (monthly × 12)`:'Quote saved'); }
+    if(d.abs){ setBike(d.abs, { abs: d.v, listing: x.l }); }
+    renderShort();
+  };
+  S.onchange = async e => {
+    const f = e.target.closest('[data-mot]'), r = e.target.closest('[data-reg]');
+    if(r){ const reg = r.value.toUpperCase().replace(/[^A-Z0-9]/g,''); if(reg.length>=4){ setBike(r.dataset.reg, { reg, listing: find(r.dataset.reg).l }); renderShort(); } return; }
+    if(f && f.files[0]){ const id = f.dataset.mot, x = find(id); toast('Reading PDF…');
+      try{ const m = A.parseMotText(await pdfText(f.files[0]));
+        if(!m.tests.length){ toast('No MOT tests found in that PDF'); return; }
+        if(x.l.reg && m.reg && m.reg !== x.l.reg) toast(`Careful: PDF is for ${m.reg}, advert shows ${x.l.reg}`);
+        else toast(`✓ ${m.tests.length} MOT tests added`);
+        setBike(id, { mot: m, reg: x.l.reg || m.reg, listing: x.l }); renderShort();
+      }catch(err){ toast('Couldn\'t read that PDF'); } }
+  };
 }
 
 // ---------- wants ----------
 function renderWants(){
-  const set = () => { $('#budgetV').textContent = '£'+REQ.budget.toLocaleString('en-GB'); $('#ccV').textContent = REQ.preferCc+'cc'; $('#insV').textContent = REQ.maxInsGroup; };
-  $('#rBudget').value = REQ.budget; $('#rCc').value = REQ.preferCc; $('#rIns').value = REQ.maxInsGroup; $('#rAbs').checked = REQ.absRequired; set();
-  const save = () => { REQ = { ...REQ, budget:+$('#rBudget').value, preferCc:+$('#rCc').value, maxInsGroup:+$('#rIns').value, absRequired:$('#rAbs').checked }; store.set('req', REQ); set(); };
-  ['#rBudget','#rCc','#rIns','#rAbs'].forEach(s=>$(s).oninput = save);
+  const set = () => { $('#budgetV').textContent = '£'+REQ.budget.toLocaleString('en-GB'); $('#ccV').textContent = REQ.preferCc+'cc'; $('#insV').textContent = REQ.maxInsGroup; $('#insMV').textContent = '£'+REQ.insMonthly; $('#picksV').textContent = REQ.picks; $('#minFitV').textContent = REQ.minFit; };
+  $('#rBudget').value = REQ.budget; $('#rCc').value = REQ.preferCc; $('#rIns').value = REQ.maxInsGroup; $('#rAbs').checked = REQ.absRequired; $('#rInsM').value = REQ.insMonthly; $('#rPicks').value = REQ.picks; $('#rMinFit').value = REQ.minFit; set();
+  const save = () => { REQ = { ...REQ, budget:+$('#rBudget').value, preferCc:+$('#rCc').value, maxInsGroup:+$('#rIns').value, absRequired:$('#rAbs').checked, insMonthly:+$('#rInsM').value, picks:+$('#rPicks').value, minFit:+$('#rMinFit').value }; store.set('req', REQ); set(); };
+  ['#rBudget','#rCc','#rIns','#rAbs','#rInsM','#rPicks','#rMinFit'].forEach(s=>$(s).oninput = save);
   fetch('data/listings.json?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
     $('#scanStatus').innerHTML = !j ? 'Not set up yet – the scanner hasn\'t run.' : j.status==='needs-keys' ? `<span style="color:var(--amber)">${esc(j.message)}</span>` :
       `✓ Last scan ${new Date(j.updated).toLocaleString('en-GB')} · ${j.items.length} bikes · MOT API ${j.motApi?'on':'off (upload PDFs instead)'}`;

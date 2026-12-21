@@ -33,7 +33,7 @@ export const MODELS = [
 ];
 
 // Billy's requirements – the app lets him change these (saved on his phone)
-export const DEFAULTS = { budget: 2500, absRequired: true, preferCc: 800, maxInsGroup: 11, touring: true, milesPerYear: 3000, home: 'CO5' };
+export const DEFAULTS = { budget: 2500, absRequired: true, preferCc: 800, maxInsGroup: 11, insMonthly: 30, picks: 5, minFit: 65, touring: true, milesPerYear: 3000, home: 'CO5' };
 
 const MONTHS = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
 function parseDate(s){
@@ -363,9 +363,12 @@ export function fitScore(l, req={}){
   const price = l.price;
   add(`Within £${R.budget.toLocaleString()} budget`, 15, price==null?8: price<=R.budget?15: price<=R.budget*1.1?8: price<=R.budget*1.25?3:0,
       price==null?'No price':price<=R.budget?`£${(R.budget-price).toLocaleString()} under – spare for tyres, kit, insurance`:`£${(price-R.budget).toLocaleString()} over`);
-  const g = m.ins;
-  add('Cheap to insure (~£30/month)', 10, g==null?5: g<=R.maxInsGroup-1?10: g<=R.maxInsGroup?8: g<=R.maxInsGroup+2?4:0,
-      g==null?'Insurance group unknown – get a quote':`Group ${g}${m.insApprox?' (approx.)':''} of 17${g>R.maxInsGroup?' – likely over budget':''}`);
+  const g = m.ins, q = l.quote;
+  if(q){
+    const mo = q/12, tgt = R.insMonthly;
+    add(`Cheap to insure (~£${tgt}/month)`, 10, mo<=tgt?10: mo<=tgt*1.33?7: mo<=tgt*1.67?4: mo<=tgt*2.2?2:0, `Your quote: £${Math.round(q).toLocaleString('en-GB')}/yr (£${Math.round(mo)}/month)`);
+  } else add(`Cheap to insure (~£${R.insMonthly}/month)`, 10, g==null?5: g<=R.maxInsGroup-1?10: g<=R.maxInsGroup?8: g<=R.maxInsGroup+2?4:0,
+      g==null?'Insurance group unknown – get a quote':`Group ${g}${m.insApprox?' (approx.)':''} of 17${g>R.maxInsGroup?' – likely over budget':''} · estimate until you add a quote`);
   const tourPts = m.touring/5*7 + (has('luggage')?2:0) + ((has('screen')||has('grips'))?1:0);
   add('Touring ready', 10, tourPts, [has('luggage')&&'luggage included', has('screen')&&'taller screen', has('grips')&&'heated grips'].filter(Boolean).join(', ') || (m.touring>=4?'Good tourer – add luggage':'Basic for touring'));
   add('Reliable & cheap to run', 10, m.reliable/5*10 + (has('history')?0.5:0), ['','Known issues','Average','Decent','Very reliable','Bulletproof reputation'][m.reliable] + (has('history')?' · service history mentioned':''));
@@ -390,4 +393,21 @@ export function scoreListing(l, review, req={}){
   if(fit.dealbreakers.length) overall = Math.min(overall, 40);
   const verdict = fit.dealbreakers.includes('No ABS') ? 'No ABS' : fit.dealbreakers.length ? 'Over budget' : overall>=75 ? 'Strong' : overall>=62 ? 'Worth a look' : overall>=48 ? 'Caution' : 'Avoid';
   return { score: overall, verdict, fit, deal, reasons: deal.reasons, model: fit.model };
+}
+
+// ---------- 5. Likely spend in the first year ----------
+const FIX_COST = { tyres:280, chain:170, brakes:80, forks:180, corrosion:100, steering:150, wheels:80, lights:20, mirrors:30, oil:80, exhaust:0, frame:0, other:50 };
+export function firstYearCost(l, review){
+  const lines = [];
+  if(l.price) lines.push(['Bike', l.price]);
+  if(l.delivery) lines.push(['Delivery', l.delivery]);
+  if(review){
+    const seen = new Set();
+    for(const f of review.fixList){ const k=f.cat.key; if(seen.has(k)) continue; seen.add(k); const c = FIX_COST[k] ?? 50; if(c) lines.push([`${f.cat.label} (MOT ${f.type})`, c]); }
+    if(review.stats?.motDaysLeft != null && review.stats.motDaysLeft < 60) lines.push(['MOT due soon', 30]);
+  }
+  if(l.quote) lines.push(['Insurance (your quote)', Math.round(l.quote)]);
+  lines.push(['Security (disc lock, chain, cover)', 150]);
+  const total = lines.reduce((a,[,v])=>a+v,0);
+  return { lines, total, complete: !!(l.price && l.quote && review) };
 }
