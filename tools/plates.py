@@ -1,0 +1,93 @@
+"""Read UK number plates from listing photos.
+
+Usage: python tools/plates.py <photos.json> <plates.json>
+photos.json: [{"id": "...", "urls": ["https://...jpg", ...]}]
+plates.json: {"<id>": {"reg": "AB12CDE", "confidence": 0.93, "photo": "https://..."}}
+"""
+import json, re, sys, urllib.request
+import numpy as np
+import cv2
+from fast_alpr import ALPR
+
+UK = [
+    re.compile(r"^[A-Z]{2}\d{2}[A-Z]{3}$"),       # AB12CDE (2001+)
+    re.compile(r"^[A-HJ-NP-Y]\d{1,3}[A-Z]{3}$"),   # P123ABC (1983-2001)
+    re.compile(r"^[A-Z]{3}\d{1,3}[A-HJ-NP-Y]$"),   # ABC123P (1963-1983)
+]
+# Common OCR mix-ups, fixed by position for the current format
+TO_LETTER = {"0": "O", "1": "I", "2": "Z", "5": "S", "8": "B", "6": "G", "4": "A", "7": "T"}
+TO_DIGIT = {"O": "0", "Q": "0", "D": "0", "I": "1", "L": "1", "Z": "2", "S": "5", "B": "8", "G": "6", "A": "4", "T": "7"}
+
+
+def clean(text: str) -> str | None:
+    t = re.sub(r"[^A-Z0-9]", "", (text or "").upper())
+    if any(p.match(t) for p in UK):
+        return t
+    if len(t) == 7:  # try fixing the current format position by position: LLNNLLL
+        fixed = "".join(
+            (TO_LETTER.get(c, c) if i in (0, 1, 4, 5, 6) else TO_DIGIT.get(c, c)) for i, c in enumerate(t)
+        )
+        if UK[0].match(fixed):
+            return fixed
+    return None
+
+
+def fetch(url: str):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 bike-finder"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        data = np.frombuffer(r.read(), np.uint8)
+    return cv2.imdecode(data, cv2.IMREAD_COLOR)
+
+
+def read(alpr, img):
+    best = None
+    # Bikes are often photographed at an angle and plates are small; also try an upscaled copy
+    h, w = img.shape[:2]
+    variants = [img]
+    if max(h, w) < 1600:
+        variants.append(cv2.resize(img, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC))
+    for v in variants:
+        for res in alpr.predict(v):
+            if not res.ocr:
+                continue
+            reg = clean(res.ocr.text)
+            conf = res.ocr.confidence
+            conf = float(np.mean(conf)) if isinstance(conf, (list, tuple, np.ndarray)) else float(conf or 0)
+            if reg and (best is None or conf > best[1]):
+                best = (reg, conf)
+        if best and best[1] > 0.85:
+            break
+    return best
+
+
+def main():
+    src, dst = sys.argv[1], sys.argv[2]
+    jobs = json.load(open(src))
+    out = {}
+    if not jobs:
+        json.dump(out, open(dst, "w"))
+        return
+    alpr = ALPR(detector_model="yolo-v9-t-384-license-plate-end2end", ocr_model="cct-s-v2-global-model")
+    for job in jobs:
+        best = None
+        for url in job["urls"][:6]:
+            try:
+                img = fetch(url)
+                if img is None:
+                    continue
+                hit = read(alpr, img)
+            except Exception as e:  # one bad photo shouldn't stop the run
+                print("photo failed", url, e, file=sys.stderr)
+                continue
+            if hit and (best is None or hit[1] > best[1]):
+                best = (hit[0], hit[1], url)
+            if best and best[1] > 0.9:
+                break
+        if best:
+            out[job["id"]] = {"reg": best[0], "confidence": round(best[1], 2), "photo": best[2]}
+            print(job["id"], best[0], round(best[1], 2))
+    json.dump(out, open(dst, "w"), indent=1)
+
+
+if __name__ == "__main__":
+    main()

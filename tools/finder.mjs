@@ -1,0 +1,194 @@
+// Bike Finder scanner – runs on GitHub Actions.
+//   node tools/finder.mjs fetch   -> searches eBay, writes finder/data/work/items.json + photos.json
+//   python tools/plates.py ...    -> reads number plates from photos (optional)
+//   node tools/finder.mjs build   -> MOT lookups (if API keys), scoring, finder/data/listings.json, push alerts
+// Secrets (repo Settings -> Secrets and variables -> Actions):
+//   EBAY_CLIENT_ID, EBAY_CLIENT_SECRET          (required for eBay)
+//   MOT_CLIENT_ID, MOT_CLIENT_SECRET, MOT_API_KEY, MOT_TOKEN_URL, [MOT_SCOPE]   (optional, DVSA MOT History API)
+//   NTFY_TOPIC                                   (optional, push alerts via the free ntfy app)
+import fs from 'node:fs';
+import path from 'node:path';
+import { MODELS, extrasFrom, identify, inferAbs, writeOffFrom, findRegs, fromMotApi, reviewMot, scoreListing, miles } from '../finder/analyse.js';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const DATA = path.join(ROOT, 'finder/data');
+const WORK = path.join(DATA, 'work');
+const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'finder/config.json'), 'utf8'));
+const env = process.env;
+fs.mkdirSync(WORK, { recursive: true });
+
+const readJSON = (p, d) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return d; } };
+const writeJSON = (p, v) => fs.writeFileSync(p, JSON.stringify(v, null, 1));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function getJSON(url, opts = {}, tries = 3) {
+  for (let i = 0; ; i++) {
+    const r = await fetch(url, opts);
+    const txt = await r.text();
+    if (r.ok) return txt ? JSON.parse(txt) : null;
+    if (r.status === 404) return null;
+    if (i >= tries - 1 || ![429, 500, 502, 503, 504].includes(r.status)) throw new Error(`${r.status} ${url.slice(0, 120)} ${txt.slice(0, 300)}`);
+    await sleep(1500 * (i + 1));
+  }
+}
+
+// ---------- postcode -> lat/lon (postcodes.io, free) ----------
+const outcodeCache = readJSON(path.join(DATA, 'outcodes.json'), {});
+async function locate(code) {
+  const oc = String(code || '').toUpperCase().replace(/\s+/g, '').match(/^[A-Z]{1,2}\d[A-Z\d]?/)?.[0];
+  if (!oc) return null;
+  if (outcodeCache[oc] !== undefined) return outcodeCache[oc] && { ...outcodeCache[oc], outcode: oc };
+  try {
+    const j = await getJSON(`https://api.postcodes.io/outcodes/${oc}`);
+    outcodeCache[oc] = j?.result ? { lat: j.result.latitude, lon: j.result.longitude, area: (j.result.admin_district || [])[0] || '' } : null;
+  } catch { outcodeCache[oc] = null; }
+  return outcodeCache[oc] && { ...outcodeCache[oc], outcode: oc };
+}
+
+// ---------- eBay ----------
+async function ebayToken() {
+  const basic = Buffer.from(`${env.EBAY_CLIENT_ID}:${env.EBAY_CLIENT_SECRET}`).toString('base64');
+  const j = await getJSON('https://api.ebay.com/identity/v1/oauth2/token', {
+    method: 'POST',
+    headers: { Authorization: `Basic ${basic}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'grant_type=client_credentials&scope=' + encodeURIComponent('https://api.ebay.com/oauth/api_scope'),
+  });
+  return j.access_token;
+}
+const PARTS = /\b(breaking|spares?|parts? only|for parts|wheel|rim|fairing|seat|screen|exhaust|silencer|mirror|tank|engine only|loom|forks?|shock|caliper|radiator|bracket|panel|manual|keys?|pannier rack|crash bars?|top box|cover)\b/i;
+const WHOLE = /\b(mot|miles|v5|logbook|hpi|ride away|abs|registered|clean|reg)\b/i;
+
+async function fetchPhase() {
+  const status = { updated: new Date().toISOString(), status: 'ok', message: '' };
+  if (!env.EBAY_CLIENT_ID || !env.EBAY_CLIENT_SECRET) {
+    writeJSON(path.join(WORK, 'items.json'), []); writeJSON(path.join(WORK, 'photos.json'), []);
+    writeJSON(path.join(WORK, 'status.json'), { ...status, status: 'needs-keys', message: 'Add EBAY_CLIENT_ID and EBAY_CLIENT_SECRET secrets to start scanning eBay.' });
+    console.log('No eBay keys – skipping search.'); return;
+  }
+  const token = await ebayToken();
+  const H = { Authorization: `Bearer ${token}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_GB', 'Accept-Language': 'en-GB' };
+  const home = await locate(CFG.home);
+  const filter = `price:[${CFG.minPrice}..${CFG.maxPrice}],priceCurrency:GBP,itemLocationCountry:GB`;
+  const found = new Map();
+  let useCategory = true;
+  for (const q of CFG.searches) {
+    const run = async (cat) => {
+      const u = new URL('https://api.ebay.com/buy/browse/v1/item_summary/search');
+      u.searchParams.set('q', q); u.searchParams.set('filter', filter); u.searchParams.set('limit', '100'); u.searchParams.set('sort', 'newlyListed');
+      if (cat) u.searchParams.set('category_ids', CFG.ebayCategory);
+      return (await getJSON(u, { headers: H }))?.itemSummaries || [];
+    };
+    let res = useCategory ? await run(true) : await run(false);
+    if (useCategory && !res.length && q === CFG.searches[0]) { // category id wrong? fall back to keyword-only search
+      const alt = await run(false); if (alt.length) { useCategory = false; res = alt; console.log('Category returned nothing – using keyword search with filters'); }
+    }
+    for (const it of res) {
+      const title = it.title || '';
+      if (!identify(title)) continue;
+      if (!useCategory && PARTS.test(title) && !WHOLE.test(title)) continue;
+      if (!found.has(it.itemId)) found.set(it.itemId, it);
+    }
+    console.log(`${q}: ${res.length} results`);
+    await sleep(300);
+  }
+  const prev = readJSON(path.join(DATA, 'listings.json'), { items: [] });
+  const prevById = Object.fromEntries((prev.items || []).map(i => [i.id, i]));
+  const items = [], photos = [];
+  for (const [id, s] of found) {
+    let d = null;
+    try { d = await getJSON(`https://api.ebay.com/buy/browse/v1/item/${encodeURIComponent(id)}`, { headers: H }); } catch (e) { console.log('item failed', id, e.message); }
+    const aspects = Object.fromEntries((d?.localizedAspects || []).map(a => [a.name.toLowerCase(), a.value]));
+    const asp = (re) => Object.entries(aspects).find(([k]) => re.test(k))?.[1];
+    const desc = String(d?.description || d?.shortDescription || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+    const text = `${s.title} ${desc} ${Object.entries(aspects).map(([k, v]) => k + ': ' + v).join(' ')}`;
+    const year = parseInt(asp(/year/) || (s.title.match(/\b(19[89]\d|20[0-2]\d)\b/) || [])[1]) || null;
+    const mileage = parseInt(String(asp(/mileage/) || '').replace(/[^\d]/g, '')) || (desc.match(/(\d{1,3}(?:,\d{3})+|\d{3,6})\s*(?:k\s*)?miles/i) ? parseInt(desc.match(/(\d{1,3}(?:,\d{3})+|\d{3,6})\s*miles/i)?.[1]?.replace(/,/g, '')) || null : null);
+    const model = identify(s.title + ' ' + (asp(/model/) || ''), year);
+    const loc = await locate(s.itemLocation?.postalCode || d?.itemLocation?.postalCode);
+    const regsInText = findRegs(text);
+    const imgs = [d?.image?.imageUrl || s.image?.imageUrl, ...((d?.additionalImages || s.additionalImages || []).map(x => x.imageUrl))].filter(Boolean);
+    const price = parseFloat(s.price?.value || s.currentBidPrice?.value || 0) || null;
+    const item = {
+      id, source: 'ebay', url: s.itemWebUrl, title: s.title, price,
+      priceKind: (s.buyingOptions || []).includes('AUCTION') ? 'auction' : (s.buyingOptions || []).includes('BEST_OFFER') ? 'offers' : 'fixed',
+      image: imgs[0] || null, images: imgs.slice(0, 8),
+      location: [s.itemLocation?.city, loc?.area].filter(Boolean)[0] || loc?.outcode || '', outcode: loc?.outcode || null,
+      distance: home && loc ? Math.round(miles(home, loc)) : null,
+      year, mileage, modelKey: model?.key || null,
+      abs: inferAbs(text, model, year), writeOff: writeOffFrom(text),
+      seller: d?.sellerLegalInfo || d?.seller?.sellerAccountType === 'BUSINESS' ? 'dealer' : 'private', sellerName: s.seller?.username || '',
+      listed: s.itemCreationDate || d?.itemCreationDate || null,
+      firstSeen: prevById[id]?.firstSeen || new Date().toISOString(),
+      reg: regsInText[0] || prevById[id]?.reg || null, regSource: regsInText[0] ? 'advert text' : prevById[id]?.regSource || null,
+      desc: desc.slice(0, 1200), extras: extrasFrom(text),
+    };
+    if (!item.reg && imgs.length) photos.push({ id, urls: imgs.slice(0, 6) });
+    items.push(item);
+    await sleep(150);
+  }
+  writeJSON(path.join(WORK, 'items.json'), items);
+  writeJSON(path.join(WORK, 'photos.json'), photos);
+  writeJSON(path.join(WORK, 'status.json'), { ...status, message: `${items.length} matching bikes on eBay` });
+  writeJSON(path.join(DATA, 'outcodes.json'), outcodeCache);
+  console.log(`Kept ${items.length} listings; ${photos.length} need plate reading`);
+}
+
+// ---------- DVSA MOT History API (optional) ----------
+let motToken = null;
+async function motLookup(reg) {
+  if (!env.MOT_CLIENT_ID || !env.MOT_CLIENT_SECRET || !env.MOT_API_KEY || !env.MOT_TOKEN_URL) return null;
+  if (!motToken) {
+    const body = new URLSearchParams({ grant_type: 'client_credentials', client_id: env.MOT_CLIENT_ID, client_secret: env.MOT_CLIENT_SECRET, scope: env.MOT_SCOPE || 'https://tapi.dvsa.gov.uk/.default' });
+    motToken = (await getJSON(env.MOT_TOKEN_URL, { method: 'POST', body })).access_token;
+  }
+  const j = await getJSON(`https://history.mot.api.gov.uk/v1/trade/vehicles/registration/${encodeURIComponent(reg)}`, { headers: { Authorization: `Bearer ${motToken}`, 'X-API-Key': env.MOT_API_KEY } });
+  return j ? fromMotApi(j) : null;
+}
+
+// ---------- push alerts (ntfy.sh) ----------
+async function notify(it, sc) {
+  if (!env.NTFY_TOPIC) return;
+  const lines = [`£${it.price?.toLocaleString('en-GB')} · ${it.year || '?'} · ${it.mileage ? it.mileage.toLocaleString('en-GB') + ' mi' : 'mileage ?'} · ${it.distance != null ? it.distance + ' mi away' : ''}`,
+    ...sc.reasons.slice(0, 3).map(([p, t]) => `${p >= 0 ? '+' : '−'} ${t}`)];
+  await fetch(`https://ntfy.sh/${encodeURIComponent(env.NTFY_TOPIC)}`, {
+    method: 'POST', body: lines.join('\n'),
+    headers: { Title: `${sc.score}/100 (fit ${sc.fit.score}, deal ${sc.deal.score}) ${it.title}`.slice(0, 120).replace(/[^\x20-\x7E]/g, ''), Click: it.url, Tags: 'motorcycle', Priority: sc.score >= 75 ? '4' : '3', ...(it.image ? { Attach: it.image } : {}) },
+  }).catch(e => console.log('ntfy failed', e.message));
+}
+
+async function buildPhase() {
+  const items = readJSON(path.join(WORK, 'items.json'), []);
+  const plates = readJSON(path.join(WORK, 'plates.json'), {});
+  const status = readJSON(path.join(WORK, 'status.json'), { status: 'ok' });
+  const state = readJSON(path.join(DATA, 'state.json'), { notified: {}, mot: {} });
+  const prev = readJSON(path.join(DATA, 'listings.json'), { items: [] });
+  if (status.status === 'needs-keys') { writeJSON(path.join(DATA, 'listings.json'), { ...status, items: prev.items || [] }); return; }
+  let motCalls = 0;
+  for (const it of items) {
+    if (!it.reg && plates[it.id]) { it.reg = plates[it.id].reg; it.regSource = `photo (${Math.round(plates[it.id].confidence * 100)}% sure)`; }
+    if (it.reg) {
+      const cached = state.mot[it.reg];
+      const fresh = cached && (Date.now() - new Date(cached.at)) < 7 * 864e5;
+      if (fresh) it.mot = cached.data;
+      else if (motCalls < 200) {
+        try { const m = await motLookup(it.reg); motCalls++; if (m) { it.mot = m; state.mot[it.reg] = { at: new Date().toISOString(), data: m }; } } catch (e) { console.log('MOT lookup failed', it.reg, e.message); }
+      }
+      if (it.mot && it.year == null && it.mot.firstReg) it.year = +it.mot.firstReg.slice(0, 4);
+    }
+    const rv = it.mot ? reviewMot(it.mot) : null;
+    const sc = scoreListing(it, rv, CFG.requirements);
+    it.score = sc.score; it.verdict = sc.verdict; it.fit = sc.fit.score; it.deal = sc.deal.score;
+    if (sc.score >= CFG.notifyMin && !state.notified[it.id] && !sc.fit.dealbreakers.length) { await notify(it, sc); state.notified[it.id] = new Date().toISOString(); }
+  }
+  // tidy state: forget MOT cache entries older than 60 days
+  for (const [r, v] of Object.entries(state.mot)) if (Date.now() - new Date(v.at) > 60 * 864e5) delete state.mot[r];
+  items.sort((a, b) => b.score - a.score);
+  writeJSON(path.join(DATA, 'listings.json'), { ...status, updated: new Date().toISOString(), motApi: !!env.MOT_API_KEY, count: items.length, items });
+  writeJSON(path.join(DATA, 'state.json'), state);
+  console.log(`Wrote ${items.length} listings (${items.filter(i => i.reg).length} with regs, ${items.filter(i => i.mot).length} with MOT history)`);
+}
+
+const phase = process.argv[2];
+if (phase === 'fetch') await fetchPhase();
+else if (phase === 'build') await buildPhase();
+else { console.log('usage: node tools/finder.mjs fetch|build'); process.exit(1); }

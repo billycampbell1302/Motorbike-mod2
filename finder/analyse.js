@@ -1,0 +1,393 @@
+// Bike Finder analysis engine – shared by the web app (browser) and the scanner (Node).
+// Reads gov.uk MOT history (PDF text, pasted text or API JSON), reviews it, and scores a listing.
+
+export const MODELS = [
+  // key, name, match regex, fit (0-10 for Billy: upright, ABS, comfort, reliability, cheap to run)
+  // abs: how to infer ABS. prices: [fromYear, toYear, low, high] rough UK private/dealer used values (2026)
+  { key:'vstrom650', cc:645, hp:67, ins:10, comfort:5, touring:5, reliable:5, tall:5, fun:3, name:'Suzuki V-Strom 650', re:/v[\s-]?strom\s*650|\bdl\s*-?650/i, fit:10,
+    absCode:/dl\s*-?650\s*a|\bdl650.?xt/i, absFrom:2012,
+    prices:[[2004,2006,1200,1800],[2007,2011,1600,2600],[2012,2016,2600,3800],[2017,2023,3800,5500]] },
+  { key:'versys650', cc:649, hp:64, ins:9, comfort:4, touring:4, reliable:5, tall:4, fun:4, name:'Kawasaki Versys 650', re:/versys\s*650|\bkle\s*650/i, fit:9, absFrom:2015,
+    prices:[[2007,2009,1500,2300],[2010,2014,2000,3100],[2015,2021,3200,4800],[2022,2026,5000,6800]] },
+  { key:'deauville', cc:680, hp:65, ins:10, comfort:5, touring:5, reliable:5, tall:4, fun:2, name:'Honda Deauville', re:/deauville|\bnt\s*-?7?00\s*v|\bnt\s*-?650\s*v/i, fit:8,
+    absCode:/nt\s*-?700\s*va/i,
+    prices:[[1998,2005,1000,1800],[2006,2013,1800,3200]] },
+  { key:'ncx', cc:745, hp:54, ins:9, insApprox:true, comfort:4, touring:4, reliable:5, tall:4, fun:2, name:'Honda NC700X / NC750X', re:/\bnc\s*-?7[05]0\s*x/i, fit:8, absFrom:2016,
+    prices:[[2012,2013,2300,3200],[2014,2020,3000,4800],[2021,2026,5000,7500]] },
+  { key:'bmwfgs', cc:798, hp:71, ins:8, comfort:4, touring:4, reliable:3, tall:4, fun:3, name:'BMW F650GS / F700GS (twin)', re:/\bf\s*-?[67]00\s*gs|\bf\s*-?650\s*gs.*(twin|800cc|798)/i, fit:8,
+    prices:[[2008,2012,2200,3300],[2013,2017,3300,4800]] },
+  { key:'transalp700', cc:680, hp:59, ins:11, comfort:5, touring:4, reliable:5, tall:4, fun:2, name:'Honda Transalp XL700V', re:/transalp|\bxl\s*-?700\s*v/i, fit:8, absCode:/xl\s*-?700\s*va/i,
+    prices:[[2008,2012,2200,3300]] },
+  { key:'cbf1000', cc:998, hp:97, ins:13, insApprox:true, comfort:4, touring:4, reliable:5, tall:4, fun:4, name:'Honda CBF1000', re:/\bcbf\s*-?1000/i, fit:7, absCode:/cbf\s*-?1000\s*a|cbf1000f/i,
+    prices:[[2006,2009,1800,2800],[2010,2013,2600,3800]] },
+  { key:'bandit1250', cc:1255, hp:97, ins:13, comfort:3, touring:3, reliable:5, tall:4, fun:4, name:'Suzuki Bandit 1250', re:/bandit\s*1250|gsf\s*-?1250/i, fit:6, absCode:/gsf\s*-?1250\s*s?a/i,
+    prices:[[2007,2016,1800,3200]] },
+  { key:'cbf600', cc:600, hp:77, ins:11, comfort:3, touring:3, reliable:5, tall:3, fun:3, name:'Honda CBF600', re:/\bcbf\s*-?600/i, fit:6, absCode:/cbf\s*-?600\s*[sn]?a/i,
+    prices:[[2004,2012,1000,2200]] },
+  { key:'cfmoto650', cc:649, hp:60, ins:10, insApprox:true, comfort:4, touring:4, reliable:3, tall:3, fun:2, name:'CFMoto / WK 650 (old shape)', re:/(cf\s*moto|\bwk\b).{0,20}650|650\s*(tk|tr|nk|mt)\b/i, fit:5,
+    prices:[[2013,2019,1200,2200]] },
+  { key:'tracer700', cc:689, hp:74, ins:12, insApprox:true, comfort:4, touring:3, reliable:4, tall:4, fun:5, name:'Yamaha Tracer 700', re:/tracer\s*7|tracer\s*700|mt-?07\s*tracer/i, fit:7, absFrom:2016,
+    prices:[[2016,2019,3500,4800],[2020,2026,4800,6500]] },
+  { key:'cfmoto800', cc:799, hp:94, ins:13, insApprox:true, comfort:5, touring:5, reliable:3, tall:5, fun:4, name:'CFMoto 800MT', re:/800\s*mt/i, fit:9, absFrom:2021,
+    prices:[[2021,2026,4500,7500]] },
+];
+
+// Billy's requirements – the app lets him change these (saved on his phone)
+export const DEFAULTS = { budget: 2500, absRequired: true, preferCc: 800, maxInsGroup: 11, touring: true, milesPerYear: 3000, home: 'CO5' };
+
+const MONTHS = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+function parseDate(s){
+  const m = String(s).trim().match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
+  if(m){ const mo = MONTHS[m[2].slice(0,3).toLowerCase()]; if(mo!=null) return new Date(Date.UTC(+m[3], mo, +m[1])); }
+  const iso = String(s).match(/^(\d{4})[-.](\d{2})[-.](\d{2})/);
+  if(iso) return new Date(Date.UTC(+iso[1], +iso[2]-1, +iso[3]));
+  return null;
+}
+const toISO = d => d ? d.toISOString().slice(0,10) : null;
+const num = s => { const n = parseInt(String(s).replace(/[^\d]/g,''),10); return isNaN(n)?null:n; };
+
+// ---------- 1. Parse gov.uk MOT history text (from the PDF or copied from the page) ----------
+const SECTION = [
+  [/^(repair immediately|do not drive).*dangerous/i, 'dangerous'],
+  [/^repair immediately.*major/i, 'major'],
+  [/^repair as soon as possible.*minor/i, 'minor'],
+  [/^(reason\(s\) for failure|reasons? for (refusal|failure))/i, 'fail'],
+  [/^(monitor and repair|advisory notice|advisories)/i, 'advisory'],
+  [/^(prs|pass after rectification)/i, 'prs'],
+];
+const NOISE = /^(test location|view test location|what are advisories\??|mot test number|\d{4} \d{4} \d{4}|hide|show|back|the mot test changed on|defects are now categorised|severity|more\.?|find out|check another vehicle|download test certificates|cookies|accessibility|built by the driver|all content is available|licence v3|© crown|help us make|give us your feedback|hide all sections|show all sections)/i;
+
+export function parseMotText(raw){
+  const lines = String(raw).replace(/\r/g,'').split('\n').map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
+  const out = { reg:null, makeModel:null, colour:null, fuel:null, firstReg:null, motExpiry:null, tests:[] };
+  const val = (label) => { const i = lines.findIndex(l=>l.toLowerCase()===label); return i>=0 && lines[i+1] ? lines[i+1] : null; };
+  out.colour = val('colour'); out.fuel = val('fuel type');
+  const fr = val('date registered') || val('date of first registration') || val('date first used'); out.firstReg = toISO(parseDate(fr||''));
+  const me = val('mot valid until') || val('mot expired on'); out.motExpiry = toISO(parseDate(me||''));
+  // reg + make/model: the first line that looks like a UK reg, then the next line
+  const regRe = /^([A-Z]{2}\d{2} ?[A-Z]{3}|[A-Z]\d{1,3} ?[A-Z]{3}|[A-Z]{3} ?\d{1,3}[A-Z]|[A-Z]{1,3} ?\d{1,4}|\d{1,4} ?[A-Z]{1,3})$/;
+  for(let i=0;i<Math.min(lines.length,15);i++){
+    if(regRe.test(lines[i]) && !/^\d+$/.test(lines[i])){ out.reg = lines[i].replace(/\s/g,''); out.makeModel = lines[i+1]||null; break; }
+  }
+  // tests
+  let cur = null, section = null, lastItem = null;
+  const flush = () => { if(cur) out.tests.push(cur); cur = null; };
+  for(let i=0;i<lines.length;i++){
+    const l = lines[i], lo = l.toLowerCase();
+    if(/^(safety recalls|we do not have recall|contact your local|check the mot history of a vehicle$|cookies)/i.test(l)){ flush(); cur=null; section=null; break; }
+    if(lo === 'date tested'){
+      flush(); cur = { date:null, result:null, mileage:null, mileageUnit:'mi', expiry:null, items:[] }; section=null; lastItem=null;
+      cur.date = toISO(parseDate(lines[i+1]||'')); i++; continue;
+    }
+    if(!cur) continue;
+    if(/^(pass|fail|passed|failed)$/i.test(l)){ cur.result = /^p/i.test(l)?'PASS':'FAIL'; continue; }
+    if(lo === 'mileage' || lo==='odometer reading'){
+      const n = lines[i+1]||''; i++;
+      if(/not recorded|unreadable|unknown/i.test(n)) cur.mileage = null;
+      else { cur.mileage = num(n); if(/km/i.test(n)) cur.mileageUnit='km'; }
+      continue;
+    }
+    if(lo === 'expiry date'){ cur.expiry = toISO(parseDate(lines[i+1]||'')); i++; continue; }
+    const sec = SECTION.find(([re])=>re.test(l));
+    if(sec){ section = sec[1]; lastItem=null; continue; }
+    if(NOISE.test(l)) { lastItem=null; continue; }
+    if(section){
+      // continuation of a wrapped line: previous item has an unclosed "(" or this line starts lower-case / with "("
+      if(lastItem && ((lastItem.text.split('(').length > lastItem.text.split(')').length) || /^[a-z(]/.test(l))){
+        lastItem.text += ' ' + l;
+      } else {
+        lastItem = { type: section, text: l }; cur.items.push(lastItem);
+      }
+    }
+  }
+  flush();
+  for(const t of out.tests){ if(t.mileageUnit==='km' && t.mileage) t.mileage = Math.round(t.mileage*0.621371); for(const it of t.items) it.text = it.text.replace(/\s*\(\d+\.[^()]*(\([^()]*\)[^()]*)*\)/g,'').replace(/\s+/g,' ').trim(); }
+  out.tests.sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+  return out;
+}
+
+// Convert DVSA MOT History API JSON into the same shape
+export function fromMotApi(j){
+  const v = Array.isArray(j) ? j[0] : j;
+  const out = { reg: v.registration, makeModel: [v.make, v.model].filter(Boolean).join(' '), colour: v.primaryColour, fuel: v.fuelType,
+    firstReg: (v.firstUsedDate||v.registrationDate||'').slice(0,10).replace(/\./g,'-')||null,
+    motExpiry: null, tests: [] };
+  for(const t of (v.motTests||[])){
+    const items = (t.defects||t.rfrAndComments||[]).map(d=>{
+      const ty = (d.type||'').toUpperCase();
+      return { type: d.dangerous||ty==='DANGEROUS' ? 'dangerous' : ty==='MAJOR' ? 'major' : ty==='MINOR' ? 'minor' : ty==='FAIL' ? 'fail' : ty==='PRS' ? 'prs' : 'advisory', text: d.text };
+    });
+    let miles = num(t.odometerValue); if(miles && /^k/i.test(t.odometerUnit||'')) miles = Math.round(miles*0.621371);
+    out.tests.push({ date: (t.completedDate||'').slice(0,10).replace(/\./g,'-'), result: /pass/i.test(t.testResult)?'PASS':'FAIL', mileage: t.odometerResultType==='READ'||!t.odometerResultType ? miles : null, mileageUnit:'mi', expiry: (t.expiryDate||'').slice(0,10).replace(/\./g,'-')||null, items });
+  }
+  out.tests.sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+  out.motExpiry = out.tests.find(t=>t.result==='PASS')?.expiry || null;
+  return out;
+}
+
+// ---------- 2. Review the MOT history ----------
+const CATS = [
+  { key:'corrosion', label:'Corrosion / rust', re:/corro|rust/i, cost:'£50–£300+', serious:true },
+  { key:'forks', label:'Forks / suspension', re:/fork|suspension|shock|damper|stanchion|seal.*leak|oil leak.*(fork|suspension)/i, cost:'£120–£250 for fork seals', serious:true },
+  { key:'steering', label:'Steering / head bearings / play', re:/steering|head ?(race|bearing)|play|swinging arm|swingarm|bearing/i, cost:'£80–£250', serious:true },
+  { key:'brakes', label:'Brakes', re:/brake|disc|pad|caliper|lever/i, cost:'£40–£250' },
+  { key:'tyres', label:'Tyres', re:/tyre|tire|tread/i, cost:'£250–£320 a pair' },
+  { key:'chain', label:'Chain / sprockets', re:/chain|sprocket|drive/i, cost:'£120–£220 chain & sprockets' },
+  { key:'exhaust', label:'Exhaust / noise', re:/exhaust|silencer|noise|noisy/i, cost:'£0–£300 (check it\'s road legal)' },
+  { key:'oil', label:'Oil / fluid leaks', re:/oil|leak|fluid/i, cost:'varies – find the source' },
+  { key:'lights', label:'Lights / electrics', re:/lamp|light|indicator|headlamp|horn|electric|wiring|reflector/i, cost:'£5–£60' },
+  { key:'frame', label:'Frame / structure', re:/frame|structure|subframe|weld|crack/i, cost:'walk away if structural', serious:true },
+  { key:'wheels', label:'Wheels', re:/wheel|spoke|rim/i, cost:'£30–£200' },
+  { key:'mirrors', label:'Mirrors / controls', re:/mirror|throttle|cable|footrest|grip/i, cost:'£10–£60' },
+];
+export const catOf = text => CATS.find(c=>c.re.test(text)) || { key:'other', label:'Other', cost:'' };
+
+export function reviewMot(mot, opts={}){
+  const now = opts.now ? new Date(opts.now) : new Date();
+  const checks = []; // {level:'good'|'info'|'warn'|'bad', title, detail}
+  const add = (level,title,detail='') => checks.push({level,title,detail});
+  const tests = (mot.tests||[]).filter(t=>t.date);
+  const asc = [...tests].sort((a,b)=>a.date.localeCompare(b.date));
+  const stats = { tests: tests.length, passes: tests.filter(t=>t.result==='PASS').length, fails: tests.filter(t=>t.result==='FAIL').length };
+  const years = d => (now - new Date(d))/ (365.25*864e5);
+
+  if(!tests.length){ add('warn','No MOT tests found','Either the bike is under 3 years old, or the history didn\'t read properly. Check you uploaded the gov.uk "MOT history" page.'); return { checks, stats, latest:null, questions:[], fixList:[], mileageSeries:[], motScore:-10 }; }
+
+  // Mileage
+  const series = asc.filter(t=>t.mileage!=null).map(t=>({date:t.date, miles:t.mileage, result:t.result}));
+  stats.lastMiles = series.length ? series[series.length-1].miles : null;
+  let drops = [];
+  for(let i=1;i<series.length;i++){ if(series[i].miles < series[i-1].miles - 50) drops.push([series[i-1],series[i]]); }
+  if(drops.length){
+    add('bad','Mileage goes DOWN between tests', drops.map(([a,b])=>`${fmtMiles(a.miles)} (${fmtD(a.date)}) → ${fmtMiles(b.miles)} (${fmtD(b.date)})`).join('; ')+'. Could be a replaced clock/dash (should come with paperwork) or clocking. Ask for proof.');
+  } else if(series.length>=2) add('good','Mileage goes up steadily','No signs of clocking across '+series.length+' readings.');
+  const missing = tests.filter(t=>t.mileage==null).length; if(missing) add('info', `${missing} test${missing>1?'s':''} without a mileage reading`, 'Not unusual on older records, but note it.');
+
+  // Recent use
+  if(series.length>=2 && !drops.length){
+    const a = series[Math.max(0, series.length-3)], b = series[series.length-1];
+    const yrs = Math.max(0.5,(new Date(b.date)-new Date(a.date))/(365.25*864e5));
+    const perYr = Math.round((b.miles-a.miles)/yrs); stats.recentPerYear = perYr;
+    const first = mot.firstReg ? years(mot.firstReg) : null;
+    stats.avgPerYear = first ? Math.round(b.miles/Math.max(1,first)) : null;
+    if(perYr < 300) add('warn','Barely used recently',`About ${fmtMiles(perYr)} a year lately. Bikes that sit get perished seals, sticky brakes, old fuel and flat batteries.`);
+    else if(perYr > 8000) add('info','High recent use',`About ${fmtMiles(perYr)} a year lately – check chain, tyres, wheel bearings and service history.`);
+    else add('good','Regular use',`About ${fmtMiles(perYr)} a year over the last few tests.`);
+  }
+
+  // Gaps in MOT cover
+  const gaps = [];
+  let coverEnd = null; // end of the last MOT cover (pass expiry, or the date of a failed test)
+  for(const t of asc){
+    if(coverEnd){ const gapM = monthsBetween(coverEnd, t.date); if(gapM >= 3) gaps.push({from:coverEnd, to:t.date, months:gapM}); }
+    if(t.result==='PASS') coverEnd = t.expiry || addMonths(t.date,12);
+    else if(!coverEnd || t.date > coverEnd) coverEnd = t.date;
+  }
+  if(gaps.length){
+    const big = gaps.filter(g=>g.months>=12);
+    add(big.length?'warn':'info', `${gaps.length} gap${gaps.length>1?'s':''} with no MOT`, gaps.map(g=>`${Math.round(g.months)} months (${fmtD(g.from)} → ${fmtD(g.to)})`).join('; ')+'. Usually laid up (SORN). Long lay-ups are hard on seals, brakes, fuel system and tyres.');
+  } else if(asc.length>=3) add('good','MOT’d every year without gaps');
+
+  // Fails
+  const recentFails = tests.filter(t=>t.result==='FAIL' && years(t.date) <= 4);
+  if(recentFails.length >= 2) add('warn', `${recentFails.length} failed MOTs in the last 4 years`, recentFails.map(t=>fmtD(t.date)+': '+(t.items.filter(i=>i.type!=='advisory').map(i=>i.text).join('; ')||'reasons not listed')).join(' | '));
+  else if(recentFails.length === 1) add('info','1 failed MOT in the last 4 years', fmtD(recentFails[0].date)+': '+(recentFails[0].items.filter(i=>i.type!=='advisory').map(i=>i.text).join('; ')||'reasons not listed')+'. Normal if it was fixed and retested.');
+  else if(stats.fails===0 && tests.length>=3) add('good','Never failed an MOT', `${stats.passes} passes in a row.`);
+  const dangerous = tests.filter(t=>years(t.date)<=5).flatMap(t=>t.items.filter(i=>i.type==='dangerous').map(i=>({...i,date:t.date})));
+  if(dangerous.length) add('warn','Dangerous defects in the last 5 years', dangerous.map(d=>fmtD(d.date)+': '+d.text).join(' | '));
+
+  // Current MOT
+  const latest = tests[0];
+  const expiry = mot.motExpiry || tests.find(t=>t.result==='PASS')?.expiry;
+  if(expiry){
+    const daysLeft = Math.round((new Date(expiry)-now)/864e5);
+    stats.motDaysLeft = daysLeft;
+    if(daysLeft < 0) add('bad','MOT has expired', `Expired ${fmtD(expiry)}. It can only be ridden to a pre-booked MOT. Price it as "needs MOT + whatever it fails on".`);
+    else if(daysLeft < 60) add('warn','MOT runs out soon', `Expires ${fmtD(expiry)} (${daysLeft} days). Ask the seller to put a fresh MOT on it, or knock the price down.`);
+    else add('good','MOT has time left', `Valid until ${fmtD(expiry)}.`);
+  }
+
+  // Advisories – latest test and recurring
+  const lastPass = tests.find(t=>t.result==='PASS');
+  const latestItems = (latest?.items||[]).concat(latest?.result==='FAIL' && lastPass && lastPass!==latest ? lastPass.items : []);
+  const fixList = latestItems.filter(i=>i.type!=='prs').map(i=>({ text:i.text, type:i.type, cat:catOf(i.text) }));
+  if(fixList.length) add('info', `${fixList.length} item${fixList.length>1?'s':''} on the latest test`, fixList.map(f=>f.text).join('; '));
+  else if(latest) add('good','Clean latest MOT','No advisories on the most recent test.');
+
+  const catYears = {};
+  for(const t of tests.filter(t=>years(t.date)<=6)) for(const it of t.items){ const c = catOf(it.text); (catYears[c.key] ||= {cat:c, dates:new Set(), texts:[]}).dates.add(t.date); catYears[c.key].texts.push(it.text); }
+  const recurring = Object.values(catYears).filter(x=>x.dates.size>=2 && x.cat.key!=='other');
+  for(const r of recurring) add(r.cat.serious?'warn':'info', `Keeps coming up: ${r.cat.label}`, `Mentioned on ${r.dates.size} tests in the last 6 years – e.g. "${r.texts[0]}".`);
+  const serious = Object.values(catYears).filter(x=>x.cat.serious && x.dates.size===1);
+  for(const s of serious) if(!recurring.includes(s)) add('info', `${s.cat.label} mentioned`, `"${s.texts[0]}" (${fmtD([...s.dates][0])}). Look closely at this on the day.`);
+
+  // Long-ago advisories that never came back are a good sign
+  const resolved = Object.values(catYears).length===0 && tests.some(t=>t.items.length && years(t.date)>6);
+  if(resolved) add('good','Old advisories haven’t come back');
+
+  // Age
+  if(mot.firstReg){ stats.age = Math.floor(years(mot.firstReg)); }
+
+  // Questions to ask the seller
+  const q = [];
+  if(drops.length) q.push('The MOT history shows the mileage going down – has the clock or dash been replaced? Do you have the paperwork?');
+  if(gaps.some(g=>g.months>=12)) q.push(`It had no MOT for ${Math.round(Math.max(...gaps.map(g=>g.months)))} months at one point – was it off the road, and was anything done before it went back on?`);
+  if(expiry && (new Date(expiry)-now)/864e5 < 60) q.push('The MOT runs out soon – will you put a fresh 12-month MOT on it?');
+  for(const f of fixList){
+    const k = f.cat.key;
+    if(k==='tyres') q.push('Have the tyres been changed since the last MOT? What are the date codes on them?');
+    else if(k==='brakes') q.push(`The last MOT flagged "${f.text}" – has that been done?`);
+    else if(k==='exhaust') q.push('Is the exhaust standard? If not, is it road legal (E-marked) and do you have the original?');
+    else if(k==='forks') q.push('Have the fork seals been done? Any oil on the fork legs?');
+    else if(k==='chain') q.push('When were the chain and sprockets last changed?');
+    else if(k==='corrosion') q.push(`The MOT mentions "${f.text}" – how bad is it now? Can you send a photo?`);
+    else q.push(`The last MOT advised "${f.text}" – has that been sorted?`);
+  }
+  q.push('Do you have the service history and receipts? When was it last serviced?');
+  q.push('Has it ever been dropped, crashed or recorded as an insurance write-off?');
+
+  // MOT component of the score (-30..+10)
+  let motScore = 0;
+  for(const c of checks){ motScore += c.level==='bad' ? -15 : c.level==='warn' ? -5 : c.level==='good' ? 2 : 0; }
+  motScore = Math.max(-30, Math.min(10, motScore));
+
+  return { checks, stats, latest, expiry, fixList, questions:[...new Set(q)], mileageSeries: series, gaps, motScore };
+}
+
+// ---------- 3. Identify the model, ABS and price fit, and score the whole listing ----------
+export function identify(text, year){
+  const m = MODELS.find(m=>m.re.test(text||''));
+  return m || null;
+}
+export function inferAbs(text, model, year){
+  const t = String(text||'');
+  if(/\b(non|no|without)[\s-]?abs\b|abs\s*(not fitted|n\/a)/i.test(t)) return 'no';
+  if(/\babs\b/i.test(t)) return 'yes';
+  if(model?.absCode && model.absCode.test(t)) return 'yes';
+  if(model?.absFrom && year && year >= model.absFrom) return 'likely';
+  return 'unknown';
+}
+export function priceGuide(model, year){
+  if(!model || !year) return null;
+  const band = model.prices.find(([a,b])=>year>=a && year<=b);
+  return band ? { low: band[2], high: band[3], mid: Math.round((band[2]+band[3])/2) } : null;
+}
+export function writeOffFrom(text){
+  const m = String(text||'').match(/\bcat(?:egory)?\.?\s*([abcdns])\b/i);
+  return m ? m[1].toUpperCase() : null;
+}
+
+export function dealScore(l, review, cfg={}){
+  const budget = cfg.budget ?? DEFAULTS.budget;
+  const reasons = []; // [points, text]
+  const r = (p,t) => reasons.push([p,t]);
+  let s = 65;
+  const model = l.modelKey ? MODELS.find(m=>m.key===l.modelKey) : identify(l.title+' '+(l.makeModel||''), l.year);
+
+
+  if(l.price){
+    const g = priceGuide(model, l.year);
+    if(g){
+      const diff = (l.price - g.mid)/g.mid;
+      if(diff < -0.35) r(-4, `Very cheap for a ${l.year} (guide £${g.low.toLocaleString()}–£${g.high.toLocaleString()}) – find out why`);
+      else if(diff < -0.1) r(8, `Below the usual £${g.low.toLocaleString()}–£${g.high.toLocaleString()} for a ${l.year}`);
+      else if(diff <= 0.15) r(3, `Fair price (guide £${g.low.toLocaleString()}–£${g.high.toLocaleString()})`);
+      else r(-6, `Above the usual £${g.low.toLocaleString()}–£${g.high.toLocaleString()} for a ${l.year}`);
+    }
+  }
+  const miles = l.mileage ?? review?.stats?.lastMiles;
+  if(miles!=null){
+    if(miles > 45000) r(-10, `High mileage (${fmtMiles(miles)})`);
+    else if(miles > 30000) r(-4, `Fairly high mileage (${fmtMiles(miles)})`);
+    else if(miles < 15000) r(4, `Low mileage (${fmtMiles(miles)})`);
+  }
+  if(l.mileage && review?.stats?.lastMiles && l.mileage + 200 < review.stats.lastMiles) r(-15, `Advert says ${fmtMiles(l.mileage)} but the last MOT recorded ${fmtMiles(review.stats.lastMiles)}`);
+  const wo = l.writeOff;
+  if(wo==='S'||wo==='C') r(-15, `Cat ${wo} write-off (structural / expensive repair) – cheaper insurance is harder`);
+  else if(wo==='N'||wo==='D') r(-5, `Cat ${wo} write-off (non-structural) – should be cheaper`);
+  else if(wo==='A'||wo==='B') r(-60, `Cat ${wo} – should never be on the road`);
+  if(l.distance!=null){ if(l.distance > 100) r(-10, `${Math.round(l.distance)} miles away`); else if(l.distance > 50) r(-4, `${Math.round(l.distance)} miles away`); else if(l.distance <= 25) r(3, `Local (${Math.round(l.distance)} miles)`); }
+  if(review){ r(review.motScore, review.motScore>=4 ? 'MOT history looks good' : review.motScore>=-5 ? 'MOT history: a few things to check' : 'MOT history has red flags'); }
+  else r(-3, 'No MOT history checked yet');
+  if(l.seller==='dealer') r(3, 'Dealer – 30-day right to reject & 6 months’ cover under the Consumer Rights Act');
+  for(const [p] of reasons) s += p;
+  s = Math.max(0, Math.min(100, Math.round(s)));
+  const verdict = s>=75 ? 'Strong' : s>=60 ? 'Worth a look' : s>=45 ? 'Caution' : 'Avoid';
+  return { score:s, verdict, reasons: reasons.sort((a,b)=>Math.abs(b[0])-Math.abs(a[0])), model };
+}
+
+// ---------- helpers ----------
+export function findRegs(text){
+  const t = String(text||'').toUpperCase();
+  const found = new Set();
+  const re = /\b([A-Z]{2}(?:0[2-9]|[1-9]\d)\s?[A-Z]{3})\b/g; let m;
+  while((m = re.exec(t))){ const r = m[1].replace(/\s/g,''); const age = +r.slice(2,4); if(age<=26 || (age>=51 && age<=76)) found.add(r); }
+  const pre = /\b([A-HJ-NP-Y]\d{1,3}\s?[A-Z]{3})\b/g;
+  while((m = pre.exec(t))){ const r = m[1].replace(/\s/g,''); if(!/^(V\d|K\d{3})/.test(r)) found.add(r); }
+  return [...found].filter(r=>!/^(ABS|CAT|MOT)/.test(r));
+}
+export function fmtMiles(n){ return n==null ? '?' : Math.round(n).toLocaleString('en-GB')+' mi'; }
+export function fmtD(iso){ if(!iso) return '?'; const d=new Date(iso); return d.toLocaleDateString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'}); }
+function addMonths(iso,m){ const d=new Date(iso); d.setUTCMonth(d.getUTCMonth()+m); return d.toISOString().slice(0,10); }
+function monthsBetween(a,b){ return (new Date(b)-new Date(a))/(30.44*864e5); }
+
+// Haversine miles
+export function miles(a,b){ if(!a||!b) return null; const R=3958.8,toR=x=>x*Math.PI/180; const dLat=toR(b.lat-a.lat), dLon=toR(b.lon-a.lon); const h=Math.sin(dLat/2)**2+Math.cos(toR(a.lat))*Math.cos(toR(b.lat))*Math.sin(dLon/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
+
+// ---------- 4. Requirement fit: how well this bike matches what Billy wants ----------
+export const EXTRAS = [
+  ['luggage', /pannier|top ?box|side ?(case|box)|luggage|shad|givi|hepco|kappa|topcase/i, 'Luggage'],
+  ['grips', /heated grips?/i, 'Heated grips'],
+  ['screen', /(touring|tall|higher|taller|larger|bigger)[\s-]*(screen|windscreen)|screen extender|wind deflector/i, 'Taller screen'],
+  ['bars', /crash bars?|engine bars?|engine guards?|heed/i, 'Crash bars'],
+  ['guards', /hand ?guards?/i, 'Hand guards'],
+  ['stand', /centre ?stand|center ?stand/i, 'Centre stand'],
+  ['history', /full (service )?history|fsh|service history|stamped/i, 'Service history'],
+  ['tyres', /new tyres?|fresh tyres?/i, 'New tyres'],
+];
+export function extrasFrom(text){ return EXTRAS.filter(([,re])=>re.test(text||'')).map(([k,,label])=>({key:k,label})); }
+
+export function fitScore(l, req={}){
+  const R = { ...DEFAULTS, ...req };
+  const model = l.modelKey ? MODELS.find(m=>m.key===l.modelKey) : identify((l.title||'')+' '+(l.makeModel||''));
+  const ex = l.extras || extrasFrom((l.title||'')+' '+(l.desc||''));
+  const has = k => ex.some(e=>e.key===k);
+  const items = []; // {label, max, pts, met:'yes'|'part'|'no'|'unknown', note}
+  const add = (label,max,pts,note) => items.push({label,max,pts:Math.max(0,Math.min(max,Math.round(pts))),met: pts>=max*0.85?'yes':pts<=max*0.25?'no':'part', note});
+  const unknownModel = !model;
+  const m = model || { comfort:3, touring:3, reliable:3, tall:3, fun:3, cc:null, hp:null, ins:null };
+
+  add('Upright, back-friendly riding position', 20, m.comfort/5*20, unknownModel ? 'Unknown model – sit on it first' : ['','Sporty – leans you onto your wrists','Slight lean forward','Neutral, a little lean','Upright','Very upright, relaxed'][m.comfort]);
+  const abs = l.abs || 'unknown';
+  add('ABS', 15, abs==='yes'?15:abs==='likely'?11:abs==='unknown'?5:0, abs==='yes'?'Fitted':abs==='likely'?'Standard from that year – confirm the light on the dash':abs==='no'?'Not fitted'+(R.absRequired?' – your must-have':''):'Not stated – ask');
+  const price = l.price;
+  add(`Within £${R.budget.toLocaleString()} budget`, 15, price==null?8: price<=R.budget?15: price<=R.budget*1.1?8: price<=R.budget*1.25?3:0,
+      price==null?'No price':price<=R.budget?`£${(R.budget-price).toLocaleString()} under – spare for tyres, kit, insurance`:`£${(price-R.budget).toLocaleString()} over`);
+  const g = m.ins;
+  add('Cheap to insure (~£30/month)', 10, g==null?5: g<=R.maxInsGroup-1?10: g<=R.maxInsGroup?8: g<=R.maxInsGroup+2?4:0,
+      g==null?'Insurance group unknown – get a quote':`Group ${g}${m.insApprox?' (approx.)':''} of 17${g>R.maxInsGroup?' – likely over budget':''}`);
+  const tourPts = m.touring/5*7 + (has('luggage')?2:0) + ((has('screen')||has('grips'))?1:0);
+  add('Touring ready', 10, tourPts, [has('luggage')&&'luggage included', has('screen')&&'taller screen', has('grips')&&'heated grips'].filter(Boolean).join(', ') || (m.touring>=4?'Good tourer – add luggage':'Basic for touring'));
+  add('Reliable & cheap to run', 10, m.reliable/5*10 + (has('history')?0.5:0), ['','Known issues','Average','Decent','Very reliable','Bulletproof reputation'][m.reliable] + (has('history')?' · service history mentioned':''));
+  const hpPts = m.hp==null?2: m.hp>=65?4: m.hp>=55?2.5: 1;
+  add('Room & power for 6ft, 115kg', 10, m.tall/5*6 + hpPts, m.hp ? `${m.hp}bhp${m.hp<60?' – may feel stretched two-up':''}; ${m.tall>=5?'roomy':m.tall>=4?'good legroom':'a bit cramped'}` : 'Check legroom when you sit on it');
+  const cc = m.cc;
+  add(`${R.preferCc}cc+ (nice to have)`, 5, cc==null?2: cc>=R.preferCc?5: cc>=R.preferCc*0.8?3.5: cc>=600?2:0.5, cc?`${cc}cc`:'Unknown');
+  add('Weekend fun', 5, m.fun, ['','Plain','Steady','Fun enough','Fun','Great fun'][m.fun]);
+
+  let score = items.reduce((a,i)=>a+i.pts,0);
+  const dealbreakers = [];
+  if(R.absRequired && abs==='no'){ dealbreakers.push('No ABS'); score = Math.min(score, 35); }
+  if(price!=null && price > R.budget*1.25){ dealbreakers.push('Well over budget'); }
+  return { score: Math.round(score), items, extras: ex, model, dealbreakers };
+}
+
+// Overall = 50% fits-you + 50% deal & condition
+export function scoreListing(l, review, req={}){
+  const fit = fitScore(l, req);
+  const deal = dealScore(l, review, req);
+  let overall = Math.round(fit.score*0.5 + deal.score*0.5);
+  if(fit.dealbreakers.length) overall = Math.min(overall, 40);
+  const verdict = fit.dealbreakers.includes('No ABS') ? 'No ABS' : fit.dealbreakers.length ? 'Over budget' : overall>=75 ? 'Strong' : overall>=62 ? 'Worth a look' : overall>=48 ? 'Caution' : 'Avoid';
+  return { score: overall, verdict, fit, deal, reasons: deal.reasons, model: fit.model };
+}

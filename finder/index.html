@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0f14">
+<title>Bike Finder</title>
+<meta name="apple-mobile-web-app-title" content="Bike Finder">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#0b0f14;--s1:#121821;--s2:#19212c;--s3:#222c39;--line:#2a3442;--ink:#eef2f7;--mute:#8d99a8;
+  --vis:#ffd400;--blue:#3b82f6;--amber:#f59e0b;--red:#ef4444;--green:#10b981;--r:14px;
+  --safe-b:env(safe-area-inset-bottom);--safe-t:env(safe-area-inset-top);color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,sans-serif}
+.num{font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.01em}
+a{color:#7fb0ff}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(var(--safe-t) + 10px) 16px 10px;background:rgba(11,15,20,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--vis);display:grid;place-items:center;color:#111;font:800 18px "Barlow Condensed"}
+.top h1{margin:0;font:800 22px/1 "Barlow Condensed";letter-spacing:.02em;text-transform:uppercase}
+.top small{display:block;color:var(--mute);font:500 12px Inter}
+main{max-width:760px;margin:0 auto;padding:14px 14px calc(90px + var(--safe-b))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(11,15,20,.96);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+.tabs button{background:none;border:0;color:var(--mute);padding:9px 0 8px;font:600 11px Inter;display:grid;justify-items:center;gap:3px}
+.tabs button svg{width:22px;height:22px}
+.tabs button.on{color:var(--vis)}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:0 0 12px}
+.card h2{margin:0 0 8px;font:700 18px/1.2 "Barlow Condensed";letter-spacing:.03em;text-transform:uppercase;color:var(--ink)}
+.card h3{margin:14px 0 6px;font:600 13px Inter;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.step{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--vis);color:#111;font:800 13px Inter;margin-right:6px;vertical-align:1px}
+.mute{color:var(--mute)} .small{font-size:13px}
+label{display:block;font:600 12px Inter;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{width:100%;background:var(--s2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 12px;font:16px Inter;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:11px;padding:12px 16px;font:700 15px Inter;background:var(--s3);color:var(--ink);text-decoration:none;cursor:pointer}
+.btn.pri{background:var(--vis);color:#111}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.5}
+.drop{display:grid;place-items:center;text-align:center;gap:6px;border:2px dashed var(--line);border-radius:12px;padding:22px 12px;color:var(--mute);cursor:pointer}
+.drop.ok{border-color:var(--green);color:var(--ink)}
+.drop b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:var(--s2);border:1px solid var(--line);font:600 12px Inter;color:var(--ink)}
+.chip input{width:auto;margin:0}
+.chip.g{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.35);color:#6ee7b7}
+.chip.a{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35);color:#fcd34d}
+.chip.r{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.35);color:#fca5a5}
+.scores{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px;align-items:center}
+.ring{position:relative;display:grid;place-items:center;text-align:center}
+.ring svg{width:100%;max-width:120px;height:auto;transform:rotate(-90deg)}
+.ring .v{position:absolute;inset:0;display:grid;place-content:center}
+.ring .v b{font:800 34px/1 "Barlow Condensed"}
+.ring.sm .v b{font-size:26px}
+.ring .v span{font:600 11px Inter;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.verdict{display:inline-block;margin-top:4px;padding:4px 10px;border-radius:8px;font:800 14px "Barlow Condensed";letter-spacing:.06em;text-transform:uppercase}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;padding:9px 0;border-top:1px solid var(--line);align-items:start}
+.list li:first-child{border-top:0}
+.list .ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:800 12px Inter;color:#111;margin-top:1px}
+.list .t{font-weight:600}
+.list .d{color:var(--mute);font-size:13px;margin-top:1px}
+.list .p{font:700 15px "Barlow Condensed";color:var(--mute);white-space:nowrap}
+.bar{height:6px;border-radius:3px;background:var(--s3);overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;border-radius:3px}
+.chart{width:100%;height:auto;display:block}
+details{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+summary{cursor:pointer;font-weight:600;color:var(--mute);padding:4px 0}
+.tl{margin:6px 0 0;padding:0;list-style:none}
+.tl li{padding:8px 0 8px 14px;border-left:2px solid var(--line);margin-left:6px;position:relative}
+.tl li:before{content:"";position:absolute;left:-6px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--green)}
+.tl li.f:before{background:var(--red)}
+.tl .it{font-size:13px;color:var(--mute);margin-top:2px}
+.tl .it b{color:var(--amber);font-weight:600}
+.tl .it b.maj{color:var(--red)}
+.listing{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:12px;cursor:pointer}
+.listing img{width:110px;height:92px;object-fit:cover;border-radius:10px;background:var(--s2)}
+.listing .ti{font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.listing .meta{color:var(--mute);font-size:13px;margin:3px 0 6px}
+.minis{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mini{font:700 13px Inter;padding:3px 8px;border-radius:7px;background:var(--s2)}
+.banner{padding:12px 14px;border-radius:12px;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.35);margin-bottom:12px;font-size:14px}
+.banner.warn{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.35)}
+.sheet{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto;padding:calc(var(--safe-t) + 8px) 0 calc(30px + var(--safe-b))}
+.sheet .bk{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;padding:8px 14px;background:rgba(11,15,20,.95);border-bottom:1px solid var(--line)}
+.gallery{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px 12px;padding:0 14px}
+.gallery img{height:200px;border-radius:12px;scroll-snap-align:start;flex:none}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.toggle:first-of-type{border-top:0}
+.sw{position:relative;width:48px;height:28px;flex:none}
+.sw input{opacity:0;position:absolute;inset:0;margin:0;z-index:1}
+.sw span{position:absolute;inset:0;border-radius:14px;background:var(--s3);transition:.2s}
+.sw span:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+span{background:var(--green)}
+.sw input:checked+span:after{left:23px}
+.qs li{margin:6px 0}
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);background:var(--s3);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:600;z-index:20}
+table.cmp{width:100%;border-collapse:collapse;font-size:13px}
+table.cmp th,table.cmp td{padding:7px 6px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+table.cmp th{color:var(--mute);font-weight:600}
+@media (min-width:700px){.listing{grid-template-columns:160px 1fr}.listing img{width:160px;height:120px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">BF</div>
+  <div><h1>Bike Finder</h1><small id="sub">Check any bike against what you want</small></div>
+</header>
+
+<main>
+<!-- ============ CHECK ============ -->
+<section id="v-check">
+  <div class="card">
+    <h2><span class="step">1</span>Get the MOT history</h2>
+    <p class="mute small" style="margin:0 0 8px">Type the reg (from the advert or the photos), open the free gov.uk check, then save the page as a PDF.</p>
+    <div class="row"><input id="reg" placeholder="e.g. CY07 OTB" autocapitalize="characters" autocomplete="off"><a id="govLink" class="btn blue" href="https://www.check-mot.service.gov.uk/" target="_blank" rel="noopener">Open gov.uk check</a></div>
+    <details><summary>How to save it as a PDF on iPhone / iPad</summary>
+      <ol class="small mute" style="padding-left:18px;margin:6px 0">
+        <li>On the gov.uk results page, tap <b>Share</b>.</li>
+        <li>Tap <b>Options</b> at the top and choose <b>PDF</b> (or use <b>Print</b> and pinch out on the preview).</li>
+        <li>Tap <b>Save to Files</b>, then come back here and upload it.</li>
+      </ol>
+      <p class="small mute">On a computer: Print → Save as PDF. You can also copy all the text on the page and paste it below.</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">2</span>Upload it</h2>
+    <label class="drop" id="drop" for="pdf"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b id="dropT">Tap to choose the MOT history PDF</b><span class="small" id="dropS">or drop it here</span></label>
+    <input id="pdf" type="file" accept="application/pdf,.pdf" hidden>
+    <details><summary>…or paste the page text instead</summary><textarea id="paste" rows="5" placeholder="Paste everything from the gov.uk MOT history page"></textarea></details>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">3</span>Advert details <span class="mute small" style="text-transform:none;font:500 13px Inter">(optional, makes the scores sharper)</span></h2>
+    <label>Bike / advert title</label><input id="title" placeholder="e.g. 2007 Suzuki V-Strom 650 ABS">
+    <div class="row">
+      <div><label>Asking price £</label><input id="price" inputmode="numeric" placeholder="1795"></div>
+      <div><label>Advertised mileage</label><input id="miles" inputmode="numeric" placeholder="19000"></div>
+    </div>
+    <div class="row">
+      <div><label>ABS</label><select id="abs"><option value="">Not sure</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+      <div><label>Write-off category</label><select id="wo"><option value="">None / not said</option><option>N</option><option>D</option><option>S</option><option>C</option></select></div>
+    </div>
+    <div class="row">
+      <div><label>Miles from you</label><input id="dist" inputmode="numeric" placeholder="20"></div>
+      <div><label>Seller</label><select id="seller"><option value="private">Private</option><option value="dealer">Dealer</option></select></div>
+    </div>
+    <label>Comes with</label>
+    <div class="chips" id="extrasPick"></div>
+    <label>Advert link</label><input id="link" placeholder="Facebook / eBay / dealer link">
+    <div style="margin-top:14px"><button class="btn pri wide" id="go">Check this bike</button></div>
+  </div>
+  <div id="result"></div>
+</section>
+
+<!-- ============ FINDS ============ -->
+<section id="v-finds" hidden>
+  <div id="findsBanner"></div>
+  <div class="card" style="padding:10px 12px">
+    <div class="row3">
+      <select id="sort"><option value="score">Best overall</option><option value="fit">Fits you best</option><option value="deal">Best deal</option><option value="price">Cheapest</option><option value="distance">Nearest</option><option value="new">Newest</option></select>
+      <label class="chip" style="margin:0;justify-content:center"><input type="checkbox" id="fBudget" checked> In budget</label>
+      <label class="chip" style="margin:0;justify-content:center"><input type="checkbox" id="fAbs" checked> ABS ok</label>
+    </div>
+  </div>
+  <div id="finds"></div>
+</section>
+
+<!-- ============ SHORTLIST ============ -->
+<section id="v-short" hidden>
+  <div id="short"></div>
+</section>
+
+<!-- ============ WANTS ============ -->
+<section id="v-wants" hidden>
+  <div class="card">
+    <h2>What you want</h2>
+    <p class="mute small" style="margin-top:0">These drive the <b>Fits you</b> score. Changes are saved on this device and apply straight away.</p>
+    <label>Budget: <span id="budgetV" class="num" style="font-size:18px;color:var(--ink)"></span></label>
+    <input type="range" id="rBudget" min="1000" max="8000" step="100">
+    <label>Preferred engine size: <span id="ccV" class="num" style="font-size:18px;color:var(--ink)"></span></label>
+    <input type="range" id="rCc" min="400" max="1200" step="50">
+    <label>Insurance group you're happy with (up to): <span id="insV" class="num" style="font-size:18px;color:var(--ink)"></span> <span class="small">/ 17</span></label>
+    <input type="range" id="rIns" min="5" max="17" step="1">
+    <div class="toggle" style="margin-top:12px"><div><b>ABS is a must-have</b><div class="small mute">Bikes without ABS are capped and marked "No ABS"</div></div><label class="sw"><input type="checkbox" id="rAbs"><span></span></label></div>
+  </div>
+  <div class="card">
+    <h2>How the scores work</h2>
+    <ul class="list small">
+      <li><span class="ic" style="background:var(--vis)">F</span><div><div class="t">Fits you (0–100)</div><div class="d">Upright, back-friendly position 20 · ABS 15 · Budget 15 · Insurance 10 · Touring 10 · Reliability 10 · Room &amp; power for 6ft/115kg 10 · 800cc+ 5 · Fun 5</div></div><span></span></li>
+      <li><span class="ic" style="background:var(--blue);color:#fff">D</span><div><div class="t">Deal &amp; condition (0–100)</div><div class="d">Price against typical values for that year, MOT history (clocking, gaps, fails, repeat advisories, MOT left), mileage, write-off category, distance, dealer protection</div></div><span></span></li>
+      <li><span class="ic" style="background:var(--green)">O</span><div><div class="t">Overall</div><div class="d">Half and half. No ABS (when it's a must-have) or more than 25% over budget caps it at 40.</div></div><span></span></li>
+    </ul>
+    <p class="small mute">Price guides and insurance groups are rough guides, not quotes. Always get an insurance quote with the reg and check the bike in person.</p>
+  </div>
+  <div class="card">
+    <h2>eBay scanning &amp; alerts</h2>
+    <p class="small mute" style="margin-top:0">The scanner runs every 3 hours on GitHub. It searches eBay for bikes on your list, reads regs from the advert or photos, scores them, and can ping your phone.</p>
+    <div id="scanStatus" class="small"></div>
+  </div>
+</section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-v="check" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>Check</button>
+  <button data-v="finds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>eBay finds</button>
+  <button data-v="short"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Shortlist</button>
+  <button data-v="wants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Your wants</button>
+</nav>
+
+<script type="module">
+import * as A from './analyse.js';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = { get(k,d){ try{ const v = localStorage.getItem('bf.'+k); return v ? JSON.parse(v) : d; }catch{ return d; } }, set(k,v){ try{ localStorage.setItem('bf.'+k, JSON.stringify(v)); }catch{} } };
+const toast = t => { const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.append(d); setTimeout(()=>d.remove(),2200); };
+let REQ = { ...A.DEFAULTS, ...store.get('req', {}) };
+
+// ---------- tabs ----------
+function show(v){ for(const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.v===v);
+  for(const s of ['check','finds','short','wants']) $('#v-'+s).hidden = s!==v;
+  if(v==='finds') loadFinds(); if(v==='short') renderShort(); if(v==='wants') renderWants(); scrollTo(0,0); }
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if(b) show(b.dataset.v); };
+
+// ---------- PDF reading (pdf.js, all on the device) ----------
+let pdfjs = null;
+async function pdfText(file){
+  if(!pdfjs){ pdfjs = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs'; }
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  let text = '';
+  for(let p=1;p<=doc.numPages;p++){
+    const tc = await (await doc.getPage(p)).getTextContent(); let lastY = null;
+    for(const it of tc.items){ const y = Math.round(it.transform[5]);
+      if(lastY!==null && Math.abs(y-lastY)>2) text += '\n'; else if(text && !/[\n ]$/.test(text)) text += ' ';
+      text += it.str; lastY = y; if(it.hasEOL){ text += '\n'; lastY = null; } }
+    text += '\n';
+  }
+  return text;
+}
+
+// ---------- Check form ----------
+const EX = A.EXTRAS.filter(([k])=>!['history','tyres'].includes(k)).concat([['history',null,'Service history'],['tyres',null,'New tyres']]);
+$('#extrasPick').innerHTML = EX.map(([k,,l])=>`<label class="chip"><input type="checkbox" value="${k}"> ${l}</label>`).join('');
+let MOT = null, ATTACH = null; // ATTACH = listing id when checking an eBay find
+const govUrl = r => r ? `https://www.check-mot.service.gov.uk/results?registration=${encodeURIComponent(r)}&checkRecalls=true` : 'https://www.check-mot.service.gov.uk/';
+$('#reg').oninput = () => { const r = $('#reg').value.toUpperCase().replace(/[^A-Z0-9]/g,''); $('#govLink').href = govUrl(r); };
+$('#pdf').onchange = async e => { const f = e.target.files[0]; if(f) await readFile(f); };
+const drop = $('#drop');
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('ok'); };
+drop.ondragleave = () => drop.classList.remove('ok');
+drop.ondrop = async e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if(f) await readFile(f); };
+async function readFile(f){
+  $('#dropT').textContent = 'Reading…';
+  try{ const txt = await pdfText(f); useText(txt, f.name); }
+  catch(err){ $('#dropT').textContent = 'Couldn\'t read that PDF'; $('#dropS').textContent = String(err.message||err).slice(0,120); drop.classList.remove('ok'); }
+}
+$('#paste').oninput = () => { if($('#paste').value.length > 80) useText($('#paste').value, 'pasted text'); };
+function useText(txt, name){
+  const m = A.parseMotText(txt);
+  if(!m.tests.length && !m.reg){ $('#dropT').textContent = 'No MOT history found in '+name; $('#dropS').textContent = 'Make sure it\'s the gov.uk "MOT history" results page.'; drop.classList.remove('ok'); MOT = null; return; }
+  MOT = m; drop.classList.add('ok');
+  $('#dropT').textContent = `✓ ${m.reg || ''} ${m.makeModel || ''}`.trim();
+  $('#dropS').textContent = `${m.tests.length} MOT tests read from ${name}`;
+  if(m.reg && !$('#reg').value) $('#reg').value = m.reg;
+  if(!$('#title').value && m.makeModel) $('#title').value = `${(m.firstReg||'').slice(0,4)} ${titleCase(m.makeModel)}`.trim();
+  if(m.firstReg){ const mdl = A.identify($('#title').value); const ab = A.inferAbs($('#title').value, mdl, +m.firstReg.slice(0,4)); if(ab==='yes' && !$('#abs').value) $('#abs').value='yes'; }
+}
+const titleCase = s => s.toLowerCase().replace(/\b[a-z]/g, c=>c.toUpperCase()).replace(/\b(Dl|Nc|Cbf|Gs|Abs|Nt|Xl)(\d*)/g, (m)=>m.toUpperCase());
+
+function formListing(){
+  const title = $('#title').value.trim() || (MOT?.makeModel ?? 'Bike');
+  const year = parseInt((title.match(/\b(19[89]\d|20[0-2]\d)\b/)||[])[1]) || (MOT?.firstReg ? +MOT.firstReg.slice(0,4) : null);
+  const model = A.identify(title + ' ' + (MOT?.makeModel||''));
+  const extras = [...document.querySelectorAll('#extrasPick input:checked')].map(i=>({key:i.value,label:EX.find(e=>e[0]===i.value)[2]}));
+  const absSel = $('#abs').value;
+  return { id: ATTACH || ('m'+Date.now()), source: ATTACH ? 'ebay' : 'manual', title, year, modelKey: model?.key || null,
+    price: num($('#price').value), mileage: num($('#miles').value), abs: absSel || A.inferAbs(title, model, year),
+    writeOff: $('#wo').value || null, distance: num($('#dist').value), seller: $('#seller').value, extras,
+    url: $('#link').value.trim() || null, reg: ($('#reg').value||MOT?.reg||'').toUpperCase().replace(/[^A-Z0-9]/g,'') || null, mot: MOT, checkedAt: new Date().toISOString() };
+}
+const num = v => { const n = parseInt(String(v||'').replace(/[^\d]/g,''),10); return isNaN(n) ? null : n; };
+$('#go').onclick = () => { const l = formListing(); if(ATTACH){ const att = store.get('attached',{}); att[ATTACH] = { mot: MOT, abs: $('#abs').value||null }; store.set('attached', att); }
+  $('#result').innerHTML = renderResult(l); bindResult($('#result'), l); $('#result').scrollIntoView({behavior:'smooth'}); };
+
+// ---------- result rendering ----------
+const col = s => s>=75 ? 'var(--green)' : s>=62 ? '#84cc16' : s>=48 ? 'var(--amber)' : 'var(--red)';
+function ring(v, label, cls=''){ const c = 2*Math.PI*42, off = c*(1-v/100);
+  return `<div class="ring ${cls}"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--s3)" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="${col(v)}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/></svg><div class="v"><b class="num">${v}</b><span>${label}</span></div></div>`; }
+const ICON = { good:['✓','var(--green)'], info:['i','var(--blue)'], warn:['!','var(--amber)'], bad:['✕','var(--red)'] };
+function mileChart(series){
+  if(series.length < 2) return '';
+  const W=640,H=200,P=34, t0=+new Date(series[0].date), t1=+new Date(series.at(-1).date), mx=Math.max(...series.map(s=>s.miles))*1.08||1;
+  const x = d => P + (W-P-10)*((+new Date(d)-t0)/((t1-t0)||1)), y = m => H-24 - (H-40)*(m/mx);
+  const pts = series.map(s=>`${x(s.date).toFixed(1)},${y(s.miles).toFixed(1)}`).join(' ');
+  const yrs = []; for(let yr=new Date(t0).getUTCFullYear(); yr<=new Date(t1).getUTCFullYear(); yr++) yrs.push(yr);
+  const step = Math.ceil(yrs.length/7);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}">
+    ${[0,.5,1].map(f=>`<line x1="${P}" x2="${W-10}" y1="${y(mx/1.08*f)}" y2="${y(mx/1.08*f)}" stroke="#2a3442"/><text x="${P-6}" y="${y(mx/1.08*f)+4}" fill="#8d99a8" font-size="11" text-anchor="end">${Math.round(mx/1.08*f/1000)}k</text>`).join('')}
+    ${yrs.filter((_,i)=>i%step===0).map(yr=>`<text x="${x(Date.UTC(yr,0,1)).toFixed(1)}" y="${H-6}" fill="#8d99a8" font-size="11" text-anchor="middle">${yr}</text>`).join('')}
+    <polyline points="${pts}" fill="none" stroke="#ffd400" stroke-width="2.5"/>
+    ${series.map(s=>`<circle cx="${x(s.date).toFixed(1)}" cy="${y(s.miles).toFixed(1)}" r="4" fill="${s.result==='FAIL'?'#ef4444':'#ffd400'}"/>`).join('')}
+  </svg>`;
+}
+function renderResult(l){
+  const rv = l.mot ? A.reviewMot(l.mot) : null;
+  const sc = A.scoreListing(l, rv, REQ);
+  const vcol = ['No ABS','Over budget','Avoid'].includes(sc.verdict) ? 'var(--red)' : col(sc.score);
+  const saved = store.get('short',[]).some(s=>s.id===l.id);
+  let h = `<div class="card">
+    <h2>${esc(l.title)}</h2>
+    <div class="chips" style="margin-bottom:10px">${l.price?`<span class="chip">£${l.price.toLocaleString('en-GB')}</span>`:''}${l.year?`<span class="chip">${l.year}</span>`:''}${(l.mileage??rv?.stats?.lastMiles)!=null?`<span class="chip">${A.fmtMiles(l.mileage??rv.stats.lastMiles)}</span>`:''}${l.reg?`<span class="chip" style="background:var(--vis);color:#111;border:0">${esc(l.reg)}</span>`:''}${l.distance!=null?`<span class="chip">${l.distance} mi away</span>`:''}</div>
+    <div class="scores">
+      <div style="text-align:center">${ring(sc.score,'Overall')}<div class="verdict" style="background:${vcol};color:#111">${sc.verdict}</div></div>
+      ${ring(sc.fit.score,'Fits you','sm')}
+      ${ring(sc.deal.score,'Deal','sm')}
+    </div>
+    ${sc.fit.dealbreakers.length?`<div class="banner warn" style="margin:12px 0 0">⚠ ${sc.fit.dealbreakers.join(' · ')}</div>`:''}
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn ${saved?'':'pri'}" data-act="save">${saved?'✓ On shortlist':'＋ Shortlist'}</button>
+      ${l.url?`<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">Open advert</a>`:''}
+      ${l.reg?`<a class="btn" href="${govUrl(l.reg)}" target="_blank" rel="noopener">MOT on gov.uk</a>`:''}
+    </div>
+  </div>`;
+
+  h += `<div class="card"><h2>Fits what you want · ${sc.fit.score}/100</h2>
+    ${sc.fit.model?'':'<p class="small mute" style="margin-top:0">Model not recognised – type the make and model in the title for a proper fit score.</p>'}
+    <ul class="list">${sc.fit.items.map(i=>`<li><span class="ic" style="background:${i.met==='yes'?'var(--green)':i.met==='part'?'var(--amber)':'var(--red)'}">${i.met==='yes'?'✓':i.met==='part'?'~':'✕'}</span><div><div class="t">${esc(i.label)}</div><div class="d">${esc(i.note)}</div><div class="bar"><i style="width:${i.pts/i.max*100}%;background:${i.met==='yes'?'var(--green)':i.met==='part'?'var(--amber)':'var(--red)'}"></i></div></div><span class="p">${i.pts}/${i.max}</span></li>`).join('')}</ul>
+    ${sc.fit.extras.length?`<h3>Comes with</h3><div class="chips">${sc.fit.extras.map(e=>`<span class="chip g">${esc(e.label)}</span>`).join('')}</div>`:''}
+  </div>`;
+
+  h += `<div class="card"><h2>Deal &amp; condition · ${sc.deal.score}/100</h2>
+    <ul class="list">${sc.deal.reasons.map(([p,t])=>`<li><span class="ic" style="background:${p>0?'var(--green)':p<0?'var(--red)':'var(--s3)'}">${p>0?'+':p<0?'−':'·'}</span><div class="t" style="font-weight:500">${esc(t)}</div><span class="p">${p>0?'+':''}${p}</span></li>`).join('')}</ul></div>`;
+
+  if(rv){
+    h += `<div class="card"><h2>MOT history review</h2>
+      <ul class="list">${rv.checks.map(c=>`<li><span class="ic" style="background:${ICON[c.level][1]}">${ICON[c.level][0]}</span><div><div class="t">${esc(c.title)}</div>${c.detail?`<div class="d">${esc(c.detail)}</div>`:''}</div><span></span></li>`).join('')}</ul>
+      ${rv.mileageSeries.length>1?`<h3>Mileage at each MOT</h3>${mileChart(rv.mileageSeries)}`:''}
+      ${rv.fixList.length?`<h3>From the latest MOT – likely costs</h3><ul class="list">${rv.fixList.map(f=>`<li><span class="ic" style="background:${f.type==='advisory'?'var(--amber)':'var(--red)'}">!</span><div><div class="t" style="font-weight:500">${esc(f.text)}</div><div class="d">${esc(f.cat.label)}${f.cat.cost?' · '+esc(f.cat.cost):''}</div></div><span></span></li>`).join('')}</ul>`:''}
+      <details><summary>Every MOT test (${l.mot.tests.length})</summary><ul class="tl">${l.mot.tests.map(t=>`<li class="${t.result==='FAIL'?'f':''}"><b>${A.fmtD(t.date)}</b> · ${t.result} · ${A.fmtMiles(t.mileage)}${t.items.length?`<div class="it">${t.items.map(i=>`<div><b class="${['major','dangerous','fail'].includes(i.type)?'maj':''}">${i.type}</b> ${esc(i.text)}</div>`).join('')}</div>`:''}</li>`).join('')}</ul></details>
+    </div>`;
+    h += `<div class="card"><h2>Ask the seller</h2><ol class="qs">${rv.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ol>
+      <button class="btn" data-act="copyq">Copy as a message</button></div>`;
+  } else {
+    h += `<div class="banner">No MOT history yet. ${l.reg?`Open the <a href="${govUrl(l.reg)}" target="_blank" rel="noopener">gov.uk check for ${esc(l.reg)}</a>, save it as a PDF and upload it on the Check tab.`:'Get the reg from the seller (or the photos) and upload the gov.uk MOT history PDF on the Check tab.'}</div>`;
+  }
+  return h;
+}
+function bindResult(root, l){
+  root.onclick = async e => { const b = e.target.closest('[data-act]'); if(!b) return;
+    if(b.dataset.act==='save'){ const sh = store.get('short',[]); const i = sh.findIndex(s=>s.id===l.id); if(i>=0){ sh.splice(i,1); toast('Removed from shortlist'); } else { sh.unshift(l); toast('Added to shortlist'); } store.set('short', sh); root.innerHTML = renderResult(l); }
+    if(b.dataset.act==='copyq'){ const rv = A.reviewMot(l.mot); const msg = `Hi, I'm interested in the ${l.title}. A few questions:\n` + rv.questions.map((q,i)=>`${i+1}. ${q}`).join('\n') + '\nThanks'; try{ await navigator.clipboard.writeText(msg); toast('Copied'); }catch{ prompt('Copy this message', msg); } }
+    if(b.dataset.act==='attach'){ attachTo(JSON.parse(b.dataset.l)); }
+  };
+}
+
+// ---------- eBay finds ----------
+let FINDS = null;
+async function loadFinds(force){
+  if(!FINDS || force){
+    try{ const r = await fetch('data/listings.json?'+Date.now()); FINDS = r.ok ? await r.json() : null; }catch{ FINDS = null; }
+  }
+  renderFinds();
+}
+function mergedListing(it){ const att = store.get('attached',{})[it.id]; return att ? { ...it, mot: att.mot || it.mot, abs: att.abs || it.abs } : it; }
+function renderFinds(){
+  const B = $('#findsBanner'), L = $('#finds');
+  if(!FINDS){ B.innerHTML = `<div class="banner">No scan results yet. Once eBay keys are added, the scanner fills this every 3 hours. See <b>Your wants</b> for setup.</div>`; L.innerHTML=''; return; }
+  B.innerHTML = FINDS.status==='needs-keys' ? `<div class="banner warn">${esc(FINDS.message)}</div>` : `<div class="mute small" style="margin:0 2px 10px">Last scan ${new Date(FINDS.updated).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})} · ${FINDS.items.length} bikes · <a href="#" id="reload">refresh</a></div>`;
+  $('#reload')?.addEventListener('click', e=>{e.preventDefault(); loadFinds(true);});
+  let items = (FINDS.items||[]).map(it=>{ const l = mergedListing(it); const rv = l.mot ? A.reviewMot(l.mot) : null; return { l, rv, sc: A.scoreListing(l, rv, REQ) }; });
+  if($('#fBudget').checked) items = items.filter(x=>!x.l.price || x.l.price <= REQ.budget*1.1);
+  if($('#fAbs').checked) items = items.filter(x=>x.l.abs!=='no');
+  const k = $('#sort').value;
+  items.sort((a,b)=> k==='fit'? b.sc.fit.score-a.sc.fit.score : k==='deal'? b.sc.deal.score-a.sc.deal.score : k==='price'? (a.l.price||1e9)-(b.l.price||1e9) : k==='distance'? (a.l.distance??1e9)-(b.l.distance??1e9) : k==='new'? String(b.l.firstSeen).localeCompare(a.l.firstSeen) : b.sc.score-a.sc.score);
+  L.innerHTML = items.length ? items.map(({l,sc},i)=>`<div class="card listing" data-i="${i}">
+      ${l.image?`<img src="${esc(l.image)}" alt="" loading="lazy">`:'<div style="background:var(--s2);border-radius:10px"></div>'}
+      <div><div class="ti">${esc(l.title)}</div>
+        <div class="meta">£${(l.price||0).toLocaleString('en-GB')}${l.priceKind==='auction'?' (bid)':''} · ${l.year||'?'} · ${l.mileage?A.fmtMiles(l.mileage):'? mi'} · ${l.distance!=null?l.distance+' mi away':esc(l.location||'')}</div>
+        <div class="minis"><span class="mini" style="color:${col(sc.score)}">${sc.score} ${sc.verdict}</span><span class="mini">Fit ${sc.fit.score}</span><span class="mini">Deal ${sc.deal.score}</span>
+          ${l.abs==='yes'?'<span class="chip g">ABS</span>':l.abs==='no'?'<span class="chip r">No ABS</span>':'<span class="chip a">ABS?</span>'}
+          ${l.mot?'<span class="chip g">MOT ✓</span>':l.reg?'<span class="chip a">Reg found</span>':''}${l.writeOff?`<span class="chip r">Cat ${l.writeOff}</span>`:''}</div></div></div>`).join('')
+    : `<div class="card mute">Nothing matches right now. Try untoggling the filters.</div>`;
+  L.onclick = e => { const c = e.target.closest('.listing'); if(c) openSheet(items[+c.dataset.i].l); };
+}
+['#sort','#fBudget','#fAbs'].forEach(s=>$(s).onchange = renderFinds);
+
+function openSheet(l){
+  const s = document.createElement('div'); s.className='sheet';
+  s.innerHTML = `<div class="bk"><button class="btn" data-x>‹ Back</button><b style="flex:1" class="small">${esc(l.sellerName||'')}</b></div>
+    <div style="max-width:760px;margin:0 auto;padding:12px 14px">
+      ${l.images?.length?`<div class="gallery">${l.images.map(u=>`<img src="${esc(u)}" loading="lazy" alt="">`).join('')}</div>`:''}
+      ${l.reg?`<div class="small mute" style="margin-bottom:8px">Reg ${esc(l.reg)} found in the ${esc(l.regSource||'')}</div>`:'<div class="small mute" style="margin-bottom:8px">No reg found – ask the seller for it</div>'}
+      ${!l.mot?`<button class="btn blue wide" style="margin-bottom:12px" data-attach>Add MOT history PDF for this bike</button>`:''}
+      <div class="res">${renderResult(l)}</div>
+      ${l.desc?`<div class="card"><h2>Advert text</h2><p class="small mute" style="white-space:pre-wrap">${esc(l.desc)}</p></div>`:''}
+    </div>`;
+  document.body.append(s); document.body.style.overflow='hidden';
+  s.querySelector('[data-x]').onclick = () => { s.remove(); document.body.style.overflow=''; };
+  s.querySelector('[data-attach]')?.addEventListener('click', () => { s.remove(); document.body.style.overflow=''; attachTo(l); });
+  bindResult(s.querySelector('.res'), l);
+}
+function attachTo(l){
+  show('check'); ATTACH = l.id; MOT = null;
+  $('#reg').value = l.reg || ''; $('#reg').oninput();
+  $('#title').value = l.title; $('#price').value = l.price||''; $('#miles').value = l.mileage||''; $('#abs').value = ['yes','no'].includes(l.abs)?l.abs:'';
+  $('#wo').value = l.writeOff||''; $('#dist').value = l.distance??''; $('#seller').value = l.seller||'private'; $('#link').value = l.url||'';
+  for(const i of document.querySelectorAll('#extrasPick input')) i.checked = (l.extras||[]).some(e=>e.key===i.value);
+  $('#dropT').textContent = 'Tap to choose the MOT history PDF'; $('#dropS').textContent = 'for '+(l.reg||l.title); drop.classList.remove('ok');
+  toast('Now open the gov.uk check, save as PDF and upload');
+}
+
+// ---------- shortlist ----------
+function renderShort(){
+  const sh = store.get('short',[]);
+  if(!sh.length){ $('#short').innerHTML = `<div class="card"><h2>Shortlist</h2><p class="mute">Bikes you save from a check or the eBay finds appear here so you can compare them side by side.</p></div>`; return; }
+  const rows = sh.map(l=>{ const rv = l.mot ? A.reviewMot(l.mot) : null; return { l, rv, sc: A.scoreListing(l, rv, REQ) }; }).sort((a,b)=>b.sc.score-a.sc.score);
+  const cell = (fn) => rows.map(r=>`<td>${fn(r)}</td>`).join('');
+  $('#short').innerHTML = `<div class="card" style="overflow-x:auto"><h2>Compare</h2><table class="cmp">
+    <tr><th></th>${cell(r=>`<b>${esc(r.l.title)}</b>`)}</tr>
+    <tr><th>Overall</th>${cell(r=>`<b class="num" style="font-size:20px;color:${col(r.sc.score)}">${r.sc.score}</b> ${r.sc.verdict}`)}</tr>
+    <tr><th>Fits you</th>${cell(r=>r.sc.fit.score)}</tr>
+    <tr><th>Deal</th>${cell(r=>r.sc.deal.score)}</tr>
+    <tr><th>Price</th>${cell(r=>r.l.price?'£'+r.l.price.toLocaleString('en-GB'):'?')}</tr>
+    <tr><th>Year · miles</th>${cell(r=>`${r.l.year||'?'} · ${A.fmtMiles(r.l.mileage??r.rv?.stats?.lastMiles)}`)}</tr>
+    <tr><th>ABS</th>${cell(r=>r.l.abs)}</tr>
+    <tr><th>MOT</th>${cell(r=>r.rv?r.rv.checks.filter(c=>c.level==='bad'||c.level==='warn').map(c=>esc(c.title)).join('<br>')||'Clean':'Not checked')}</tr>
+    <tr><th></th>${cell(r=>`<button class="btn" data-open="${esc(r.l.id)}">View</button>`)}</tr>
+  </table></div>`;
+  $('#short').onclick = e => { const b = e.target.closest('[data-open]'); if(b) openSheet(sh.find(x=>x.id===b.dataset.open)); };
+}
+
+// ---------- wants ----------
+function renderWants(){
+  const set = () => { $('#budgetV').textContent = '£'+REQ.budget.toLocaleString('en-GB'); $('#ccV').textContent = REQ.preferCc+'cc'; $('#insV').textContent = REQ.maxInsGroup; };
+  $('#rBudget').value = REQ.budget; $('#rCc').value = REQ.preferCc; $('#rIns').value = REQ.maxInsGroup; $('#rAbs').checked = REQ.absRequired; set();
+  const save = () => { REQ = { ...REQ, budget:+$('#rBudget').value, preferCc:+$('#rCc').value, maxInsGroup:+$('#rIns').value, absRequired:$('#rAbs').checked }; store.set('req', REQ); set(); };
+  ['#rBudget','#rCc','#rIns','#rAbs'].forEach(s=>$(s).oninput = save);
+  fetch('data/listings.json?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
+    $('#scanStatus').innerHTML = !j ? 'Not set up yet – the scanner hasn\'t run.' : j.status==='needs-keys' ? `<span style="color:var(--amber)">${esc(j.message)}</span>` :
+      `✓ Last scan ${new Date(j.updated).toLocaleString('en-GB')} · ${j.items.length} bikes · MOT API ${j.motApi?'on':'off (upload PDFs instead)'}`;
+  });
+}
+</script>
+</body>
+</html>

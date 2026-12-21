@@ -1,0 +1,12 @@
+{
+  "home": "CO5",
+  "minPrice": 700,
+  "maxPrice": 3500,
+  "ebayCategory": "422",
+  "notifyMin": 62,
+  "requirements": { "budget": 2500, "absRequired": true, "preferCc": 800, "maxInsGroup": 11 },
+  "searches": [
+    "suzuki v-strom 650", "suzuki dl650", "kawasaki versys 650", "honda deauville", "honda nc700x", "honda nc750x",
+    "bmw f650gs", "bmw f700gs", "honda transalp 700", "honda cbf1000", "suzuki bandit 1250", "honda cbf600", "yamaha tracer 700", "cfmoto 650"
+  ]
+}
