@@ -1,6 +1,8 @@
 {
- "updated": "2026-12-21T16:49:14.681Z",
- "status": "needs-keys",
- "message": "Add eBay keys, the Apify token and/or the alerts Gmail to start scanning (see \"Set up alerts\" in Your wants).",
+ "updated": "2026-12-21T16:58:28.382Z",
+ "status": "ok",
+ "message": "0 from AutoTrader/Gumtree/Facebook (AutoTrader failed: 400 {\n  \"error\": {\n    \"type\": \"max-total-charge-usd-below-minimum\",\n    \"message\": \"Maxim; Gumtree: 0 kept of 13 (succeeded); Facebook failed: 400 {\n  \"error\": {\n    \"type\": \"invalid-input\",\n    \"message\": \"Input is not valid: Field )",
+ "motApi": false,
+ "count": 0,
  "items": []
 }
