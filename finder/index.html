@@ -333,7 +333,7 @@ $('#useAtUrl').onclick = () => {
   const value = $('#atUrl').value.trim();
   try {
     const u = new URL(value);
-    if(!['autotrader.co.uk','www.autotrader.co.uk'].includes(u.hostname)) throw new Error('Use an autotrader.co.uk advert URL.');
+    if(!['https:','http:'].includes(u.protocol) || !['autotrader.co.uk','www.autotrader.co.uk'].includes(u.hostname)) throw new Error('Use an https://www.autotrader.co.uk advert URL.');
     if(!(u.pathname.startsWith('/bike-details/') || u.pathname.startsWith('/bikes') || u.pathname.startsWith('/bike-search'))) throw new Error('Paste a link to an Auto Trader bike advert.');
     $('#link').value = u.href;
     $('#atStatus').textContent = '✓ Auto Trader link added. Fill in the advert details below, then check and shortlist it.';
