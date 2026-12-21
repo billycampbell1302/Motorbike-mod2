@@ -214,11 +214,26 @@ async function buildPhase() {
     const rv = it.mot ? reviewMot(it.mot) : null;
     const sc = scoreListing(it, rv, CFG.requirements);
     it.score = sc.score; it.verdict = sc.verdict; it.fit = sc.fit.score; it.deal = sc.deal.score;
-    if (sc.score >= CFG.notifyMin && !state.notified[it.id] && !sc.fit.dealbreakers.length) { await notify(it, sc); state.notified[it.id] = new Date().toISOString(); }
+    const budget = Number(CFG.requirements?.budget ?? CFG.maxPrice ?? 2500);
+    const shortlistReasons = [];
+    if (it.price == null) shortlistReasons.push('Price not confirmed');
+    else if (it.price > budget) shortlistReasons.push(`Over £${budget.toLocaleString('en-GB')} budget`);
+    if (CFG.requirements?.absRequired && it.abs !== 'yes') shortlistReasons.push(it.abs === 'no' ? 'No ABS' : 'ABS not confirmed');
+    if (sc.fit.score < (CFG.requirements?.minFit ?? 65)) shortlistReasons.push('Below minimum fit score');
+    if (it.writeOff) shortlistReasons.push('Write-off history flagged');
+    it.shortlistEligible = shortlistReasons.length === 0;
+    it.shortlistReasons = shortlistReasons;
+    if (it.shortlistEligible && sc.score >= CFG.notifyMin && !state.notified[it.id]) { await notify(it, sc); state.notified[it.id] = new Date().toISOString(); }
   }
   // tidy state: forget MOT cache entries older than 60 days
   for (const [r, v] of Object.entries(state.mot)) if (Date.now() - new Date(v.at) > 60 * 864e5) delete state.mot[r];
-  items.sort((a, b) => b.score - a.score);
+  items.sort((a, b) => {
+    const eligible = Number(!!b.shortlistEligible) - Number(!!a.shortlistEligible);
+    if (eligible) return eligible;
+    const dateA = Date.parse(a.listed || a.firstSeen || 0) || 0;
+    const dateB = Date.parse(b.listed || b.firstSeen || 0) || 0;
+    return dateB - dateA || b.score - a.score;
+  });
   writeJSON(path.join(DATA, 'listings.json'), { ...status, updated: new Date().toISOString(), motApi: !!env.MOT_API_KEY, count: items.length, items });
   writeJSON(path.join(DATA, 'state.json'), state);
   console.log(`Wrote ${items.length} listings (${items.filter(i => i.reg).length} with regs, ${items.filter(i => i.mot).length} with MOT history)`);
