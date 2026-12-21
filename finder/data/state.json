@@ -25,7 +25,8 @@
   "ap-dfd3c1f0bc64": "2026-12-21T17:12:32.408Z",
   "ap-e212a008a5d4": "2026-12-21T17:12:32.408Z",
   "ap-827e4a83ff23": "2026-12-21T17:12:32.409Z",
-  "ap-350856a40f75": "2026-12-21T17:12:32.409Z"
+  "ap-350856a40f75": "2026-12-21T17:12:32.409Z",
+  "ap-2a9b14460ab1": "2026-12-21T17:21:06.129Z"
  },
  "mot": {},
  "apifyItems": {
@@ -1310,12 +1311,47 @@
    ],
    "firstSeen": "2026-12-21T17:11:42.962Z",
    "lastSeen": "2026-12-21T17:11:42.962Z"
+  },
+  "ap-2a9b14460ab1": {
+   "id": "ap-2a9b14460ab1",
+   "source": "facebook",
+   "sourceName": "Facebook",
+   "url": "https://www.facebook.com/marketplace/item/1532433818697226/",
+   "title": "2005 Bateson deauville",
+   "price": 1500,
+   "priceKind": "fixed",
+   "image": "https://scontent-lga3-3.xx.fbcdn.net/v/t39.30808-6/938101135_30544061818515001_4166552887338945691_n.jpg?stp=c256.0.1537.1537a_dst-jpg_tt6&cstp=mx1537x1537&ctp=s261x260&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=454cf4&_nc_ohc=5x49NrbQRMgQ7kNvwEaSDUG&_nc_oc=Adqwdhde9LohHBQsg6CS760hG14PtYorTNcVK0I8j_W4ryNDhkwikgyvhKf_FXfdeZsFxMcxPCjG84O4Bo6v8wxU&_nc_zt=23&_nc_ht=scontent-lga3-3.xx&_nc_gid=TeHDJMYFRQPsxx-jSNKT4Q&_nc_ss=70389&oh=00_AQUjtmCMTDaf1NhIVQ6fwTA4Rmk-IAaoW1nHQLV701rkAQ&oe=6B2F24D6",
+   "images": [
+    "https://scontent-lga3-3.xx.fbcdn.net/v/t39.30808-6/938101135_30544061818515001_4166552887338945691_n.jpg?stp=c256.0.1537.1537a_dst-jpg_tt6&cstp=mx1537x1537&ctp=s261x260&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=454cf4&_nc_ohc=5x49NrbQRMgQ7kNvwEaSDUG&_nc_oc=Adqwdhde9LohHBQsg6CS760hG14PtYorTNcVK0I8j_W4ryNDhkwikgyvhKf_FXfdeZsFxMcxPCjG84O4Bo6v8wxU&_nc_zt=23&_nc_ht=scontent-lga3-3.xx&_nc_gid=TeHDJMYFRQPsxx-jSNKT4Q&_nc_ss=70389&oh=00_AQUjtmCMTDaf1NhIVQ6fwTA4Rmk-IAaoW1nHQLV701rkAQ&oe=6B2F24D6",
+    "https://scontent-ord5-1.xx.fbcdn.net/v/t39.30808-6/938101135_30544061818515001_4166552887338945691_n.jpg?stp=dst-jpg_tt6&cstp=mx2048x1537&ctp=s960x960&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=454cf4&_nc_ohc=5x49NrbQRMgQ7kNvwGURts1&_nc_oc=Adr3IG5pb8_BSwVrDKAy0syjvX4mMW-0b2kxN1Dt7IYHPBeDkiBnlqa0q3oxy_65t-7Uq8e_8fZHoiFE9ZlRADB-&_nc_zt=23&_nc_ht=scontent-ord5-1.xx&_nc_gid=BWyIixidJeXo31SXgKyIDQ&_nc_ss=70389&oh=00_AQUbPpS2Pd28ABNvmIBSsRe1c18U0ov0cLWRtNE5wNTZNQ&oe=6B2F24D6",
+    "https://scontent-ord5-2.xx.fbcdn.net/v/t39.30808-6/903236677_30167861672801686_3377650520515874470_n.jpg?stp=dst-jpg_tt6&cstp=mx1537x2048&ctp=s960x960&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=p4LY5gOz5AAQ7kNvwFNeUco&_nc_oc=AdpZ4sCzBUByXfTHds1rneQnvHSkUwla0isyk8sysVZwlnW_o2poK9DzCCf5HiVdzXCV1q-LI8eCRJI1hOwsn4EJ&_nc_zt=23&_nc_ht=scontent-ord5-2.xx&_nc_gid=BWyIixidJeXo31SXgKyIDQ&_nc_ss=70389&oh=00_AQVtoe6PFDsexEeA7mngtICOalawVjJ_CHYOU8Ceo4ooPw&oe=6B2F2FEC",
+    "https://scontent-ord5-1.xx.fbcdn.net/v/t39.30808-6/904586024_30167861516135035_4185465508024108577_n.jpg?stp=dst-jpg_tt6&cstp=mx1537x2048&ctp=s960x960&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=FWNFwqZ06bUQ7kNvwHrTlhg&_nc_oc=AdphdlT5RJBxjhdpFwSvO5cZOauwujI68-Iaiy6Kj33Z7BtxFEflU863ZaCOF48Cre1CaOkp04iN3Q-Yq7ls1Pff&_nc_zt=23&_nc_ht=scontent-ord5-1.xx&_nc_gid=BWyIixidJeXo31SXgKyIDQ&_nc_ss=70389&oh=00_AQV5nWhYujvh3YHdczbe905zvgkywboJZqBuRm5fr-JIqw&oe=6B2F48CE",
+    "https://scontent-ord5-2.xx.fbcdn.net/v/t39.30808-6/907891761_30167861952801658_7919964131818311070_n.jpg?stp=dst-jpg_tt6&cstp=mx1537x2048&ctp=s960x960&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=Te577EzqMJYQ7kNvwHrNLel&_nc_oc=Ado5Zuo7SLaN1JTW10iPZPZ-YEJQm6btgTGnpw05IXwYkNjligFIXVmOYPX57CoyIZ8zcJ1NrdSljErY4VcxOqSg&_nc_zt=23&_nc_ht=scontent-ord5-2.xx&_nc_gid=BWyIixidJeXo31SXgKyIDQ&_nc_ss=70389&oh=00_AQWuL8lgK8VH4v6kJKPfVH-yLRJW7moSGAGhAt_NJFZ4RQ&oe=6B2F1E73"
+   ],
+   "location": "Hales, Norfolk, United Kingdom",
+   "lat": 52.533874511719,
+   "lon": 1.5106201171875,
+   "distance": 58,
+   "year": 2005,
+   "mileage": null,
+   "modelKey": "deauville",
+   "abs": "unknown",
+   "writeOff": null,
+   "seller": "private",
+   "sellerName": "Lucy Duffy",
+   "listed": "2026-11-14T10:38:55.000Z",
+   "reg": null,
+   "regSource": null,
+   "desc": "Bateson Deauville trailer.\n\nBoth sides replaced with new fibre boards a couple of years ago new aluminum floor. \n\nFull breast bar plus the partition also included. Apologies I have no idea on year. \n\nThis is a well used box, if you’re expecting brand new - not for you. It’s got some dents and you could do it up but for me it’s been great. Taken a 16.3 event horse all over the country. No idea on year but kind of irrelevant as pretty much rebuilt. \n\nElectrics work but sidelights don’t. \n\nSold as seen, viewings welcome.",
+   "extras": [],
+   "firstSeen": "2026-12-21T17:15:46.942Z",
+   "lastSeen": "2026-12-21T17:15:46.942Z"
   }
  },
  "placeCache": {},
  "apifyLast": "2026-12-21T16:58:28.211Z",
  "apifyLastBySource": {
-  "gumtree": "2026-12-21T17:11:43.306Z",
-  "facebook": "2026-12-21T17:11:42.962Z"
+  "gumtree": "2026-12-21T17:20:15.180Z",
+  "facebook": "2026-12-21T17:15:46.942Z"
  }
 }
