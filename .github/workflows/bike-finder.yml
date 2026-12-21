@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '23 */3 * * *'   # every 3 hours
   workflow_dispatch:
+    inputs:
+      force_apify:
+        description: 'Run the Apify sweep now even if it already ran today'
+        type: boolean
+        default: true
   push:
     branches: [main]
     paths: ['finder/config.json', 'tools/finder.mjs', 'tools/plates.py', '.github/workflows/bike-finder.yml']
@@ -29,6 +34,7 @@ jobs:
       MOT_SCOPE: ${{ secrets.MOT_SCOPE }}
       NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
       APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+      APIFY_FORCE: ${{ inputs.force_apify }}
       ALERTS_EMAIL: ${{ secrets.ALERTS_EMAIL }}
       ALERTS_APP_PASSWORD: ${{ secrets.ALERTS_APP_PASSWORD }}
     steps:

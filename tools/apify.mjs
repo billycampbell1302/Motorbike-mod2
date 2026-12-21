@@ -24,12 +24,13 @@ function fill(v, ctx) {
 async function call(path, token, opts = {}) {
   const r = await fetch(API + path, { ...opts, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
   const t = await r.text();
-  if (!r.ok) throw new Error(`${r.status} ${t.slice(0, 200)}`);
+  if (!r.ok) { let m = t; try { const j = JSON.parse(t); m = `${j.error?.type}: ${j.error?.message}`; } catch {} throw new Error(`${r.status} ${m.slice(0, 600)}`); }
   return t ? JSON.parse(t) : null;
 }
 
 async function runActor(src, input, token, cap) {
-  const qs = new URLSearchParams({ maxItems: String(src.maxItems || 80), maxTotalChargeUsd: String(cap) });
+  const qs = new URLSearchParams({ maxItems: String(src.maxItems || 80) });
+  if (src.maxChargeUsd) qs.set('maxTotalChargeUsd', String(src.maxChargeUsd));
   const run = (await call(`/acts/${src.actor.replace('/', '~')}/runs?${qs}`, token, { method: 'POST', body: JSON.stringify(input) })).data;
   const t0 = Date.now();
   let st = run;
@@ -94,27 +95,30 @@ export async function sweep(state, cfg, home, env = process.env) {
   const A = cfg.apify;
   state.apifyItems ||= {}; state.placeCache ||= {};
   if (!env.APIFY_TOKEN || !A?.sources?.length) return { items: Object.values(state.apifyItems), note: null };
-  const due = !state.apifyLast || (Date.now() - new Date(state.apifyLast)) >= (A.everyHours || 12) * 36e5;
+  state.apifyLastBySource ||= {};
   const notes = [];
-  if (due) {
-    const ctx = { budget: cfg.requirements?.budget || 2500, keywords: A.keywords || [] };
-    const results = await Promise.allSettled(A.sources.filter(s => s.enabled !== false).map(async src => {
-      const input = fill(src.input, ctx);
-      const r = await runActor(src, input, env.APIFY_TOKEN, A.maxChargeUsdPerRun || 0.3);
-      let kept = 0;
-      for (const raw of r.items) {
-        const it = normalise(raw, src);
-        if (!it || !it.modelKey) continue;                       // not a bike on your list
-        if (it.price && it.price > ctx.budget * 1.3) continue;    // way over budget
-        const prev = state.apifyItems[it.id];
-        state.apifyItems[it.id] = { ...it, firstSeen: prev?.firstSeen || new Date().toISOString(), lastSeen: new Date().toISOString() };
-        kept++;
-      }
-      return `${src.name}: ${kept} kept of ${r.items.length} (${r.status.toLowerCase()})`;
-    }));
-    results.forEach((r, i) => notes.push(r.status === 'fulfilled' ? r.value : `${A.sources[i].name} failed: ${String(r.reason?.message || r.reason).slice(0, 90)}`));
-    state.apifyLast = new Date().toISOString();
-  } else notes.push(`Apify next sweep in ${Math.ceil(((A.everyHours || 12) * 36e5 - (Date.now() - new Date(state.apifyLast))) / 36e5)}h`);
+  const ctx = { budget: cfg.requirements?.budget || 2500, keywords: A.keywords || [] };
+  const force = env.APIFY_FORCE === 'true';
+  const dueSrc = A.sources.filter(s => s.enabled !== false && (force || !state.apifyLastBySource[s.key] || (Date.now() - new Date(state.apifyLastBySource[s.key])) >= (A.everyHours || 24) * 36e5));
+  const results = await Promise.allSettled(dueSrc.map(async src => {
+    const input = fill(src.input, ctx);
+    const r = await runActor(src, input, env.APIFY_TOKEN, A.maxChargeUsdPerRun || 0.3);
+    console.log(`[${src.name}] ${r.status}, ${r.items.length} results. First few:`, r.items.slice(0, 5).map(x => `${pick(x, ['title', 'name'])} | ${pick(x, ['price', 'priceValue', 'priceText'])} | ${pick(x, ['url', 'link'])}`));
+    if (r.items[0]) console.log(`[${src.name}] fields:`, Object.keys(r.items[0]).join(', '));
+    let kept = 0;
+    for (const raw of r.items) {
+      const it = normalise(raw, src);
+      if (!it || !it.modelKey) continue;                       // not a bike on your list
+      if (it.price && it.price > ctx.budget * 1.3) continue;    // way over budget
+      const prev = state.apifyItems[it.id];
+      state.apifyItems[it.id] = { ...it, firstSeen: prev?.firstSeen || new Date().toISOString(), lastSeen: new Date().toISOString() };
+      kept++;
+    }
+    if (r.status === 'SUCCEEDED' || r.items.length) state.apifyLastBySource[src.key] = new Date().toISOString(); // failed ones retry next scan
+    return `${src.name}: ${kept} kept of ${r.items.length}`;
+  }));
+  results.forEach((r, i) => { const msg = r.status === 'fulfilled' ? r.value : `${dueSrc[i].name} failed: ${String(r.reason?.message || r.reason)}`; console.log(msg); notes.push(msg.slice(0, 160)); });
+  if (!dueSrc.length) notes.push('Apify sweep already done today');
   // distances for anything that doesn't have one
   for (const it of Object.values(state.apifyItems)) {
     if (it.distance != null || !home) continue;
