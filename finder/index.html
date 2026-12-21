@@ -182,8 +182,8 @@ table.cmp th{color:var(--mute);font-weight:600}
     <div class="row3">
       <select id="sort"><option value="score">Best overall</option><option value="fit">Fits you best</option><option value="deal">Best deal</option><option value="price">Cheapest</option><option value="distance">Nearest</option><option value="new">Newest</option></select>
       <select id="fSource"><option value="all">All marketplaces</option><option value="ebay">eBay</option><option value="autotrader">AutoTrader</option><option value="gumtree">Gumtree</option><option value="facebook">Facebook</option><option value="email">Email alerts</option></select>
-      <label class="chip" style="margin:0;justify-content:center"><input type="checkbox" id="fBudget" checked> Within budget</label>
-      <label class="chip" style="margin:0;justify-content:center"><input type="checkbox" id="fAbs" checked> Confirmed ABS</label>
+      <label class="chip" style="margin:0;justify-content:center"><input type="checkbox" id="fBudget" checked> Up to £2,500 (unknown price shown)</label>
+      <label class="chip" style="margin:0;justify-content:center"><input type="checkbox" id="fAbs"> Only adverts stating ABS</label>
     </div>
   </div>
   <div id="finds"></div>
@@ -200,7 +200,7 @@ table.cmp th{color:var(--mute);font-weight:600}
     <h2>What you want</h2>
     <p class="mute small" style="margin-top:0">These drive the <b>Fits you</b> score. Changes are saved on this device and apply straight away.</p>
     <label>Budget: <span id="budgetV" class="num" style="font-size:18px;color:var(--ink)"></span></label>
-    <input type="range" id="rBudget" min="1000" max="8000" step="100">
+    <input type="range" id="rBudget" min="500" max="2500" step="100">
     <label>Preferred engine size: <span id="ccV" class="num" style="font-size:18px;color:var(--ink)"></span></label>
     <input type="range" id="rCc" min="400" max="1200" step="50">
     <label>Insurance group you're happy with (up to): <span id="insV" class="num" style="font-size:18px;color:var(--ink)"></span> <span class="small">/ 17</span></label>
@@ -418,16 +418,16 @@ function renderFinds(){
   if(q) items = items.filter(({l}) => [l.title,l.modelKey,l.sellerName,l.seller,l.location,l.outcode,l.reg,l.sourceName,l.source].some(v=>String(v||'').toLowerCase().includes(q)));
   const source = $('#fSource')?.value || 'all';
   if(source!=='all') items = items.filter(({l}) => String(l.source||l.sourceName||'').toLowerCase().includes(source));
-  if($('#fBudget').checked) items = items.filter(x=>x.l.price!=null && x.l.price <= REQ.budget);
+  if($('#fBudget').checked) items = items.filter(x=>x.l.price==null || x.l.price <= Math.min(REQ.budget, 2500));
   if($('#fAbs').checked) items = items.filter(x=>x.l.abs==='yes');
   const k = $('#sort').value;
   items.sort((a,b)=> k==='fit'? b.sc.fit.score-a.sc.fit.score : k==='deal'? b.sc.deal.score-a.sc.deal.score : k==='price'? (a.l.price||1e9)-(b.l.price||1e9) : k==='distance'? (a.l.distance??1e9)-(b.l.distance??1e9) : k==='new'? Date.parse(b.l.listed||b.l.firstSeen||0)-Date.parse(a.l.listed||a.l.firstSeen||0) : b.sc.score-a.sc.score);
   L.innerHTML = items.length ? items.map(({l,sc},i)=>`<div class="card listing" data-i="${i}">
       ${l.image?`<img src="${esc(l.image)}" alt="" loading="lazy">`:'<div style="background:var(--s2);border-radius:10px"></div>'}
       <div><div class="ti">${esc(l.title)}</div>
-        <div class="meta"><b style="color:var(--ink)">${esc(l.sourceName||'eBay')}</b> · £${(l.price||0).toLocaleString('en-GB')}${l.priceKind==='auction'?' (bid)':''} · ${l.year||'?'} · ${l.mileage?A.fmtMiles(l.mileage):'? mi'} · ${l.distance!=null?l.distance+' mi away':esc(l.location||'')}</div>
+        <div class="meta"><b style="color:var(--ink)">${esc(l.sourceName||'eBay')}</b> · ${l.price!=null?'£'+l.price.toLocaleString('en-GB'):'Price not stated'}${l.priceKind==='auction'?' (bid)':''} · ${l.year||'?'} · ${l.mileage?A.fmtMiles(l.mileage):'? mi'} · ${l.distance!=null?l.distance+' mi away':(esc(l.location||'Location unknown')+' · distance unknown')}</div>
         <div class="minis"><span class="mini" style="color:${col(sc.score)}">${sc.score} ${sc.verdict}</span><span class="mini">Fit ${sc.fit.score}</span><span class="mini">Deal ${sc.deal.score}</span>
-          ${l.abs==='yes'?'<span class="chip g">ABS</span>':l.abs==='no'?'<span class="chip r">No ABS</span>':'<span class="chip a">ABS?</span>'}
+          ${l.abs==='yes'?'<span class="chip g">ABS stated</span>':l.abs==='no'?'<span class="chip r">No ABS</span>':l.abs==='likely'?'<span class="chip a">ABS likely – check</span>':'<span class="chip a">ABS unknown – ask</span>'}
           ${l.mot?'<span class="chip g">MOT ✓</span>':l.reg?'<span class="chip a">Reg found</span>':''}${l.writeOff?`<span class="chip r">Cat ${l.writeOff}</span>`:''}</div></div></div>`).join('')
     : `<div class="card mute">Nothing matches right now. Try untoggling the filters.</div>`;
   L.onclick = e => { const c = e.target.closest('.listing'); if(c) openSheet(items[+c.dataset.i].l); };
@@ -435,6 +435,20 @@ function renderFinds(){
 ['#sort','#fBudget','#fAbs','#fSource'].forEach(s=>$(s).onchange = renderFinds);
 $('#findSearch').oninput = renderFinds;
 
+function sellerMessageDraft(l){
+  const price = l.price!=null ? ` at £${l.price.toLocaleString('en-GB')}` : '';
+  const mileage = l.mileage ? ` with ${A.fmtMiles(l.mileage)} on the clock` : '';
+  const questions = [];
+  if(l.abs==='unknown') questions.push('Can you confirm whether this exact bike has ABS?');
+  else if(l.abs==='likely') questions.push('The model/year may have ABS fitted. Can you confirm it is fitted and the ABS warning light goes out?');
+  else if(l.abs==='yes') questions.push('Can you confirm the ABS works correctly and the warning light goes out?');
+  questions.push('Is there any outstanding mechanical work, damage or known faults?');
+  questions.push('Is there service history, and when was the last service?');
+  questions.push('How much MOT is remaining, and are there any advisories I should know about?');
+  if(!l.reg) questions.push('Could you provide the registration so I can check the MOT history?');
+  questions.push('Are you happy for me to view it and, subject to insurance, take a short test ride?');
+  return `Hi, I’m interested in your ${l.title}${price}${mileage}. Is it still available?\\n\\n${questions.map((q,i)=>`${i+1}. ${q}`).join('\\n')}\\n\\nThanks.`;
+}
 function openSheet(l){
   const s = document.createElement('div'); s.className='sheet';
   s.innerHTML = `<div class="bk"><button class="btn" data-x>‹ Back</button><b style="flex:1" class="small">${esc(l.sellerName||'')}</b></div>
@@ -443,11 +457,17 @@ function openSheet(l){
       ${l.alsoOn?.length?`<div class="small mute" style="margin-bottom:8px">Also listed on ${l.alsoOn.map(a=>`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.source)}</a>`).join(', ')}</div>`:''}
       ${l.reg?`<div class="small mute" style="margin-bottom:8px">Reg ${esc(l.reg)} found in the ${esc(l.regSource||'')}</div>`:'<div class="small mute" style="margin-bottom:8px">No reg found – ask the seller for it</div>'}
       ${!l.mot?`<button class="btn blue wide" style="margin-bottom:12px" data-attach>Add MOT history PDF for this bike</button>`:''}
+      <div class="card"><h2>Message seller</h2><p class="small mute">Draft generated from this advert. Review it, copy it, then open the advert and send it yourself.</p><textarea id="sellerMessage" rows="9" style="width:100%;box-sizing:border-box">${esc(sellerMessageDraft(l))}</textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn blue" data-copy-message>Copy message</button>${l.url?`<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">Open advert to send</a>`:''}</div></div>
       <div class="res">${renderResult(l)}</div>
       ${l.desc?`<div class="card"><h2>Advert text</h2><p class="small mute" style="white-space:pre-wrap">${esc(l.desc)}</p></div>`:''}
     </div>`;
   document.body.append(s); document.body.style.overflow='hidden';
   s.querySelector('[data-x]').onclick = () => { s.remove(); document.body.style.overflow=''; if(!$('#v-short').hidden) renderShort(); };
+  s.querySelector('[data-copy-message]')?.addEventListener('click', async () => {
+    const box = s.querySelector('#sellerMessage');
+    try { await navigator.clipboard.writeText(box.value); toast('Message copied. Open the advert to send it.'); }
+    catch { box.focus(); box.select(); toast('Message selected. Copy it, then open the advert to send it.'); }
+  });
   s.querySelector('[data-attach]')?.addEventListener('click', () => { s.remove(); document.body.style.overflow=''; attachTo(l); });
   bindResult(s.querySelector('.res'), l);
 }
@@ -473,7 +493,7 @@ async function renderShort(){
   await ensureFinds();
   const all = allBikes();
   const rejected = all.filter(x=>x.st==='rejected'), live = all.filter(x=>x.st!=='rejected');
-  const eligible = x => !x.sc.fit.dealbreakers.length && x.sc.fit.score >= REQ.minFit && x.l.price!=null && x.l.price<=REQ.budget && (!REQ.absRequired || x.l.abs==='yes') && !x.l.writeOff;
+  const eligible = x => !x.sc.fit.dealbreakers.length && x.sc.fit.score >= REQ.minFit && x.l.price!=null && x.l.price<=Math.min(REQ.budget,2500) && (!REQ.absRequired || x.l.abs!=='no') && !x.l.writeOff;
   const kept = live.filter(x=>x.st==='kept' && eligible(x));
   const auto = live.filter(x=>x.st!=='kept' && eligible(x)).sort((a,b)=>b.sc.score-a.sc.score).slice(0, Math.max(0, REQ.picks - kept.length));
   const picks = [...kept, ...auto];
@@ -482,7 +502,7 @@ async function renderShort(){
   const ready = picks.filter(done).sort((a,b)=>b.sc.score-a.sc.score);
   const considered = live.length;
   let h = `<div class="card"><h2>Your shortlist</h2>
-    <p class="small mute" style="margin:0">Picked automatically: the top ${REQ.picks} of <b style="color:var(--ink)">${considered}</b> bikes that fit at least ${REQ.minFit}/100, have ABS and are in budget. Add the MOT history and an insurance quote for each one, and they move to the final ranking. Bikes you pin always stay.</p>
+    <p class="small mute" style="margin:0">Picked automatically: the top ${REQ.picks} of <b style="color:var(--ink)">${considered}</b> bikes that fit at least ${REQ.minFit}/100, are within £2,500 and are not known to be non-ABS. Unknown or likely ABS stays in as a potential match and must be verified before purchase. Add MOT history and an insurance quote for each one to complete the ranking.</p>
     <div class="chips" style="margin-top:10px"><span class="chip a">${need.length} need info</span><span class="chip g">${ready.length} ready</span>${rejected.length?`<span class="chip">${rejected.length} ruled out</span>`:''}</div></div>`;
   if(!picks.length) h += `<div class="card mute">Nothing to pick yet. Check a bike on the <b>Check</b> tab and tap <b>＋ Shortlist</b>, or wait for the eBay scan. You can lower the minimum fit under <b>Your wants</b>.</div>`;
 
@@ -632,7 +652,7 @@ function renderWants(){
   renderAlertsGuide();
   const set = () => { $('#budgetV').textContent = '£'+REQ.budget.toLocaleString('en-GB'); $('#ccV').textContent = REQ.preferCc+'cc'; $('#insV').textContent = REQ.maxInsGroup; $('#insMV').textContent = '£'+REQ.insMonthly; $('#picksV').textContent = REQ.picks; $('#minFitV').textContent = REQ.minFit; };
   $('#rBudget').value = REQ.budget; $('#rCc').value = REQ.preferCc; $('#rIns').value = REQ.maxInsGroup; $('#rAbs').checked = REQ.absRequired; $('#rInsM').value = REQ.insMonthly; $('#rPicks').value = REQ.picks; $('#rMinFit').value = REQ.minFit; set();
-  const save = () => { REQ = { ...REQ, budget:+$('#rBudget').value, preferCc:+$('#rCc').value, maxInsGroup:+$('#rIns').value, absRequired:$('#rAbs').checked, insMonthly:+$('#rInsM').value, picks:+$('#rPicks').value, minFit:+$('#rMinFit').value }; store.set('req', REQ); set(); renderAlertsGuide(); };
+  const save = () => { REQ = { ...REQ, budget:Math.min(+$('#rBudget').value,2500), preferCc:+$('#rCc').value, maxInsGroup:+$('#rIns').value, absRequired:$('#rAbs').checked, insMonthly:+$('#rInsM').value, picks:+$('#rPicks').value, minFit:+$('#rMinFit').value }; store.set('req', REQ); set(); renderAlertsGuide(); };
   ['#rBudget','#rCc','#rIns','#rAbs','#rInsM','#rPicks','#rMinFit'].forEach(s=>$(s).oninput = save);
   fetch('data/listings.json?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
     $('#scanStatus').innerHTML = !j ? 'Not set up yet – the scanner hasn\'t run.' : j.status==='needs-keys' ? `<span style="color:var(--amber)">${esc(j.message)}</span>` :

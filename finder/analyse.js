@@ -359,7 +359,7 @@ export function fitScore(l, req={}){
 
   add('Upright, back-friendly riding position', 20, m.comfort/5*20, unknownModel ? 'Unknown model – sit on it first' : ['','Sporty – leans you onto your wrists','Slight lean forward','Neutral, a little lean','Upright','Very upright, relaxed'][m.comfort]);
   const abs = l.abs || 'unknown';
-  add('ABS', 15, abs==='yes'?15:abs==='likely'?11:abs==='unknown'?5:0, abs==='yes'?'Fitted':abs==='likely'?'Standard from that year – confirm the light on the dash':abs==='no'?'Not fitted'+(R.absRequired?' – your must-have':''):'Not stated – ask');
+  add('ABS', 15, abs==='yes'?15:abs==='likely'?13:abs==='unknown'?9:0, abs==='yes'?'Advert states ABS – verify the warning light goes out':abs==='likely'?'Likely for this model/year – verify on the bike':abs==='no'?'Not fitted'+(R.absRequired?' – your must-have':''):'Not stated – potential match; ask the seller');
   const price = l.price;
   add(`Within £${R.budget.toLocaleString()} budget`, 15, price==null?8: price<=R.budget?15: price<=R.budget*1.1?8: price<=R.budget*1.25?3:0,
       price==null?'No price':price<=R.budget?`£${(R.budget-price).toLocaleString()} under – spare for tyres, kit, insurance`:`£${(price-R.budget).toLocaleString()} over`);
@@ -380,7 +380,7 @@ export function fitScore(l, req={}){
 
   let score = items.reduce((a,i)=>a+i.pts,0);
   const dealbreakers = [];
-  if(R.absRequired && abs!=='yes'){ dealbreakers.push(abs==='no' ? 'No ABS' : 'ABS not confirmed'); score = Math.min(score, 35); }
+  if(R.absRequired && abs==='no'){ dealbreakers.push('No ABS'); score = Math.min(score, 35); }
   if(price!=null && price > R.budget){ dealbreakers.push('Over budget'); }
   return { score: Math.round(score), items, extras: ex, model, dealbreakers };
 }
@@ -391,7 +391,7 @@ export function scoreListing(l, review, req={}){
   const deal = dealScore(l, review, req);
   let overall = Math.round(fit.score*0.5 + deal.score*0.5);
   if(fit.dealbreakers.length) overall = Math.min(overall, 40);
-  const verdict = fit.dealbreakers.includes('No ABS') ? 'No ABS' : fit.dealbreakers.includes('ABS not confirmed') ? 'Check ABS' : fit.dealbreakers.includes('Over budget') ? 'Over budget' : overall>=75 ? 'Strong' : overall>=62 ? 'Worth a look' : overall>=48 ? 'Caution' : 'Avoid';
+  const verdict = fit.dealbreakers.includes('No ABS') ? 'No ABS' : fit.dealbreakers.includes('Over budget') ? 'Over budget' : l.abs==='unknown' ? 'Check ABS' : l.abs==='likely' ? 'Verify ABS' : overall>=75 ? 'Strong' : overall>=62 ? 'Worth a look' : overall>=48 ? 'Caution' : 'Avoid';
   return { score: overall, verdict, fit, deal, reasons: deal.reasons, model: fit.model };
 }
 

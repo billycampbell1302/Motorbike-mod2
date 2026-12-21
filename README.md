@@ -14,3 +14,13 @@ https://billycampbell1302.github.io/Motorbike-mod2/finder/
 - **Scores:** *Fits you* (your requirements, editable under "Your wants"), *Deal & condition*, and *Overall*.
 - **eBay finds:** `.github/workflows/bike-finder.yml` runs every 3 hours. It needs repo secrets `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET`. Optional: `NTFY_TOPIC` for push alerts, and `MOT_CLIENT_ID` / `MOT_CLIENT_SECRET` / `MOT_API_KEY` / `MOT_TOKEN_URL` for automatic MOT lookups.
 - Search list, price range and alert threshold are in `finder/config.json`.
+
+
+### Bike Finder discovery settings
+
+- Search centre: CO5, maximum 100 miles. Known distances beyond 100 miles are excluded; listings without a reliable location remain visible and are labelled distance unknown.
+- Discovery budget: £500–£2,500. Unknown prices remain visible for manual checking; known prices above £2,500 are excluded.
+- ABS: unknown/likely adverts remain visible as potential matches. Explicit non-ABS bikes are excluded from the automatic shortlist when ABS is required. Verify ABS physically before purchase.
+- Apify marketplace sweeps run every 12 hours; eBay runs every three hours when the EBAY_CLIENT_ID and EBAY_CLIENT_SECRET secrets are configured.
+- Seller messages are generated per advert. The app copies the draft and opens the advert; you review and send it manually. No automatic sending is performed.
+- Scanner diagnostics record source success, result counts and failure messages. AutoTrader currently has a known HTTP 403 connection issue.

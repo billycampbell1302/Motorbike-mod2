@@ -65,6 +65,9 @@ const WHOLE = /\b(mot|miles|v5|logbook|hpi|ride away|abs|registered|clean|reg)\b
 async function fetchPhase() {
   const status = { updated: new Date().toISOString(), status: 'ok', message: '' };
   const hasEbay = env.EBAY_CLIENT_ID && env.EBAY_CLIENT_SECRET, hasMail = env.ALERTS_EMAIL && env.ALERTS_APP_PASSWORD, hasApify = !!env.APIFY_TOKEN;
+  if (!hasEbay) notes.push('eBay skipped: EBAY_CLIENT_ID / EBAY_CLIENT_SECRET not configured');
+  if (!hasMail) notes.push('Email alerts skipped: ALERTS_EMAIL / ALERTS_APP_PASSWORD not configured');
+  if (!hasApify) notes.push('Apify skipped: APIFY_TOKEN not configured');
   if (!hasEbay && !hasMail && !hasApify) {
     writeJSON(path.join(WORK, 'items.json'), []); writeJSON(path.join(WORK, 'photos.json'), []);
     writeJSON(path.join(WORK, 'status.json'), { ...status, status: 'needs-keys', message: 'Add eBay keys, the Apify token and/or the alerts Gmail to start scanning (see "Set up alerts" in Your wants).' });
@@ -218,10 +221,11 @@ async function buildPhase() {
     const shortlistReasons = [];
     if (it.price == null) shortlistReasons.push('Price not confirmed');
     else if (it.price > budget) shortlistReasons.push(`Over £${budget.toLocaleString('en-GB')} budget`);
-    if (CFG.requirements?.absRequired && it.abs !== 'yes') shortlistReasons.push(it.abs === 'no' ? 'No ABS' : 'ABS not confirmed');
+    if (CFG.requirements?.absRequired && it.abs === 'no') shortlistReasons.push('No ABS');
+    else if (CFG.requirements?.absRequired && it.abs !== 'yes') shortlistReasons.push(it.abs === 'likely' ? 'ABS likely – verify before purchase' : 'ABS not stated – ask seller');
     if (sc.fit.score < (CFG.requirements?.minFit ?? 65)) shortlistReasons.push('Below minimum fit score');
     if (it.writeOff) shortlistReasons.push('Write-off history flagged');
-    it.shortlistEligible = shortlistReasons.length === 0;
+    it.shortlistEligible = !shortlistReasons.includes('No ABS') && !shortlistReasons.some(x => x.startsWith('Over £')) && !shortlistReasons.includes('Price not confirmed') && !shortlistReasons.includes('Below minimum fit score') && !shortlistReasons.includes('Write-off history flagged');
     it.shortlistReasons = shortlistReasons;
     if (it.shortlistEligible && sc.score >= CFG.notifyMin && !state.notified[it.id]) { await notify(it, sc); state.notified[it.id] = new Date().toISOString(); }
   }

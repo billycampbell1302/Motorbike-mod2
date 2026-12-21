@@ -110,7 +110,7 @@ export async function sweep(state, cfg, home, env = process.env) {
   if (!env.APIFY_TOKEN || !A?.sources?.length) return { items: Object.values(state.apifyItems), note: null };
   state.apifyLastBySource ||= {};
   const notes = [];
-  const ctx = { budget: cfg.requirements?.budget || 2500, keywords: A.keywords || [] };
+  const ctx = { budget: cfg.requirements?.budget || 2500, keywords: A.keywords || [], homeLat: home?.lat ?? 51.8122, homeLon: home?.lon ?? 0.7496, radiusMiles: Number(cfg.searchRadiusMiles || 100) };
   const force = env.APIFY_FORCE === 'true';
   const dueSrc = A.sources.filter(s => s.enabled !== false && (force || !state.apifyLastBySource[s.key] || (Date.now() - new Date(state.apifyLastBySource[s.key])) >= (A.everyHours || 24) * 36e5));
   const results = await Promise.allSettled(dueSrc.map(async src => {
@@ -135,10 +135,17 @@ export async function sweep(state, cfg, home, env = process.env) {
       kept++;
     }
     if (r.status === 'SUCCEEDED' || r.items.length) state.apifyLastBySource[src.key] = new Date().toISOString(); // failed ones retry next scan
-    return `${src.name}: ${kept} kept of ${r.items.length}`;
+    return { key: src.key, name: src.name, status: r.status, received: r.items.length, kept, error: r.message || null };
   }));
-  results.forEach((r, i) => { const msg = r.status === 'fulfilled' ? r.value : `${dueSrc[i].name} failed: ${String(r.reason?.message || r.reason)}`; console.log(msg); notes.push(msg.slice(0, 160)); });
-  if (!dueSrc.length) notes.push('Apify sweep already done today');
+  state.apifySourceStatus ||= {};
+  results.forEach((r, i) => {
+    const src = dueSrc[i], checkedAt = new Date().toISOString();
+    const diag = r.status === 'fulfilled' ? r.value : { key: src.key, name: src.name, status: 'FAILED', received: 0, kept: 0, error: String(r.reason?.message || r.reason) };
+    state.apifySourceStatus[src.key] = { checkedAt, status: diag.status, received: diag.received, kept: diag.kept, error: diag.error };
+    const msg = `${diag.name}: ${diag.status} · ${diag.kept} kept / ${diag.received} received${diag.error ? ` · ${diag.error}` : ''}`;
+    console.log(msg); notes.push(msg.slice(0, 220));
+  });
+  if (!dueSrc.length) notes.push(`Apify sweep not due yet (every ${A.everyHours || 24}h)`);
   // re-read mileage from text for listings saved before the smarter reader
   for (const it of Object.values(state.apifyItems)) if (!it.mileageStructured && !it.mileageV2) { it.mileage = mileageFrom(it.title, it.desc); it.mileageV2 = true; }
   // distances for anything that doesn't have one
@@ -150,5 +157,11 @@ export async function sweep(state, cfg, home, env = process.env) {
   }
   // forget listings not seen for 21 days (sold / removed)
   for (const [id, it] of Object.entries(state.apifyItems)) if (Date.now() - new Date(it.lastSeen) > 21 * 864e5) delete state.apifyItems[id];
-  return { items: Object.values(state.apifyItems), note: notes.join('; ') };
+  const radius = Number(cfg.searchRadiusMiles || 100);
+  const all = Object.values(state.apifyItems);
+  const outside = all.filter(it => it.distance != null && it.distance > radius).length;
+  const unknownDistance = all.filter(it => it.distance == null).length;
+  const inRadius = all.filter(it => it.distance == null || it.distance <= radius);
+  notes.push(`Radius ${radius}mi: ${inRadius.length} kept (${outside} outside excluded, ${unknownDistance} distance unknown)`);
+  return { items: inRadius, note: notes.join('; ') };
 }
