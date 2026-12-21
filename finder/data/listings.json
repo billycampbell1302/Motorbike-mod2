@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-21T16:58:28.382Z",
+ "updated": "2026-12-21T17:01:30.373Z",
  "status": "ok",
- "message": "0 from AutoTrader/Gumtree/Facebook (AutoTrader failed: 400 {\n  \"error\": {\n    \"type\": \"max-total-charge-usd-below-minimum\",\n    \"message\": \"Maxim; Gumtree: 0 kept of 13 (succeeded); Facebook failed: 400 {\n  \"error\": {\n    \"type\": \"invalid-input\",\n    \"message\": \"Input is not valid: Field )",
+ "message": "0 from AutoTrader/Gumtree/Facebook (AutoTrader: 0 kept of 0; Gumtree: 0 kept of 13; Facebook failed: 400 invalid-input: Input is not valid: Field input.query must be string)",
  "motApi": false,
  "count": 0,
  "items": []
