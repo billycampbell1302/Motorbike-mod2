@@ -317,7 +317,7 @@ const titleCase = s => s.toLowerCase().replace(/\b[a-z]/g, c=>c.toUpperCase()).r
 function formListing(){
   const title = $('#title').value.trim() || (MOT?.makeModel ?? 'Bike');
   const advertUrl = $('#link').value.trim();
-  const isAutoTrader = /^https?:\\/\\/(?:www\\.)?autotrader\\.co\\.uk\\//i.test(advertUrl);
+  const isAutoTrader = (() => { try { const u = new URL(advertUrl); return ['autotrader.co.uk','www.autotrader.co.uk'].includes(u.hostname); } catch { return false; } })();
   const stableId = value => { let h=2166136261; for(let i=0;i<value.length;i++){ h^=value.charCodeAt(i); h=Math.imul(h,16777619); } return 'at-'+(h>>>0).toString(36); };
   const year = parseInt((title.match(/\b(19[89]\d|20[0-2]\d)\b/)||[])[1]) || (MOT?.firstReg ? +MOT.firstReg.slice(0,4) : null);
   const model = A.identify(title + ' ' + (MOT?.makeModel||''));
@@ -334,7 +334,7 @@ $('#useAtUrl').onclick = () => {
   try {
     const u = new URL(value);
     if(!['autotrader.co.uk','www.autotrader.co.uk'].includes(u.hostname)) throw new Error('Use an autotrader.co.uk advert URL.');
-    if(!/^\\/(?:bike-details|bikes|bike-search)\\//i.test(u.pathname)) throw new Error('Paste a link to an Auto Trader bike advert.');
+    if(!(u.pathname.startsWith('/bike-details/') || u.pathname.startsWith('/bikes') || u.pathname.startsWith('/bike-search'))) throw new Error('Paste a link to an Auto Trader bike advert.');
     $('#link').value = u.href;
     $('#atStatus').textContent = '✓ Auto Trader link added. Fill in the advert details below, then check and shortlist it.';
     $('#title').scrollIntoView({behavior:'smooth',block:'center'});
@@ -437,12 +437,12 @@ function mergedListing(it){ const b = getBikes()[it.id]; if(!b) return it;
   return { ...it, mot: b.mot || it.mot || null, abs: b.abs || it.abs, quote: b.quote || it.quote || null, reg: it.reg || b.reg || b.mot?.reg || null }; }
 function renderFinds(){
   const B = $('#findsBanner'), L = $('#finds');
-  if(!FINDS){ B.innerHTML = `<div class="banner">No scan results yet. Once the Apify token, eBay keys or the alerts Gmail are added, the scanner fills this from eBay, AutoTrader, Gumtree, Facebook and MCN. See <b>Your wants › Set up scanning</b>.</div>`; L.innerHTML=''; return; }
-  B.innerHTML = FINDS.status==='needs-keys' ? `<div class="banner warn">${esc(FINDS.message)}</div>` : `<div class="mute small" style="margin:0 2px 10px">Last scan ${new Date(FINDS.updated).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})} · ${FINDS.items.length} bikes · <a href="#" id="reload">refresh</a><div style="margin-top:4px">${esc((FINDS.message||'').slice(0,500))}</div></div>`;
-  $('#reload')?.addEventListener('click', e=>{e.preventDefault(); loadFinds(true);});
-  const scanned = FINDS.items||[];
+  const scanned = FINDS?.items||[];
   const scannedIds = new Set(scanned.map(it=>it.id));
   const localAutoTrader = Object.entries(getBikes()).filter(([id,b]) => b.listing && b.listing.source==='autotrader' && !scannedIds.has(id)).map(([,b])=>b.listing);
+  if(!FINDS && !localAutoTrader.length){ B.innerHTML = `<div class="banner">No scan results yet. You can still add an Auto Trader advert manually from the Check tab. Configure eBay or marketplace scanning under <b>Your wants</b>.</div>`; L.innerHTML=''; return; }
+  B.innerHTML = !FINDS ? `<div class="banner">Showing adverts you added manually on this device. Automated scan results will appear here when configured.</div>` : FINDS.status==='needs-keys' ? `<div class="banner warn">${esc(FINDS.message)}</div>` : `<div class="mute small" style="margin:0 2px 10px">Last scan ${new Date(FINDS.updated).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})} · ${FINDS.items.length} scanned bikes · <a href="#" id="reload">refresh</a><div style="margin-top:4px">${esc((FINDS.message||'').slice(0,500))}</div></div>`;
+  $('#reload')?.addEventListener('click', e=>{e.preventDefault(); loadFinds(true);});
   let items = [...scanned, ...localAutoTrader].map(it=>{ const l = mergedListing(it); const rv = l.mot ? A.reviewMot(l.mot) : null; return { l, rv, sc: A.scoreListing(l, rv, REQ) }; });
   const q = ($('#findSearch')?.value||'').trim().toLowerCase();
   if(q) items = items.filter(({l}) => [l.title,l.modelKey,l.sellerName,l.seller,l.location,l.outcode,l.reg,l.sourceName,l.source].some(v=>String(v||'').toLowerCase().includes(q)));
