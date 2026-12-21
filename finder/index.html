@@ -130,6 +130,14 @@ table.cmp th{color:var(--mute);font-weight:600}
 <!-- ============ CHECK ============ -->
 <section id="v-check">
   <div class="card">
+    <h2><span class="step">AT</span>Import an Auto Trader advert</h2>
+    <p class="small mute" style="margin:0 0 8px">Auto Trader is not automatically scraped. Paste the advert link, then enter the details from the advert in the form below. Nothing is fetched from Auto Trader and no paid service is used.</p>
+    <label>Auto Trader advert URL</label>
+    <input id="atUrl" type="url" inputmode="url" placeholder="https://www.autotrader.co.uk/bike-details/...">
+    <button class="btn pri wide" id="useAtUrl" style="margin-top:10px">Use this advert</button>
+    <p class="small mute" id="atStatus" style="margin:8px 0 0">You can also paste the link into Advert link below.</p>
+  </div>
+  <div class="card">
     <h2><span class="step">1</span>Get the MOT history</h2>
     <p class="mute small" style="margin:0 0 8px">Type the reg (from the advert or the photos), open the free gov.uk check, then save the page as a PDF.</p>
     <div class="row"><input id="reg" placeholder="e.g. CY07 OTB" autocapitalize="characters" autocomplete="off"><a id="govLink" class="btn blue" href="https://www.check-mot.service.gov.uk/" target="_blank" rel="noopener">Open gov.uk check</a></div>
@@ -225,7 +233,7 @@ table.cmp th{color:var(--mute);font-weight:600}
   <div class="card" id="alertsGuide"></div>
   <div class="card">
     <h2>Scanner status</h2>
-    <p class="small mute" style="margin-top:0">Runs every 3 hours on GitHub: searches eBay, sweeps AutoTrader, Gumtree and Facebook once a day via Apify, reads your alert emails, reads regs from adverts or photos, scores everything, and can ping your phone.</p>
+    <p class="small mute" style="margin-top:0">Runs every 3 hours on GitHub: searches eBay, sweeps Gumtree and Facebook via Apify when configured, reads your alert emails, scores listings and can ping your phone. Auto Trader adverts can be added manually from the Check tab; they are saved on this device and never scraped.</p>
     <div id="scanStatus" class="small"></div>
   </div>
 </section>
@@ -308,16 +316,34 @@ const titleCase = s => s.toLowerCase().replace(/\b[a-z]/g, c=>c.toUpperCase()).r
 
 function formListing(){
   const title = $('#title').value.trim() || (MOT?.makeModel ?? 'Bike');
+  const advertUrl = $('#link').value.trim();
+  const isAutoTrader = /^https?:\\/\\/(?:www\\.)?autotrader\\.co\\.uk\\//i.test(advertUrl);
+  const stableId = value => { let h=2166136261; for(let i=0;i<value.length;i++){ h^=value.charCodeAt(i); h=Math.imul(h,16777619); } return 'at-'+(h>>>0).toString(36); };
   const year = parseInt((title.match(/\b(19[89]\d|20[0-2]\d)\b/)||[])[1]) || (MOT?.firstReg ? +MOT.firstReg.slice(0,4) : null);
   const model = A.identify(title + ' ' + (MOT?.makeModel||''));
   const extras = [...document.querySelectorAll('#extrasPick input:checked')].map(i=>({key:i.value,label:EX.find(e=>e[0]===i.value)[2]}));
   const absSel = $('#abs').value;
-  return { id: ATTACH || ('m'+Date.now()), source: ATTACH ? 'ebay' : 'manual', title, year, modelKey: model?.key || null,
+  return { id: ATTACH || (isAutoTrader ? stableId(advertUrl) : ('m'+Date.now())), source: ATTACH ? 'ebay' : (isAutoTrader ? 'autotrader' : 'manual'), sourceName: ATTACH ? 'eBay' : (isAutoTrader ? 'Auto Trader (manual)' : 'Manual'), title, year, modelKey: model?.key || null,
     price: num($('#price').value), mileage: num($('#miles').value), abs: absSel || A.inferAbs(title, model, year),
     writeOff: $('#wo').value || null, distance: num($('#dist').value), seller: $('#seller').value, extras,
-    url: $('#link').value.trim() || null, quote: num($('#quote').value), reg: ($('#reg').value||MOT?.reg||'').toUpperCase().replace(/[^A-Z0-9]/g,'') || null, mot: MOT, checkedAt: new Date().toISOString() };
+    url: advertUrl || null, quote: num($('#quote').value), reg: ($('#reg').value||MOT?.reg||'').toUpperCase().replace(/[^A-Z0-9]/g,'') || null, mot: MOT, checkedAt: new Date().toISOString() };
 }
 const num = v => { const n = parseInt(String(v||'').replace(/[^\d]/g,''),10); return isNaN(n) ? null : n; };
+$('#useAtUrl').onclick = () => {
+  const value = $('#atUrl').value.trim();
+  try {
+    const u = new URL(value);
+    if(!['autotrader.co.uk','www.autotrader.co.uk'].includes(u.hostname)) throw new Error('Use an autotrader.co.uk advert URL.');
+    if(!/^\\/(?:bike-details|bikes|bike-search)\\//i.test(u.pathname)) throw new Error('Paste a link to an Auto Trader bike advert.');
+    $('#link').value = u.href;
+    $('#atStatus').textContent = '✓ Auto Trader link added. Fill in the advert details below, then check and shortlist it.';
+    $('#title').scrollIntoView({behavior:'smooth',block:'center'});
+    $('#title').focus();
+  } catch(err) {
+    $('#atStatus').textContent = err.message || 'Enter a valid Auto Trader URL.';
+  }
+};
+
 $('#go').onclick = () => { let l = formListing();
   if(ATTACH){ setBike(ATTACH, { mot: MOT, ...( $('#abs').value ? {abs:$('#abs').value} : {} ), ...(l.quote?{quote:l.quote}:{}) }); const it = (FINDS?.items||[]).find(i=>i.id===ATTACH); if(it) l = { ...mergedListing(it) }; }
   $('#result').innerHTML = renderResult(l); bindResult($('#result'), l); $('#result').scrollIntoView({behavior:'smooth'}); };
@@ -414,7 +440,10 @@ function renderFinds(){
   if(!FINDS){ B.innerHTML = `<div class="banner">No scan results yet. Once the Apify token, eBay keys or the alerts Gmail are added, the scanner fills this from eBay, AutoTrader, Gumtree, Facebook and MCN. See <b>Your wants › Set up scanning</b>.</div>`; L.innerHTML=''; return; }
   B.innerHTML = FINDS.status==='needs-keys' ? `<div class="banner warn">${esc(FINDS.message)}</div>` : `<div class="mute small" style="margin:0 2px 10px">Last scan ${new Date(FINDS.updated).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})} · ${FINDS.items.length} bikes · <a href="#" id="reload">refresh</a><div style="margin-top:4px">${esc((FINDS.message||'').slice(0,500))}</div></div>`;
   $('#reload')?.addEventListener('click', e=>{e.preventDefault(); loadFinds(true);});
-  let items = (FINDS.items||[]).map(it=>{ const l = mergedListing(it); const rv = l.mot ? A.reviewMot(l.mot) : null; return { l, rv, sc: A.scoreListing(l, rv, REQ) }; });
+  const scanned = FINDS.items||[];
+  const scannedIds = new Set(scanned.map(it=>it.id));
+  const localAutoTrader = Object.entries(getBikes()).filter(([id,b]) => b.listing && b.listing.source==='autotrader' && !scannedIds.has(id)).map(([,b])=>b.listing);
+  let items = [...scanned, ...localAutoTrader].map(it=>{ const l = mergedListing(it); const rv = l.mot ? A.reviewMot(l.mot) : null; return { l, rv, sc: A.scoreListing(l, rv, REQ) }; });
   const q = ($('#findSearch')?.value||'').trim().toLowerCase();
   if(q) items = items.filter(({l}) => [l.title,l.modelKey,l.sellerName,l.seller,l.location,l.outcode,l.reg,l.sourceName,l.source].some(v=>String(v||'').toLowerCase().includes(q)));
   const source = $('#fSource')?.value || 'all';
