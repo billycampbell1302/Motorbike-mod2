@@ -126,6 +126,7 @@
           "maxPrice": "{budget}",
           "maxResults": 15,
           "incrementalMode": true,
+          "compact": false,
           "stateKey": "bike-finder-{kwSlug}"
         },
         "perKeyword": true,
