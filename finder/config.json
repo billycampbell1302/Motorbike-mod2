@@ -75,7 +75,8 @@
           "excludeEmptyFields": true
         },
         "trustDistance": true,
-        "maxChargeUsd": 1
+        "enabled": false,
+        "note": "Paused: free scraper access is blocked (HTTP 403). No paid actor will run. Use the official Auto Trader bike search link until a free permitted feed is available."
       },
       {
         "key": "gumtree",
