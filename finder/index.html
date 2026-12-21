@@ -411,7 +411,7 @@ function mergedListing(it){ const b = getBikes()[it.id]; if(!b) return it;
 function renderFinds(){
   const B = $('#findsBanner'), L = $('#finds');
   if(!FINDS){ B.innerHTML = `<div class="banner">No scan results yet. Once the Apify token, eBay keys or the alerts Gmail are added, the scanner fills this from eBay, AutoTrader, Gumtree, Facebook and MCN. See <b>Your wants › Set up scanning</b>.</div>`; L.innerHTML=''; return; }
-  B.innerHTML = FINDS.status==='needs-keys' ? `<div class="banner warn">${esc(FINDS.message)}</div>` : `<div class="mute small" style="margin:0 2px 10px">Last scan ${new Date(FINDS.updated).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})} · ${FINDS.items.length} bikes · <a href="#" id="reload">refresh</a></div>`;
+  B.innerHTML = FINDS.status==='needs-keys' ? `<div class="banner warn">${esc(FINDS.message)}</div>` : `<div class="mute small" style="margin:0 2px 10px">Last scan ${new Date(FINDS.updated).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})} · ${FINDS.items.length} bikes · <a href="#" id="reload">refresh</a><div style="margin-top:4px">${esc((FINDS.message||'').slice(0,500))}</div></div>`;
   $('#reload')?.addEventListener('click', e=>{e.preventDefault(); loadFinds(true);});
   let items = (FINDS.items||[]).map(it=>{ const l = mergedListing(it); const rv = l.mot ? A.reviewMot(l.mot) : null; return { l, rv, sc: A.scoreListing(l, rv, REQ) }; });
   const q = ($('#findSearch')?.value||'').trim().toLowerCase();
@@ -447,7 +447,7 @@ function sellerMessageDraft(l){
   questions.push('How much MOT is remaining, and are there any advisories I should know about?');
   if(!l.reg) questions.push('Could you provide the registration so I can check the MOT history?');
   questions.push('Are you happy for me to view it and, subject to insurance, take a short test ride?');
-  return `Hi, I’m interested in your ${l.title}${price}${mileage}. Is it still available?\\n\\n${questions.map((q,i)=>`${i+1}. ${q}`).join('\\n')}\\n\\nThanks.`;
+  return `Hi, I’m interested in your ${l.title}${price}${mileage}. Is it still available?\n\n${questions.map((q,i)=>`${i+1}. ${q}`).join('\n')}\n\nThanks.`;
 }
 function openSheet(l){
   const s = document.createElement('div'); s.className='sheet';

@@ -48,7 +48,7 @@ async function runActor(src, input, token) {
   }
   // even a failed/aborted run may have saved some results (e.g. hit the spending cap) – keep them
   const items = await call(`/datasets/${st.defaultDatasetId}/items?clean=1&limit=${src.maxItems || 80}`, token).catch(() => []);
-  return { items: items || [], status: st.status, cost: st.usageTotalUsd ?? st.chargedEventCounts ?? null };
+  return { items: items || [], status: st.status, message: st.statusMessage || st.errorMessage || null, cost: st.usageTotalUsd ?? st.chargedEventCounts ?? null };
 }
 
 // Turn any scraper's record into a Bike Finder listing (field names differ between scrapers)

@@ -64,6 +64,7 @@ const WHOLE = /\b(mot|miles|v5|logbook|hpi|ride away|abs|registered|clean|reg)\b
 
 async function fetchPhase() {
   const status = { updated: new Date().toISOString(), status: 'ok', message: '' };
+  const notes = [];
   const hasEbay = env.EBAY_CLIENT_ID && env.EBAY_CLIENT_SECRET, hasMail = env.ALERTS_EMAIL && env.ALERTS_APP_PASSWORD, hasApify = !!env.APIFY_TOKEN;
   if (!hasEbay) notes.push('eBay skipped: EBAY_CLIENT_ID / EBAY_CLIENT_SECRET not configured');
   if (!hasMail) notes.push('Email alerts skipped: ALERTS_EMAIL / ALERTS_APP_PASSWORD not configured');
@@ -73,7 +74,6 @@ async function fetchPhase() {
     writeJSON(path.join(WORK, 'status.json'), { ...status, status: 'needs-keys', message: 'Add eBay keys, the Apify token and/or the alerts Gmail to start scanning (see "Set up alerts" in Your wants).' });
     console.log('No eBay keys or alert inbox – skipping.'); return;
   }
-  const notes = [];
   const items = [], photos = [];
   if (hasEbay) { try { const r = await ebaySearch(); items.push(...r.items); photos.push(...r.photos); notes.push(`${r.items.length} on eBay`); } catch (e) { console.log('eBay failed:', e.message); notes.push('eBay failed: ' + e.message.slice(0, 80)); } }
   const state = readJSON(path.join(DATA, 'state.json'), { notified: {}, mot: {} });
@@ -188,8 +188,12 @@ async function notify(it, sc) {
 }
 
 async function buildPhase() {
-  const items = readJSON(path.join(WORK, 'items.json'), []);
+  let items = readJSON(path.join(WORK, 'items.json'), []);
   const plates = readJSON(path.join(WORK, 'plates.json'), {});
+  const searchRadius = Number(CFG.searchRadiusMiles || 100);
+  const beforeRadius = items.length;
+  items = items.filter(it => it.distance == null || it.distance <= searchRadius);
+  console.log(`Radius filter: ${items.length}/${beforeRadius} listings within ${searchRadius} miles or distance unknown`);
   const status = readJSON(path.join(WORK, 'status.json'), { status: 'ok' });
   const state = readJSON(path.join(DATA, 'state.json'), { notified: {}, mot: {} });
   const prev = readJSON(path.join(DATA, 'listings.json'), { items: [] });
