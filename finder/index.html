@@ -307,7 +307,9 @@ function useText(txt, name){
   if(!m.tests.length && !m.reg){ $('#dropT').textContent = 'No MOT history found in '+name; $('#dropS').textContent = 'Make sure it\'s the gov.uk "MOT history" results page.'; drop.classList.remove('ok'); MOT = null; return; }
   MOT = m; drop.classList.add('ok');
   $('#dropT').textContent = `✓ ${m.reg || ''} ${m.makeModel || ''}`.trim();
-  $('#dropS').textContent = `${m.tests.length} MOT tests read from ${name}`;
+  $('#dropS').textContent = m.tests.length
+    ? `${m.tests.length} MOT tests read from ${name}`
+    : `Vehicle identified from ${name}, but no test records were included. On GOV.UK tap “Show all sections”, then save the expanded history as a PDF to read mileage, passes, fails and advisories.`;
   if(m.reg && !$('#reg').value) $('#reg').value = m.reg;
   if(!$('#title').value && m.makeModel) $('#title').value = `${(m.firstReg||'').slice(0,4)} ${titleCase(m.makeModel)}`.trim();
   if(m.firstReg){ const mdl = A.identify($('#title').value); const ab = A.inferAbs($('#title').value, mdl, +m.firstReg.slice(0,4)); if(ab==='yes' && !$('#abs').value) $('#abs').value='yes'; }
