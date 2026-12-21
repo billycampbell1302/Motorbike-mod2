@@ -66,8 +66,17 @@ export function parseMotText(raw){
   const me = val('mot valid until') || val('mot expired on'); out.motExpiry = toISO(parseDate(me||''));
   // reg + make/model: the first line that looks like a UK reg, then the next line
   const regRe = /^([A-Z]{2}\d{2} ?[A-Z]{3}|[A-Z]\d{1,3} ?[A-Z]{3}|[A-Z]{3} ?\d{1,3}[A-Z]|[A-Z]{1,3} ?\d{1,4}|\d{1,4} ?[A-Z]{1,3})$/;
-  for(let i=0;i<Math.min(lines.length,15);i++){
-    if(regRe.test(lines[i]) && !/^\d+$/.test(lines[i])){ out.reg = lines[i].replace(/\s/g,''); out.makeModel = lines[i+1]||null; break; }
+  // GOV.UK overview PDFs can include feedback/navigation text before the vehicle header.
+  // Search the complete document rather than assuming the registration appears in its first 15 lines.
+  for(let i=0;i<lines.length;i++){
+    const candidate = lines[i].toUpperCase().replace(/\s+/g,' ').trim();
+    if(regRe.test(candidate) && !/^\d+$/.test(candidate)){
+      out.reg = candidate.replace(/\s/g,'');
+      const next = lines[i+1] || '';
+      if(/^(KAWASAKI|HONDA|YAMAHA|SUZUKI|BMW|TRIUMPH|DUCATI|APRILIA|KTM|ROYAL ENFIELD|HARLEY|CFMOTO|PIAGGIO|SYM|PEUGEOT)\b/i.test(next)) out.makeModel = next;
+      else out.makeModel = next || null;
+      break;
+    }
   }
   // tests
   let cur = null, section = null, lastItem = null;
