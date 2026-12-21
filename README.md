@@ -24,3 +24,8 @@ https://billycampbell1302.github.io/Motorbike-mod2/finder/
 - Apify marketplace sweeps run every 12 hours; eBay runs every three hours when the EBAY_CLIENT_ID and EBAY_CLIENT_SECRET secrets are configured.
 - Seller messages are generated per advert. The app copies the draft and opens the advert; you review and send it manually. No automatic sending is performed.
 - Scanner diagnostics record source success, result counts and failure messages. AutoTrader currently has a known HTTP 403 connection issue.
+
+
+### Auto Trader source
+
+Auto Trader scraping is currently paused in the automated scan to keep the finder free. The previous scraper returned HTTP 403, and replacement Apify actors charge per result. No paid actor is enabled. You can still search Auto Trader directly: https://www.autotrader.co.uk/bikes
