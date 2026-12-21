@@ -2,7 +2,7 @@
 // turns their results into Bike Finder listings. Needs the APIFY_TOKEN secret.
 // Which scrapers run, and their search inputs, live in finder/config.json -> "apify" (swap one there if it breaks).
 import { createHash } from 'node:crypto';
-import { identify, inferAbs, writeOffFrom, findRegs, extrasFrom, miles } from '../finder/analyse.js';
+import { mileageFrom, identify, inferAbs, writeOffFrom, findRegs, extrasFrom, miles } from '../finder/analyse.js';
 
 const API = 'https://api.apify.com/v2';
 const hash = s => createHash('sha1').update(String(s)).digest('hex').slice(0, 12);
@@ -70,8 +70,8 @@ export function normalise(r, src) {
   if (one && !images.includes(one)) images.unshift(one);
   let year = toNum(pick(r, ['year', 'registrationYear', 'manufactureYear', 'vehicle.year']) ?? attr(/registration_year|^year/i));
   if (!year || year < 1980 || year > 2030) year = toNum((text.match(/\b(19[89]\d|20[0-2]\d)\b/) || [])[1]);
-  let mileage = toNum(pick(r, ['mileage', 'odometer', 'vehicle.mileage', 'specs.mileage']) ?? attr(/mileage/i));
-  if (mileage == null) { const k = text.match(/\b(\d{1,3}(?:\.\d)?)\s?k\s*(?:miles|mi\b)/i); const m = text.match(/(\d{1,3}(?:,\d{3})+|\d{3,6})\s*miles(?!\s*(away|from))/i); mileage = k ? Math.round(parseFloat(k[1]) * 1000) : m ? toNum(m[1]) : null; }
+  const mStruct = toNum(pick(r, ['mileage', 'odometer', 'vehicle.mileage', 'specs.mileage']) ?? attr(/mileage/i));
+  const mileage = mStruct ?? mileageFrom(title, desc);
   const model = identify(text);
   const regs = findRegs(text);
   const sellerRaw = String(pick(r, ['sellerType', 'seller_type', 'seller.type', 'seller.sellerType', 'dealer.name']) || '') + (r.is_trade ? ' trade' : '');
@@ -83,7 +83,7 @@ export function normalise(r, src) {
     location: String(pick(r, ['vehicleLocation', 'locationText', 'location', 'city', 'area', 'town', 'dealer.town']) || '').slice(0, 80),
     lat: fnum(pick(r, ['latitude', 'lat', 'location.latitude'])), lon: fnum(pick(r, ['longitude', 'lng', 'lon', 'location.longitude'])),
     distance: src.trustDistance ? toNum(pick(r, ['distanceMiles', 'distance'])) : null, // only AutoTrader measures from Tiptree
-    year, mileage, modelKey: model?.key || null, abs: inferAbs(text, model, year), writeOff: writeOffFrom(text),
+    year, mileage, mileageStructured: mStruct != null, modelKey: model?.key || null, abs: inferAbs(text, model, year), writeOff: writeOffFrom(text),
     seller: /trade|business|dealer/i.test(sellerRaw) ? 'dealer' : 'private', sellerName: String(pick(r, ['sellerName', 'seller_name', 'seller.name', 'dealer.name']) || ''),
     listed: pick(r, ['publishedAt', 'postedAt', 'datePosted', 'createdAt', 'listedAt']) || null,
     reg: regs[0] || null, regSource: regs[0] ? 'advert text' : null, desc: desc.slice(0, 1200), extras: extrasFrom(text),
@@ -139,6 +139,8 @@ export async function sweep(state, cfg, home, env = process.env) {
   }));
   results.forEach((r, i) => { const msg = r.status === 'fulfilled' ? r.value : `${dueSrc[i].name} failed: ${String(r.reason?.message || r.reason)}`; console.log(msg); notes.push(msg.slice(0, 160)); });
   if (!dueSrc.length) notes.push('Apify sweep already done today');
+  // re-read mileage from text for listings saved before the smarter reader
+  for (const it of Object.values(state.apifyItems)) if (!it.mileageStructured && !it.mileageV2) { it.mileage = mileageFrom(it.title, it.desc); it.mileageV2 = true; }
   // distances for anything that doesn't have one
   for (const it of Object.values(state.apifyItems)) {
     if (!home || it.distanceCalc || (it.distance != null && it.source === 'autotrader')) continue;

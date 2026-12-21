@@ -411,3 +411,28 @@ export function firstYearCost(l, review){
   const total = lines.reduce((a,[,v])=>a+v,0);
   return { lines, total, complete: !!(l.price && l.quote && review) };
 }
+
+// ---------- mileage from advert text (title first; ignores "every 3,000 miles" service intervals) ----------
+export function mileageFrom(title='', desc=''){
+  const t = String(title), d = String(desc);
+  const k = t.match(/\b(\d{1,3}(?:\.\d)?)\s?k\b(?!\s*(?:w|kw|cc|bhp))/i); if(k){ const n = Math.round(parseFloat(k[1])*1000); if(n>=500 && n<=150000) return n; }
+  const tm = t.match(/(\d{1,3}(?:,\d{3})+|\d{4,6})\s*(?:miles|mi\b|mls)/i); if(tm) return +tm[1].replace(/,/g,'');
+  const text = t + ' \n ' + d;
+  const BAD = /(every|ever|each|per|interval|service[ds]?|oil|annual|a year|p\/a|pa\b|range|tank|warranty|delivery|within|radius|away|from)\W*(?:\w+\W+){0,2}$/i;
+  const cands = [];
+  const re = /(\d{1,3}(?:,\d{3})+|\d{1,3}(?:\.\d)?\s?k|\d{3,6})(\s*(?:miles|mi\b|mls|k miles))?/gi; let m;
+  while((m = re.exec(text))){
+    let raw = m[1], n = /k$/i.test(raw.trim()) ? Math.round(parseFloat(raw)*1000) : +raw.replace(/,/g,'');
+    if(m[2] && /k miles/i.test(m[2])) n = n < 1000 ? n*1000 : n;
+    if(n < 300 || n > 150000 || (n >= 1980 && n <= 2030 && !m[2])) continue;
+    const before = text.slice(Math.max(0, m.index-28), m.index);
+    if(BAD.test(before)) continue;
+    let score = 0;
+    if(m[2]) score += 2;
+    if(/(only|done|covered|mileage|odometer|odo|clock|showing|genuine|low)\W*(?:\w+\W+){0,2}$/i.test(before)) score += 3;
+    if(!m[2] && score === 0) continue;
+    cands.push([score, n]);
+  }
+  cands.sort((a,b)=>b[0]-a[0]);
+  return cands.length ? cands[0][1] : null;
+}

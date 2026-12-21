@@ -3,7 +3,7 @@
 // Secrets: ALERTS_EMAIL, ALERTS_APP_PASSWORD (a Gmail "app password"), optional ALERTS_IMAP_HOST.
 import { createHash } from 'node:crypto';
 import * as cheerio from 'cheerio';
-import { identify, inferAbs, writeOffFrom, findRegs, extrasFrom } from '../finder/analyse.js';
+import { mileageFrom, identify, inferAbs, writeOffFrom, findRegs, extrasFrom } from '../finder/analyse.js';
 
 export const PLATFORMS = [
   { key: 'autotrader', name: 'AutoTrader', host: /autotrader\.co\.uk/i, item: /autotrader\.co\.uk\/(bike|motorbike)-details\/\d+|autotrader\.co\.uk\/.*\/\d{12,}/i },
@@ -106,7 +106,7 @@ export async function readAlerts(state, env = process.env, deps = {}) {
         state.emailItems[id] = {
           id, source: plat?.key || 'email', sourceName: plat?.name || 'Email alert', url, title: b.title, price: b.price,
           priceKind: 'fixed', image: b.image, images: b.image ? [b.image] : [], location: '', outcode: null, distance: b.distance,
-          year: b.year, mileage: b.mileage, modelKey: model?.key || null, abs: inferAbs(b.text, model, b.year), writeOff: writeOffFrom(b.text),
+          year: b.year, mileage: b.mileage ?? mileageFrom(b.title, b.text), modelKey: model?.key || null, abs: inferAbs(b.text, model, b.year), writeOff: writeOffFrom(b.text),
           seller: /dealer|motorcycles ltd|trade/i.test(b.text) ? 'dealer' : 'private', sellerName: '', listed: date, firstSeen: date, lastSeen: date,
           reg: regs[0] || null, regSource: regs[0] ? 'alert text' : null, desc: b.text.slice(0, 600), extras: extrasFrom(b.text),
         };

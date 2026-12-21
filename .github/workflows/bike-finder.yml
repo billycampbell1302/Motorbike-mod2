@@ -11,7 +11,7 @@ on:
         default: true
   push:
     branches: [main]
-    paths: ['finder/config.json', 'tools/finder.mjs', 'tools/plates.py', '.github/workflows/bike-finder.yml']
+    paths: ['finder/config.json', 'finder/analyse.js', 'tools/**', '.github/workflows/bike-finder.yml']
 
 permissions:
   contents: write
