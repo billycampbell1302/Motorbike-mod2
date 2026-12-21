@@ -63,15 +63,13 @@
       {
         "key": "gumtree",
         "name": "Gumtree",
-        "actor": "datascrapers/gumtree-scraper",
+        "actor": "bovi/gumtree-scraper",
         "maxItems": 50,
         "input": {
-          "startUrls": [
-            {
-              "url": "https://www.gumtree.com/search?search_category=motorbikes-scooters&q={kwUrl}&search_location=co50su&distance=100&max_price={budget}"
-            }
-          ],
-          "extractListingDetails": true,
+          "query": "{kw}",
+          "category": "cars-vans-motorbikes",
+          "priceMin": 800,
+          "priceMax": "{budget}",
           "maxItems": 10
         },
         "perKeyword": true,

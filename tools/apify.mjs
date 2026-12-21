@@ -71,7 +71,7 @@ export function normalise(r, src) {
   if (mileage == null) { const k = text.match(/\b(\d{1,3}(?:\.\d)?)\s?k\s*(?:miles|mi\b)/i); const m = text.match(/(\d{1,3}(?:,\d{3})+|\d{3,6})\s*miles(?!\s*(away|from))/i); mileage = k ? Math.round(parseFloat(k[1]) * 1000) : m ? toNum(m[1]) : null; }
   const model = identify(text);
   const regs = findRegs(text);
-  const sellerRaw = String(pick(r, ['sellerType', 'seller.type', 'seller.sellerType', 'dealer.name']) || '');
+  const sellerRaw = String(pick(r, ['sellerType', 'seller_type', 'seller.type', 'seller.sellerType', 'dealer.name']) || '') + (r.is_trade ? ' trade' : '');
   return {
     id: 'ap-' + hash(String(url).split(/[?#]/)[0]),
     source: src.key, sourceName: src.name, url,
@@ -81,7 +81,7 @@ export function normalise(r, src) {
     lat: fnum(pick(r, ['latitude', 'lat', 'location.latitude'])), lon: fnum(pick(r, ['longitude', 'lng', 'lon', 'location.longitude'])),
     distance: toNum(pick(r, ['distanceMiles', 'distance'])),
     year, mileage, modelKey: model?.key || null, abs: inferAbs(text, model, year), writeOff: writeOffFrom(text),
-    seller: /trade|business|dealer/i.test(sellerRaw) ? 'dealer' : 'private', sellerName: String(pick(r, ['sellerName', 'seller.name', 'dealer.name']) || ''),
+    seller: /trade|business|dealer/i.test(sellerRaw) ? 'dealer' : 'private', sellerName: String(pick(r, ['sellerName', 'seller_name', 'seller.name', 'dealer.name']) || ''),
     listed: pick(r, ['publishedAt', 'postedAt', 'datePosted', 'createdAt', 'listedAt']) || null,
     reg: regs[0] || null, regSource: regs[0] ? 'advert text' : null, desc: desc.slice(0, 1200), extras: extrasFrom(text),
   };
