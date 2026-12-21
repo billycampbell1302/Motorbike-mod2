@@ -15,7 +15,7 @@ const imgUrl = v => typeof v === 'string' ? v : v?.url || v?.src || v?.href || n
 
 // Fill {budget} / {keywords} placeholders in the configured inputs
 function fill(v, ctx) {
-  if (typeof v === 'string') { const m = v.match(/^\{(\w+)\}$/); return m && m[1] in ctx ? ctx[m[1]] : v; }
+  if (typeof v === 'string') { const m = v.match(/^\{(\w+)\}$/); if (m && m[1] in ctx) return ctx[m[1]]; return v.replace(/\{(\w+)\}/g, (x, k) => k in ctx ? String(ctx[k]) : x); }
   if (Array.isArray(v)) return v.map(x => fill(x, ctx));
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x, ctx)]));
   return v;
@@ -28,7 +28,7 @@ async function call(path, token, opts = {}) {
   return t ? JSON.parse(t) : null;
 }
 
-async function runActor(src, input, token, cap) {
+async function runActor(src, input, token) {
   const qs = new URLSearchParams({ maxItems: String(src.maxItems || 80) });
   if (src.maxChargeUsd) qs.set('maxTotalChargeUsd', String(src.maxChargeUsd));
   const run = (await call(`/acts/${src.actor.replace('/', '~')}/runs?${qs}`, token, { method: 'POST', body: JSON.stringify(input) })).data;
@@ -38,6 +38,11 @@ async function runActor(src, input, token, cap) {
     if (Date.now() - t0 > 14 * 60e3) { await call(`/actor-runs/${run.id}/abort`, token, { method: 'POST' }).catch(() => {}); throw new Error('took too long – aborted'); }
     await sleep(10e3);
     st = (await call(`/actor-runs/${run.id}`, token)).data;
+  }
+  if (st.status !== 'SUCCEEDED') {
+    const r = await fetch(`${API}/actor-runs/${run.id}/log`, { headers: { Authorization: `Bearer ${token}` } }).catch(() => null);
+    const log = r && r.ok ? await r.text() : '';
+    console.log(`[${src.name}] run ${st.status} – end of its log:\n` + log.split('\n').slice(-25).join('\n'));
   }
   // even a failed/aborted run may have saved some results (e.g. hit the spending cap) – keep them
   const items = await call(`/datasets/${st.defaultDatasetId}/items?clean=1&limit=${src.maxItems || 80}`, token).catch(() => []);
@@ -101,8 +106,15 @@ export async function sweep(state, cfg, home, env = process.env) {
   const force = env.APIFY_FORCE === 'true';
   const dueSrc = A.sources.filter(s => s.enabled !== false && (force || !state.apifyLastBySource[s.key] || (Date.now() - new Date(state.apifyLastBySource[s.key])) >= (A.everyHours || 24) * 36e5));
   const results = await Promise.allSettled(dueSrc.map(async src => {
-    const input = fill(src.input, ctx);
-    const r = await runActor(src, input, env.APIFY_TOKEN, A.maxChargeUsdPerRun || 0.3);
+    let r;
+    if (src.perKeyword) { // scraper takes one search at a time: run it for each model keyword
+      const all = { items: [], status: 'SUCCEEDED' };
+      for (const kw of (src.keywords || ctx.keywords)) {
+        try { const one = await runActor({ ...src, maxItems: src.maxItemsPerKeyword || 8 }, fill(src.input, { ...ctx, kw, kwUrl: encodeURIComponent(kw), kwSlug: kw.toLowerCase().replace(/[^a-z0-9]+/g, "-") }), env.APIFY_TOKEN); all.items.push(...one.items); if (one.status !== 'SUCCEEDED') all.status = one.status; }
+        catch (e) { console.log(`[${src.name}] "${kw}" failed: ${e.message}`); all.status = 'FAILED'; }
+      }
+      r = all;
+    } else r = await runActor(src, fill(src.input, ctx), env.APIFY_TOKEN);
     console.log(`[${src.name}] ${r.status}, ${r.items.length} results. First few:`, r.items.slice(0, 5).map(x => `${pick(x, ['title', 'name'])} | ${pick(x, ['price', 'priceValue', 'priceText'])} | ${pick(x, ['url', 'link'])}`));
     if (r.items[0]) console.log(`[${src.name}] fields:`, Object.keys(r.items[0]).join(', '));
     let kept = 0;

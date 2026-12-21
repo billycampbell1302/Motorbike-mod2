@@ -28,7 +28,6 @@
   ],
   "apify": {
     "everyHours": 24,
-    "maxChargeUsdPerRun": 0.06,
     "keywords": [
       "v-strom 650",
       "dl650",
@@ -67,13 +66,27 @@
         "actor": "datascrapers/gumtree-scraper",
         "maxItems": 50,
         "input": {
-          "searchQueries": "{keywords}",
-          "category": "cars-and-vehicles",
-          "subcategory": "motorbikes-scooters",
-          "location": "essex",
+          "startUrls": [
+            {
+              "url": "https://www.gumtree.com/search?search_category=motorbikes-scooters&q={kwUrl}&search_location=co50su&distance=100&max_price={budget}"
+            }
+          ],
           "extractListingDetails": false,
-          "maxItems": 50
-        }
+          "maxItems": 10
+        },
+        "perKeyword": true,
+        "maxItemsPerKeyword": 10,
+        "keywords": [
+          "v-strom 650",
+          "versys 650",
+          "deauville",
+          "nc700x",
+          "nc750x",
+          "f650gs",
+          "f700gs",
+          "transalp",
+          "cbf1000"
+        ]
       },
       {
         "key": "facebook",
@@ -81,16 +94,27 @@
         "actor": "blackfalcondata/facebook-marketplace-scraper",
         "maxItems": 50,
         "input": {
-          "query": "{keywords}",
+          "query": "{kw}",
           "latitude": 51.8122,
           "longitude": 0.7496,
           "radiusKm": 100,
           "minPrice": 800,
           "maxPrice": "{budget}",
-          "maxResults": 50,
+          "maxResults": 8,
           "incrementalMode": true,
-          "stateKey": "bike-finder"
-        }
+          "stateKey": "bike-finder-{kwSlug}"
+        },
+        "perKeyword": true,
+        "maxItemsPerKeyword": 8,
+        "keywords": [
+          "v-strom 650",
+          "versys 650",
+          "deauville",
+          "nc700x",
+          "nc750x",
+          "f650gs",
+          "transalp 700"
+        ]
       }
     ]
   }
