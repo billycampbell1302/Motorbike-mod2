@@ -380,8 +380,8 @@ export function fitScore(l, req={}){
 
   let score = items.reduce((a,i)=>a+i.pts,0);
   const dealbreakers = [];
-  if(R.absRequired && abs==='no'){ dealbreakers.push('No ABS'); score = Math.min(score, 35); }
-  if(price!=null && price > R.budget*1.25){ dealbreakers.push('Well over budget'); }
+  if(R.absRequired && abs!=='yes'){ dealbreakers.push(abs==='no' ? 'No ABS' : 'ABS not confirmed'); score = Math.min(score, 35); }
+  if(price!=null && price > R.budget){ dealbreakers.push('Over budget'); }
   return { score: Math.round(score), items, extras: ex, model, dealbreakers };
 }
 
@@ -391,7 +391,7 @@ export function scoreListing(l, review, req={}){
   const deal = dealScore(l, review, req);
   let overall = Math.round(fit.score*0.5 + deal.score*0.5);
   if(fit.dealbreakers.length) overall = Math.min(overall, 40);
-  const verdict = fit.dealbreakers.includes('No ABS') ? 'No ABS' : fit.dealbreakers.length ? 'Over budget' : overall>=75 ? 'Strong' : overall>=62 ? 'Worth a look' : overall>=48 ? 'Caution' : 'Avoid';
+  const verdict = fit.dealbreakers.includes('No ABS') ? 'No ABS' : fit.dealbreakers.includes('ABS not confirmed') ? 'Check ABS' : fit.dealbreakers.includes('Over budget') ? 'Over budget' : overall>=75 ? 'Strong' : overall>=62 ? 'Worth a look' : overall>=48 ? 'Caution' : 'Avoid';
   return { score: overall, verdict, fit, deal, reasons: deal.reasons, model: fit.model };
 }
 
