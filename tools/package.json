@@ -1,0 +1,2 @@
+{ "name": "bike-finder-tools", "private": true, "type": "module",
+  "dependencies": { "imapflow": "^1.0.0", "mailparser": "^3.7.0", "cheerio": "^1.0.0" } }

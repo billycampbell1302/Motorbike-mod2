@@ -28,12 +28,16 @@ jobs:
       MOT_TOKEN_URL: ${{ secrets.MOT_TOKEN_URL }}
       MOT_SCOPE: ${{ secrets.MOT_SCOPE }}
       NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      ALERTS_EMAIL: ${{ secrets.ALERTS_EMAIL }}
+      ALERTS_APP_PASSWORD: ${{ secrets.ALERTS_APP_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Search eBay
+      - name: Install scanner tools
+        run: npm install --prefix tools --no-audit --no-fund --silent
+      - name: Search eBay and read alert emails
         run: node tools/finder.mjs fetch
       - name: Check if any photos need plate reading
         id: photos

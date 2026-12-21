@@ -220,9 +220,10 @@ table.cmp th{color:var(--mute);font-weight:600}
     </ul>
     <p class="small mute">Price guides and insurance groups are rough guides, not quotes. Always get an insurance quote with the reg and check the bike in person.</p>
   </div>
+  <div class="card" id="alertsGuide"></div>
   <div class="card">
-    <h2>eBay scanning &amp; alerts</h2>
-    <p class="small mute" style="margin-top:0">The scanner runs every 3 hours on GitHub. It searches eBay for bikes on your list, reads regs from the advert or photos, scores them, and can ping your phone.</p>
+    <h2>Scanner status</h2>
+    <p class="small mute" style="margin-top:0">Runs every 3 hours on GitHub: searches eBay, reads your alert emails (AutoTrader, Gumtree, MCN), reads regs from adverts or photos, scores everything, and can ping your phone.</p>
     <div id="scanStatus" class="small"></div>
   </div>
 </section>
@@ -230,7 +231,7 @@ table.cmp th{color:var(--mute);font-weight:600}
 
 <nav class="tabs" id="tabs">
   <button data-v="check" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>Check</button>
-  <button data-v="finds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>eBay finds</button>
+  <button data-v="finds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Finds</button>
   <button data-v="short"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Shortlist</button>
   <button data-v="wants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Your wants</button>
 </nav>
@@ -407,7 +408,7 @@ function mergedListing(it){ const b = getBikes()[it.id]; if(!b) return it;
   return { ...it, mot: b.mot || it.mot || null, abs: b.abs || it.abs, quote: b.quote || it.quote || null, reg: it.reg || b.reg || b.mot?.reg || null }; }
 function renderFinds(){
   const B = $('#findsBanner'), L = $('#finds');
-  if(!FINDS){ B.innerHTML = `<div class="banner">No scan results yet. Once eBay keys are added, the scanner fills this every 3 hours. See <b>Your wants</b> for setup.</div>`; L.innerHTML=''; return; }
+  if(!FINDS){ B.innerHTML = `<div class="banner">No scan results yet. Once eBay keys or the alerts Gmail are added, the scanner fills this every 3 hours from eBay, AutoTrader, Gumtree and MCN. See <b>Your wants › Set up alerts</b>.</div>`; L.innerHTML=''; return; }
   B.innerHTML = FINDS.status==='needs-keys' ? `<div class="banner warn">${esc(FINDS.message)}</div>` : `<div class="mute small" style="margin:0 2px 10px">Last scan ${new Date(FINDS.updated).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})} · ${FINDS.items.length} bikes · <a href="#" id="reload">refresh</a></div>`;
   $('#reload')?.addEventListener('click', e=>{e.preventDefault(); loadFinds(true);});
   let items = (FINDS.items||[]).map(it=>{ const l = mergedListing(it); const rv = l.mot ? A.reviewMot(l.mot) : null; return { l, rv, sc: A.scoreListing(l, rv, REQ) }; });
@@ -418,7 +419,7 @@ function renderFinds(){
   L.innerHTML = items.length ? items.map(({l,sc},i)=>`<div class="card listing" data-i="${i}">
       ${l.image?`<img src="${esc(l.image)}" alt="" loading="lazy">`:'<div style="background:var(--s2);border-radius:10px"></div>'}
       <div><div class="ti">${esc(l.title)}</div>
-        <div class="meta">£${(l.price||0).toLocaleString('en-GB')}${l.priceKind==='auction'?' (bid)':''} · ${l.year||'?'} · ${l.mileage?A.fmtMiles(l.mileage):'? mi'} · ${l.distance!=null?l.distance+' mi away':esc(l.location||'')}</div>
+        <div class="meta"><b style="color:var(--ink)">${esc(l.sourceName||'eBay')}</b> · £${(l.price||0).toLocaleString('en-GB')}${l.priceKind==='auction'?' (bid)':''} · ${l.year||'?'} · ${l.mileage?A.fmtMiles(l.mileage):'? mi'} · ${l.distance!=null?l.distance+' mi away':esc(l.location||'')}</div>
         <div class="minis"><span class="mini" style="color:${col(sc.score)}">${sc.score} ${sc.verdict}</span><span class="mini">Fit ${sc.fit.score}</span><span class="mini">Deal ${sc.deal.score}</span>
           ${l.abs==='yes'?'<span class="chip g">ABS</span>':l.abs==='no'?'<span class="chip r">No ABS</span>':'<span class="chip a">ABS?</span>'}
           ${l.mot?'<span class="chip g">MOT ✓</span>':l.reg?'<span class="chip a">Reg found</span>':''}${l.writeOff?`<span class="chip r">Cat ${l.writeOff}</span>`:''}</div></div></div>`).join('')
@@ -432,6 +433,7 @@ function openSheet(l){
   s.innerHTML = `<div class="bk"><button class="btn" data-x>‹ Back</button><b style="flex:1" class="small">${esc(l.sellerName||'')}</b></div>
     <div style="max-width:760px;margin:0 auto;padding:12px 14px">
       ${l.images?.length?`<div class="gallery">${l.images.map(u=>`<img src="${esc(u)}" loading="lazy" alt="">`).join('')}</div>`:''}
+      ${l.alsoOn?.length?`<div class="small mute" style="margin-bottom:8px">Also listed on ${l.alsoOn.map(a=>`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.source)}</a>`).join(', ')}</div>`:''}
       ${l.reg?`<div class="small mute" style="margin-bottom:8px">Reg ${esc(l.reg)} found in the ${esc(l.regSource||'')}</div>`:'<div class="small mute" style="margin-bottom:8px">No reg found – ask the seller for it</div>'}
       ${!l.mot?`<button class="btn blue wide" style="margin-bottom:12px" data-attach>Add MOT history PDF for this bike</button>`:''}
       <div class="res">${renderResult(l)}</div>
@@ -545,11 +547,76 @@ async function renderShort(){
   };
 }
 
+// ---------- alert set-up guide (built from your wants) ----------
+const SEARCH = {
+  vstrom650:  { make:'Suzuki', model:'V-Strom 650 (DL650)', kw:'v-strom 650 abs', from:2007 },
+  versys650:  { make:'Kawasaki', model:'Versys 650', kw:'versys 650', from:2010 },
+  deauville:  { make:'Honda', model:'NT700V Deauville', kw:'deauville 700 abs', from:2006 },
+  ncx:        { make:'Honda', model:'NC700X / NC750X', kw:'nc700x OR nc750x', from:2012 },
+  bmwfgs:     { make:'BMW', model:'F 650 GS / F 700 GS', kw:'f650gs twin OR f700gs', from:2008 },
+  transalp700:{ make:'Honda', model:'XL700V Transalp', kw:'transalp 700 abs', from:2008 },
+  cbf1000:    { make:'Honda', model:'CBF1000', kw:'cbf1000 abs', from:2006 },
+  tracer700:  { make:'Yamaha', model:'Tracer 700', kw:'tracer 700', from:2016 },
+  cfmoto800:  { make:'CFMoto', model:'800MT', kw:'cfmoto 800mt', from:2021 },
+};
+function alertSearches(){
+  // models that fit you well and can realistically be found near your budget
+  return A.MODELS.filter(m=>m.fit>=7 && SEARCH[m.key]).map(m=>{
+    const band = m.prices.find(([a,b,lo])=>lo <= REQ.budget*1.1);
+    return band ? { ...SEARCH[m.key], name:m.name, fit:m.fit, from: Math.max(SEARCH[m.key].from, band[0]) } : null;
+  }).filter(Boolean).sort((a,b)=>b.fit-a.fit);
+}
+function renderAlertsGuide(){
+  const S = alertSearches(), maxP = REQ.budget, minP = 800, email = store.get('alertsEmail','');
+  const rows = S.map(x=>`<tr><td><b>${esc(x.make)}</b> ${esc(x.model)}</td><td>${x.from}+</td><td><button class="btn" style="padding:5px 9px;font-size:12px" data-copy="${esc(x.kw)}">Copy “${esc(x.kw)}”</button></td></tr>`).join('');
+  $('#alertsGuide').innerHTML = `<h2>Set up alerts</h2>
+    <p class="small mute" style="margin-top:0">The scanner reads alert emails sent to a spare Gmail every 3 hours, then pulls out every bike and scores it. Set these up once.</p>
+    <label>Your alerts Gmail (so these steps can show it)</label><input id="alertsEmail" placeholder="e.g. billy.bikealerts@gmail.com" value="${esc(email)}">
+    <h3>The searches to save, on every site</h3>
+    <p class="small mute" style="margin:0 0 6px">One saved search per bike. These are the models that fit you and can be found for about £${maxP.toLocaleString('en-GB')}, best first:</p>
+    <table class="cmp"><tr><th>Make / model</th><th>Year</th><th>Keywords</th></tr>${rows}</table>
+    <h3>Filters for every search</h3>
+    <ul class="list small">
+      <li><span class="ic" style="background:var(--vis)">£</span><div><b>Price:</b> £${minP} to £${maxP.toLocaleString('en-GB')}</div><span></span></li>
+      <li><span class="ic" style="background:var(--vis)">📍</span><div><b>Location:</b> postcode <b>CO5 0</b> (Tiptree), within <b>100 miles</b></div><span></span></li>
+      <li><span class="ic" style="background:var(--vis)">📅</span><div><b>Year:</b> from the year in the table (ABS models)</div><span></span></li>
+      <li><span class="ic" style="background:var(--vis)">⏲</span><div><b>Mileage:</b> up to 40,000</div><span></span></li>
+      <li><span class="ic" style="background:var(--vis)">✉</span><div><b>Alerts:</b> email, as often as allowed (instant or daily), sent to <b>${esc(email||'your alerts Gmail')}</b></div><span></span></li>
+    </ul>
+    <details><summary>AutoTrader (bikes)</summary><ol class="small" style="padding-left:18px">
+      <li>Sign in to autotrader.co.uk with ${esc(email||'the alerts Gmail')}.</li>
+      <li>Tap <b>Bikes</b>, enter postcode <b>CO5 0</b>, distance <b>100 miles</b>.</li>
+      <li>Pick the <b>Make</b> and <b>Model</b> from the table, then set price <b>£${minP}–£${maxP.toLocaleString('en-GB')}</b>, year <b>from</b> the table, mileage <b>up to 40,000</b>.</li>
+      <li>Tap <b>Save search</b> and turn on <b>email alerts</b>. Repeat for each model.</li></ol></details>
+    <details><summary>Gumtree</summary><ol class="small" style="padding-left:18px">
+      <li>Sign in to gumtree.com with ${esc(email||'the alerts Gmail')}.</li>
+      <li>Category <b>Motors › Motorbikes &amp; Scooters</b>, location <b>Tiptree</b>, distance <b>100 miles</b> (or the widest offered).</li>
+      <li>Search with the <b>keywords</b> from the table (copy button), set max price <b>£${maxP.toLocaleString('en-GB')}</b>.</li>
+      <li>Tap <b>Save search / Get alerts</b> and choose <b>email</b>. Repeat for each model.</li></ol></details>
+    <details><summary>MCN Bikes For Sale</summary><ol class="small" style="padding-left:18px">
+      <li>Go to motorcyclenews.com › <b>Bikes for sale</b> and sign in with ${esc(email||'the alerts Gmail')}.</li>
+      <li>Choose make and model, postcode <b>CO5 0</b>, max price <b>£${maxP.toLocaleString('en-GB')}</b>, year from the table.</li>
+      <li>If an <b>email alert / save search</b> option is shown, turn it on. If not, skip MCN – AutoTrader and Gumtree cover most of the same bikes.</li></ol></details>
+    <details><summary>Facebook Marketplace</summary><ol class="small" style="padding-left:18px">
+      <li>Facebook mainly sends Marketplace alerts as app notifications, not emails, so most won't reach the scanner.</li>
+      <li>Still worth doing: search the keywords, set location <b>Tiptree, 60 miles</b> and max price, then tap <b>Notify me</b> / follow the search.</li>
+      <li>When one pops up, use the <b>Check</b> tab (reg → MOT PDF), then <b>＋ Shortlist</b>.</li></ol></details>
+    <details><summary>Make the spare Gmail and connect it (once)</summary><ol class="small" style="padding-left:18px">
+      <li>Create a new Gmail, e.g. <i>yourname.bikealerts@gmail.com</i>.</li>
+      <li>Turn on <b>2-Step Verification</b>: myaccount.google.com › Security.</li>
+      <li>Create an <b>app password</b>: myaccount.google.com/apppasswords › name it “Bike Finder” › copy the 16-letter code.</li>
+      <li>In GitHub › your <b>Motorbike-mod2</b> repo › Settings › Secrets and variables › Actions, add <b>ALERTS_EMAIL</b> (the Gmail address) and <b>ALERTS_APP_PASSWORD</b> (the 16-letter code).</li>
+      <li>Optional: if alerts go to your normal email, add a filter there that forwards anything from AutoTrader, Gumtree or MCN to the alerts Gmail.</li></ol></details>`;
+  $('#alertsEmail').onchange = e => { store.set('alertsEmail', e.target.value.trim()); renderAlertsGuide(); };
+  $('#alertsGuide').onclick = async e => { const b = e.target.closest('[data-copy]'); if(!b) return; try{ await navigator.clipboard.writeText(b.dataset.copy); toast('Copied'); }catch{ prompt('Copy', b.dataset.copy); } };
+}
+
 // ---------- wants ----------
 function renderWants(){
+  renderAlertsGuide();
   const set = () => { $('#budgetV').textContent = '£'+REQ.budget.toLocaleString('en-GB'); $('#ccV').textContent = REQ.preferCc+'cc'; $('#insV').textContent = REQ.maxInsGroup; $('#insMV').textContent = '£'+REQ.insMonthly; $('#picksV').textContent = REQ.picks; $('#minFitV').textContent = REQ.minFit; };
   $('#rBudget').value = REQ.budget; $('#rCc').value = REQ.preferCc; $('#rIns').value = REQ.maxInsGroup; $('#rAbs').checked = REQ.absRequired; $('#rInsM').value = REQ.insMonthly; $('#rPicks').value = REQ.picks; $('#rMinFit').value = REQ.minFit; set();
-  const save = () => { REQ = { ...REQ, budget:+$('#rBudget').value, preferCc:+$('#rCc').value, maxInsGroup:+$('#rIns').value, absRequired:$('#rAbs').checked, insMonthly:+$('#rInsM').value, picks:+$('#rPicks').value, minFit:+$('#rMinFit').value }; store.set('req', REQ); set(); };
+  const save = () => { REQ = { ...REQ, budget:+$('#rBudget').value, preferCc:+$('#rCc').value, maxInsGroup:+$('#rIns').value, absRequired:$('#rAbs').checked, insMonthly:+$('#rInsM').value, picks:+$('#rPicks').value, minFit:+$('#rMinFit').value }; store.set('req', REQ); set(); renderAlertsGuide(); };
   ['#rBudget','#rCc','#rIns','#rAbs','#rInsM','#rPicks','#rMinFit'].forEach(s=>$(s).oninput = save);
   fetch('data/listings.json?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
     $('#scanStatus').innerHTML = !j ? 'Not set up yet – the scanner hasn\'t run.' : j.status==='needs-keys' ? `<span style="color:var(--amber)">${esc(j.message)}</span>` :

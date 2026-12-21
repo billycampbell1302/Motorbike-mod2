@@ -6,8 +6,10 @@
 //   EBAY_CLIENT_ID, EBAY_CLIENT_SECRET          (required for eBay)
 //   MOT_CLIENT_ID, MOT_CLIENT_SECRET, MOT_API_KEY, MOT_TOKEN_URL, [MOT_SCOPE]   (optional, DVSA MOT History API)
 //   NTFY_TOPIC                                   (optional, push alerts via the free ntfy app)
+//   ALERTS_EMAIL, ALERTS_APP_PASSWORD            (optional, spare Gmail that receives AutoTrader/Gumtree/MCN alert emails)
 import fs from 'node:fs';
 import path from 'node:path';
+import { readAlerts } from './email-alerts.mjs';
 import { MODELS, extrasFrom, identify, inferAbs, writeOffFrom, findRegs, fromMotApi, reviewMot, scoreListing, miles } from '../finder/analyse.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -60,11 +62,32 @@ const WHOLE = /\b(mot|miles|v5|logbook|hpi|ride away|abs|registered|clean|reg)\b
 
 async function fetchPhase() {
   const status = { updated: new Date().toISOString(), status: 'ok', message: '' };
-  if (!env.EBAY_CLIENT_ID || !env.EBAY_CLIENT_SECRET) {
+  const hasEbay = env.EBAY_CLIENT_ID && env.EBAY_CLIENT_SECRET, hasMail = env.ALERTS_EMAIL && env.ALERTS_APP_PASSWORD;
+  if (!hasEbay && !hasMail) {
     writeJSON(path.join(WORK, 'items.json'), []); writeJSON(path.join(WORK, 'photos.json'), []);
-    writeJSON(path.join(WORK, 'status.json'), { ...status, status: 'needs-keys', message: 'Add EBAY_CLIENT_ID and EBAY_CLIENT_SECRET secrets to start scanning eBay.' });
-    console.log('No eBay keys – skipping search.'); return;
+    writeJSON(path.join(WORK, 'status.json'), { ...status, status: 'needs-keys', message: 'Add eBay keys and/or the alerts Gmail to start scanning (see "Set up alerts" in Your wants).' });
+    console.log('No eBay keys or alert inbox – skipping.'); return;
   }
+  const notes = [];
+  const items = [], photos = [];
+  if (hasEbay) { try { const r = await ebaySearch(); items.push(...r.items); photos.push(...r.photos); notes.push(`${r.items.length} on eBay`); } catch (e) { console.log('eBay failed:', e.message); notes.push('eBay failed: ' + e.message.slice(0, 80)); } }
+  if (hasMail) {
+    const state = readJSON(path.join(DATA, 'state.json'), { notified: {}, mot: {} });
+    try {
+      const r = await readAlerts(state);
+      for (const it of r.items) { const loc = !it.distance && it.outcode ? await locate(it.outcode) : null; items.push(it); if (!it.reg && it.images?.length) photos.push({ id: it.id, urls: it.images.slice(0, 3) }); }
+      notes.push(`${r.items.length} from email alerts (${r.note})`);
+      writeJSON(path.join(DATA, 'state.json'), state);
+    } catch (e) { console.log('Email alerts failed:', e.message); notes.push('Email alerts failed: ' + e.message.slice(0, 80)); }
+  }
+  writeJSON(path.join(WORK, 'items.json'), items);
+  writeJSON(path.join(WORK, 'photos.json'), photos);
+  writeJSON(path.join(WORK, 'status.json'), { ...status, message: notes.join(' · ') });
+  writeJSON(path.join(DATA, 'outcodes.json'), outcodeCache);
+  console.log(notes.join(' · '), `; ${photos.length} need plate reading`);
+}
+
+async function ebaySearch() {
   const token = await ebayToken();
   const H = { Authorization: `Bearer ${token}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_GB', 'Accept-Language': 'en-GB' };
   const home = await locate(CFG.home);
@@ -126,11 +149,7 @@ async function fetchPhase() {
     items.push(item);
     await sleep(150);
   }
-  writeJSON(path.join(WORK, 'items.json'), items);
-  writeJSON(path.join(WORK, 'photos.json'), photos);
-  writeJSON(path.join(WORK, 'status.json'), { ...status, message: `${items.length} matching bikes on eBay` });
-  writeJSON(path.join(DATA, 'outcodes.json'), outcodeCache);
-  console.log(`Kept ${items.length} listings; ${photos.length} need plate reading`);
+  return { items, photos };
 }
 
 // ---------- DVSA MOT History API (optional) ----------
@@ -152,7 +171,7 @@ async function notify(it, sc) {
     ...sc.reasons.slice(0, 3).map(([p, t]) => `${p >= 0 ? '+' : '−'} ${t}`)];
   await fetch(`https://ntfy.sh/${encodeURIComponent(env.NTFY_TOPIC)}`, {
     method: 'POST', body: lines.join('\n'),
-    headers: { Title: `${sc.score}/100 (fit ${sc.fit.score}, deal ${sc.deal.score}) ${it.title}`.slice(0, 120).replace(/[^\x20-\x7E]/g, ''), Click: it.url, Tags: 'motorcycle', Priority: sc.score >= 75 ? '4' : '3', ...(it.image ? { Attach: it.image } : {}) },
+    headers: { Title: `${sc.score}/100 (fit ${sc.fit.score}, deal ${sc.deal.score}) ${it.sourceName || 'eBay'}: ${it.title}`.slice(0, 120).replace(/[^\x20-\x7E]/g, ''), Click: it.url, Tags: 'motorcycle', Priority: sc.score >= 75 ? '4' : '3', ...(it.image ? { Attach: it.image } : {}) },
   }).catch(e => console.log('ntfy failed', e.message));
 }
 
@@ -164,6 +183,14 @@ async function buildPhase() {
   const prev = readJSON(path.join(DATA, 'listings.json'), { items: [] });
   if (status.status === 'needs-keys') { writeJSON(path.join(DATA, 'listings.json'), { ...status, items: prev.items || [] }); return; }
   let motCalls = 0;
+  // the same bike listed on several sites: keep one, note the others
+  const byKey = new Map();
+  for (const it of items) {
+    const k = it.reg || (it.modelKey && it.price && it.year ? `${it.modelKey}|${it.price}|${it.year}` : it.id);
+    const prevIt = byKey.get(k);
+    if (prevIt) { (prevIt.alsoOn ||= []).push({ source: it.sourceName || it.source, url: it.url }); it._dupe = true; } else byKey.set(k, it);
+  }
+  for (let i = items.length - 1; i >= 0; i--) if (items[i]._dupe) items.splice(i, 1);
   for (const it of items) {
     if (!it.reg && plates[it.id]) { it.reg = plates[it.id].reg; it.regSource = `photo (${Math.round(plates[it.id].confidence * 100)}% sure)`; }
     if (it.reg) {
