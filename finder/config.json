@@ -58,22 +58,24 @@
       {
         "key": "autotrader",
         "name": "AutoTrader",
-        "actor": "abotapi/autotrader",
+        "actor": "memo23/autotrader-cheerio",
         "maxItems": 100,
         "input": {
-          "mode": "search",
-          "channel": "bikes",
-          "postcode": "CO5 0SU",
-          "radius": 100,
-          "minPrice": 500,
-          "maxPrice": "{budget}",
-          "maxMileage": 60000,
-          "sortBy": "most_recent",
-          "maxPages": 5,
-          "maxListings": 100,
-          "fetchDetails": false
+          "startUrls": [
+            {
+              "url": "https://www.autotrader.co.uk/bike-search?postcode=CO5%200SU&radius=100&sort=relevance"
+            }
+          ],
+          "maxItems": 100,
+          "maxConcurrency": 3,
+          "minConcurrency": 1,
+          "maxRequestRetries": 10,
+          "includeListingDetails": false,
+          "compact": true,
+          "excludeEmptyFields": true
         },
-        "trustDistance": true
+        "trustDistance": true,
+        "maxChargeUsd": 1
       },
       {
         "key": "gumtree",
