@@ -57,7 +57,9 @@
   "ap-30aaf23db33d": "2026-12-21T17:29:49.701Z",
   "ap-93e281833f1c": "2026-12-21T17:29:49.701Z",
   "ap-713d05bf1823": "2026-12-21T17:29:49.701Z",
-  "ap-7b884e5924bc": "2026-12-21T17:29:49.701Z"
+  "ap-7b884e5924bc": "2026-12-21T17:29:49.701Z",
+  "ap-1e580f15415a": "2026-12-21T21:00:13.626Z",
+  "ap-fa2e74a856d6": "2026-12-21T21:00:13.627Z"
  },
  "mot": {},
  "apifyItems": {
@@ -3051,5 +3053,14 @@
  "apifyLastBySource": {
   "gumtree": "2026-12-21T17:28:57.175Z",
   "facebook": "2026-12-21T17:29:07.279Z"
+ },
+ "apifySourceStatus": {
+  "autotrader": {
+   "checkedAt": "2026-12-21T20:59:45.020Z",
+   "status": "FAILED",
+   "received": 0,
+   "kept": 0,
+   "error": "Could not load any results page (the requests failed), so nothing was collected. This is a connection problem, not an empty search. Please try again later."
+  }
  }
 }
