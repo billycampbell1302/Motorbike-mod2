@@ -4,9 +4,94 @@
   "maxPrice": 3500,
   "ebayCategory": "422",
   "notifyMin": 62,
-  "requirements": { "budget": 2500, "absRequired": true, "preferCc": 800, "maxInsGroup": 11 },
+  "requirements": {
+    "budget": 2500,
+    "absRequired": true,
+    "preferCc": 800,
+    "maxInsGroup": 11
+  },
   "searches": [
-    "suzuki v-strom 650", "suzuki dl650", "kawasaki versys 650", "honda deauville", "honda nc700x", "honda nc750x",
-    "bmw f650gs", "bmw f700gs", "honda transalp 700", "honda cbf1000", "suzuki bandit 1250", "honda cbf600", "yamaha tracer 700", "cfmoto 650"
-  ]
+    "suzuki v-strom 650",
+    "suzuki dl650",
+    "kawasaki versys 650",
+    "honda deauville",
+    "honda nc700x",
+    "honda nc750x",
+    "bmw f650gs",
+    "bmw f700gs",
+    "honda transalp 700",
+    "honda cbf1000",
+    "suzuki bandit 1250",
+    "honda cbf600",
+    "yamaha tracer 700",
+    "cfmoto 650"
+  ],
+  "apify": {
+    "everyHours": 24,
+    "maxChargeUsdPerRun": 0.06,
+    "keywords": [
+      "v-strom 650",
+      "dl650",
+      "versys 650",
+      "deauville 700",
+      "nc700x",
+      "nc750x",
+      "f650gs",
+      "f700gs",
+      "transalp 700",
+      "cbf1000"
+    ],
+    "sources": [
+      {
+        "key": "autotrader",
+        "name": "AutoTrader",
+        "actor": "abotapi/autotrader",
+        "maxItems": 50,
+        "input": {
+          "mode": "search",
+          "channel": "bikes",
+          "postcode": "CO5 0SU",
+          "radius": 100,
+          "minPrice": 800,
+          "maxPrice": "{budget}",
+          "maxMileage": 40000,
+          "sortBy": "most_recent",
+          "maxPages": 3,
+          "maxListings": 50,
+          "fetchDetails": false
+        }
+      },
+      {
+        "key": "gumtree",
+        "name": "Gumtree",
+        "actor": "datascrapers/gumtree-scraper",
+        "maxItems": 50,
+        "input": {
+          "searchQueries": "{keywords}",
+          "category": "cars-and-vehicles",
+          "subcategory": "motorbikes-scooters",
+          "location": "essex",
+          "extractListingDetails": false,
+          "maxItems": 50
+        }
+      },
+      {
+        "key": "facebook",
+        "name": "Facebook",
+        "actor": "blackfalcondata/facebook-marketplace-scraper",
+        "maxItems": 50,
+        "input": {
+          "query": "{keywords}",
+          "latitude": 51.8122,
+          "longitude": 0.7496,
+          "radiusKm": 100,
+          "minPrice": 800,
+          "maxPrice": "{budget}",
+          "maxResults": 50,
+          "incrementalMode": true,
+          "stateKey": "bike-finder"
+        }
+      }
+    ]
+  }
 }

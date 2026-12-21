@@ -223,7 +223,7 @@ table.cmp th{color:var(--mute);font-weight:600}
   <div class="card" id="alertsGuide"></div>
   <div class="card">
     <h2>Scanner status</h2>
-    <p class="small mute" style="margin-top:0">Runs every 3 hours on GitHub: searches eBay, reads your alert emails (AutoTrader, Gumtree, MCN), reads regs from adverts or photos, scores everything, and can ping your phone.</p>
+    <p class="small mute" style="margin-top:0">Runs every 3 hours on GitHub: searches eBay, sweeps AutoTrader, Gumtree and Facebook once a day via Apify, reads your alert emails, reads regs from adverts or photos, scores everything, and can ping your phone.</p>
     <div id="scanStatus" class="small"></div>
   </div>
 </section>
@@ -408,7 +408,7 @@ function mergedListing(it){ const b = getBikes()[it.id]; if(!b) return it;
   return { ...it, mot: b.mot || it.mot || null, abs: b.abs || it.abs, quote: b.quote || it.quote || null, reg: it.reg || b.reg || b.mot?.reg || null }; }
 function renderFinds(){
   const B = $('#findsBanner'), L = $('#finds');
-  if(!FINDS){ B.innerHTML = `<div class="banner">No scan results yet. Once eBay keys or the alerts Gmail are added, the scanner fills this every 3 hours from eBay, AutoTrader, Gumtree and MCN. See <b>Your wants › Set up alerts</b>.</div>`; L.innerHTML=''; return; }
+  if(!FINDS){ B.innerHTML = `<div class="banner">No scan results yet. Once the Apify token, eBay keys or the alerts Gmail are added, the scanner fills this from eBay, AutoTrader, Gumtree, Facebook and MCN. See <b>Your wants › Set up scanning</b>.</div>`; L.innerHTML=''; return; }
   B.innerHTML = FINDS.status==='needs-keys' ? `<div class="banner warn">${esc(FINDS.message)}</div>` : `<div class="mute small" style="margin:0 2px 10px">Last scan ${new Date(FINDS.updated).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})} · ${FINDS.items.length} bikes · <a href="#" id="reload">refresh</a></div>`;
   $('#reload')?.addEventListener('click', e=>{e.preventDefault(); loadFinds(true);});
   let items = (FINDS.items||[]).map(it=>{ const l = mergedListing(it); const rv = l.mot ? A.reviewMot(l.mot) : null; return { l, rv, sc: A.scoreListing(l, rv, REQ) }; });
@@ -569,8 +569,17 @@ function alertSearches(){
 function renderAlertsGuide(){
   const S = alertSearches(), maxP = REQ.budget, minP = 800, email = store.get('alertsEmail','');
   const rows = S.map(x=>`<tr><td><b>${esc(x.make)}</b> ${esc(x.model)}</td><td>${x.from}+</td><td><button class="btn" style="padding:5px 9px;font-size:12px" data-copy="${esc(x.kw)}">Copy “${esc(x.kw)}”</button></td></tr>`).join('');
-  $('#alertsGuide').innerHTML = `<h2>Set up alerts</h2>
-    <p class="small mute" style="margin-top:0">The scanner reads alert emails sent to a spare Gmail every 3 hours, then pulls out every bike and scores it. Set these up once.</p>
+  $('#alertsGuide').innerHTML = `<h2>Set up scanning</h2>
+    <h3>1 · Automatic sweep: AutoTrader, Gumtree, Facebook (Apify, free)</h3>
+    <p class="small mute" style="margin:0 0 6px">Once a day the scanner runs ready-made scrapers on Apify: AutoTrader bikes within 100 miles of Tiptree, £800–£${maxP.toLocaleString('en-GB')}, newest first; Gumtree and Facebook Marketplace for the models below. Capped to stay inside Apify's free $5 a month.</p>
+    <ol class="small" style="padding-left:18px;margin:0">
+      <li>Go to <b>apify.com</b> › <b>Sign up</b> › <b>Continue with GitHub</b> (free, no card).</li>
+      <li>In Apify: <b>Settings › API &amp; Integrations</b> › copy your <b>Personal API token</b>.</li>
+      <li>GitHub › <b>Motorbike-mod2</b> › Settings › Secrets and variables › Actions › <b>New repository secret</b>: name <b>APIFY_TOKEN</b>, paste the token.</li>
+      <li>Done. The first sweep runs on the next scan (or Actions › Bike Finder scan › <b>Run workflow</b>).</li>
+    </ol>
+    <h3>2 · Email alerts (backup, and the only way to get MCN)</h3>
+    <p class="small mute" style="margin-top:0">The scanner also reads alert emails sent to a spare Gmail every 3 hours, and pulls out every bike. Optional, but it catches anything the sweep misses.</p>
     <label>Your alerts Gmail (so these steps can show it)</label><input id="alertsEmail" placeholder="e.g. billy.bikealerts@gmail.com" value="${esc(email)}">
     <h3>The searches to save, on every site</h3>
     <p class="small mute" style="margin:0 0 6px">One saved search per bike. These are the models that fit you and can be found for about £${maxP.toLocaleString('en-GB')}, best first:</p>

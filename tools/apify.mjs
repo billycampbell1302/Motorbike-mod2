@@ -1,0 +1,127 @@
+// Apify sweep: runs ready-made scrapers for AutoTrader, Gumtree and Facebook Marketplace,
+// turns their results into Bike Finder listings. Needs the APIFY_TOKEN secret.
+// Which scrapers run, and their search inputs, live in finder/config.json -> "apify" (swap one there if it breaks).
+import { createHash } from 'node:crypto';
+import { identify, inferAbs, writeOffFrom, findRegs, extrasFrom, miles } from '../finder/analyse.js';
+
+const API = 'https://api.apify.com/v2';
+const hash = s => createHash('sha1').update(String(s)).digest('hex').slice(0, 12);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const get = (o, path) => path.split('.').reduce((a, p) => (a == null ? a : a[p]), o);
+const pick = (o, keys) => { for (const k of keys) { const v = get(o, k); if (v != null && v !== '' && !(Array.isArray(v) && !v.length)) return v; } return null; };
+const toNum = v => { if (v == null) return null; if (typeof v === 'number') return v; const m = String(v).replace(/,/g, '').match(/\d+(\.\d+)?/); return m ? Math.round(+m[0]) : null; };
+const fnum = v => { const n = parseFloat(v); return isFinite(n) ? n : null; };
+const imgUrl = v => typeof v === 'string' ? v : v?.url || v?.src || v?.href || null;
+
+// Fill {budget} / {keywords} placeholders in the configured inputs
+function fill(v, ctx) {
+  if (typeof v === 'string') { const m = v.match(/^\{(\w+)\}$/); return m && m[1] in ctx ? ctx[m[1]] : v; }
+  if (Array.isArray(v)) return v.map(x => fill(x, ctx));
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x, ctx)]));
+  return v;
+}
+
+async function call(path, token, opts = {}) {
+  const r = await fetch(API + path, { ...opts, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
+  const t = await r.text();
+  if (!r.ok) throw new Error(`${r.status} ${t.slice(0, 200)}`);
+  return t ? JSON.parse(t) : null;
+}
+
+async function runActor(src, input, token, cap) {
+  const qs = new URLSearchParams({ maxItems: String(src.maxItems || 80), maxTotalChargeUsd: String(cap) });
+  const run = (await call(`/acts/${src.actor.replace('/', '~')}/runs?${qs}`, token, { method: 'POST', body: JSON.stringify(input) })).data;
+  const t0 = Date.now();
+  let st = run;
+  while (!['SUCCEEDED', 'FAILED', 'ABORTED', 'TIMED-OUT'].includes(st.status)) {
+    if (Date.now() - t0 > 14 * 60e3) { await call(`/actor-runs/${run.id}/abort`, token, { method: 'POST' }).catch(() => {}); throw new Error('took too long – aborted'); }
+    await sleep(10e3);
+    st = (await call(`/actor-runs/${run.id}`, token)).data;
+  }
+  // even a failed/aborted run may have saved some results (e.g. hit the spending cap) – keep them
+  const items = await call(`/datasets/${st.defaultDatasetId}/items?clean=1&limit=${src.maxItems || 80}`, token).catch(() => []);
+  return { items: items || [], status: st.status, cost: st.usageTotalUsd ?? st.chargedEventCounts ?? null };
+}
+
+// Turn any scraper's record into a Bike Finder listing (field names differ between scrapers)
+export function normalise(r, src) {
+  const title = String(pick(r, ['title', 'name', 'heading', 'vehicle.title', 'subTitle']) || '').trim();
+  const desc = String(pick(r, ['description', 'subTitle', 'summary', 'attributes']) || '');
+  const text = `${title} ${desc} ${pick(r, ['subTitle']) || ''}`;
+  const url = pick(r, ['url', 'link', 'listingUrl', 'portalUrl', 'adUrl']);
+  if (!title || !url) return null;
+  const imgsRaw = pick(r, ['images', 'galleryUrls', 'imageUrls', 'photos', 'galleryImages']) || [];
+  const images = (Array.isArray(imgsRaw) ? imgsRaw : [imgsRaw]).map(imgUrl).filter(Boolean);
+  const one = imgUrl(pick(r, ['imageUrl', 'primaryImageUrl', 'image', 'thumbnail', 'mainImage']));
+  if (one && !images.includes(one)) images.unshift(one);
+  let year = toNum(pick(r, ['year', 'registrationYear', 'manufactureYear', 'vehicle.year']));
+  if (!year || year < 1980 || year > 2030) year = toNum((text.match(/\b(19[89]\d|20[0-2]\d)\b/) || [])[1]);
+  let mileage = toNum(pick(r, ['mileage', 'odometer', 'vehicle.mileage', 'specs.mileage']));
+  if (mileage == null) { const k = text.match(/\b(\d{1,3}(?:\.\d)?)\s?k\s*(?:miles|mi\b)/i); const m = text.match(/(\d{1,3}(?:,\d{3})+|\d{3,6})\s*miles(?!\s*(away|from))/i); mileage = k ? Math.round(parseFloat(k[1]) * 1000) : m ? toNum(m[1]) : null; }
+  const model = identify(text);
+  const regs = findRegs(text);
+  const sellerRaw = String(pick(r, ['sellerType', 'seller.type', 'seller.sellerType', 'dealer.name']) || '');
+  return {
+    id: 'ap-' + hash(String(url).split(/[?#]/)[0]),
+    source: src.key, sourceName: src.name, url,
+    title: title.slice(0, 140), price: toNum(pick(r, ['priceValue', 'price.value', 'price.amount', 'price', 'priceFormatted', 'priceText'])),
+    priceKind: 'fixed', image: images[0] || null, images: images.slice(0, 8),
+    location: String(pick(r, ['vehicleLocation', 'locationText', 'location', 'city', 'area', 'town', 'dealer.town']) || '').slice(0, 80),
+    lat: fnum(pick(r, ['latitude', 'lat', 'location.latitude'])), lon: fnum(pick(r, ['longitude', 'lng', 'lon', 'location.longitude'])),
+    distance: toNum(pick(r, ['distanceMiles', 'distance'])),
+    year, mileage, modelKey: model?.key || null, abs: inferAbs(text, model, year), writeOff: writeOffFrom(text),
+    seller: /trade|business|dealer/i.test(sellerRaw) ? 'dealer' : 'private', sellerName: String(pick(r, ['sellerName', 'seller.name', 'dealer.name']) || ''),
+    listed: pick(r, ['publishedAt', 'postedAt', 'datePosted', 'createdAt', 'listedAt']) || null,
+    reg: regs[0] || null, regSource: regs[0] ? 'advert text' : null, desc: desc.slice(0, 1200), extras: extrasFrom(text),
+  };
+}
+
+// place name -> lat/lon (postcodes.io, free), cached
+async function placeLatLon(name, cache) {
+  const q = String(name || '').split(',')[0].trim();
+  if (!q) return null;
+  if (cache[q] !== undefined) return cache[q];
+  try {
+    const r = await fetch(`https://api.postcodes.io/places?q=${encodeURIComponent(q)}&limit=1`);
+    const j = await r.json();
+    const p = j?.result?.[0];
+    cache[q] = p ? { lat: p.latitude, lon: p.longitude } : null;
+  } catch { cache[q] = null; }
+  return cache[q];
+}
+
+export async function sweep(state, cfg, home, env = process.env) {
+  const A = cfg.apify;
+  state.apifyItems ||= {}; state.placeCache ||= {};
+  if (!env.APIFY_TOKEN || !A?.sources?.length) return { items: Object.values(state.apifyItems), note: null };
+  const due = !state.apifyLast || (Date.now() - new Date(state.apifyLast)) >= (A.everyHours || 12) * 36e5;
+  const notes = [];
+  if (due) {
+    const ctx = { budget: cfg.requirements?.budget || 2500, keywords: A.keywords || [] };
+    const results = await Promise.allSettled(A.sources.filter(s => s.enabled !== false).map(async src => {
+      const input = fill(src.input, ctx);
+      const r = await runActor(src, input, env.APIFY_TOKEN, A.maxChargeUsdPerRun || 0.3);
+      let kept = 0;
+      for (const raw of r.items) {
+        const it = normalise(raw, src);
+        if (!it || !it.modelKey) continue;                       // not a bike on your list
+        if (it.price && it.price > ctx.budget * 1.3) continue;    // way over budget
+        const prev = state.apifyItems[it.id];
+        state.apifyItems[it.id] = { ...it, firstSeen: prev?.firstSeen || new Date().toISOString(), lastSeen: new Date().toISOString() };
+        kept++;
+      }
+      return `${src.name}: ${kept} kept of ${r.items.length} (${r.status.toLowerCase()})`;
+    }));
+    results.forEach((r, i) => notes.push(r.status === 'fulfilled' ? r.value : `${A.sources[i].name} failed: ${String(r.reason?.message || r.reason).slice(0, 90)}`));
+    state.apifyLast = new Date().toISOString();
+  } else notes.push(`Apify next sweep in ${Math.ceil(((A.everyHours || 12) * 36e5 - (Date.now() - new Date(state.apifyLast))) / 36e5)}h`);
+  // distances for anything that doesn't have one
+  for (const it of Object.values(state.apifyItems)) {
+    if (it.distance != null || !home) continue;
+    let ll = it.lat != null && it.lon != null ? { lat: it.lat, lon: it.lon } : await placeLatLon(it.location, state.placeCache);
+    if (ll) it.distance = Math.round(miles(home, ll));
+  }
+  // forget listings not seen for 21 days (sold / removed)
+  for (const [id, it] of Object.entries(state.apifyItems)) if (Date.now() - new Date(it.lastSeen) > 21 * 864e5) delete state.apifyItems[id];
+  return { items: Object.values(state.apifyItems), note: notes.join('; ') };
+}

@@ -6,10 +6,12 @@
 //   EBAY_CLIENT_ID, EBAY_CLIENT_SECRET          (required for eBay)
 //   MOT_CLIENT_ID, MOT_CLIENT_SECRET, MOT_API_KEY, MOT_TOKEN_URL, [MOT_SCOPE]   (optional, DVSA MOT History API)
 //   NTFY_TOPIC                                   (optional, push alerts via the free ntfy app)
+//   APIFY_TOKEN                                  (optional, Apify sweep of AutoTrader/Gumtree/Facebook – see config.json)
 //   ALERTS_EMAIL, ALERTS_APP_PASSWORD            (optional, spare Gmail that receives AutoTrader/Gumtree/MCN alert emails)
 import fs from 'node:fs';
 import path from 'node:path';
 import { readAlerts } from './email-alerts.mjs';
+import { sweep } from './apify.mjs';
 import { MODELS, extrasFrom, identify, inferAbs, writeOffFrom, findRegs, fromMotApi, reviewMot, scoreListing, miles } from '../finder/analyse.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -62,24 +64,31 @@ const WHOLE = /\b(mot|miles|v5|logbook|hpi|ride away|abs|registered|clean|reg)\b
 
 async function fetchPhase() {
   const status = { updated: new Date().toISOString(), status: 'ok', message: '' };
-  const hasEbay = env.EBAY_CLIENT_ID && env.EBAY_CLIENT_SECRET, hasMail = env.ALERTS_EMAIL && env.ALERTS_APP_PASSWORD;
-  if (!hasEbay && !hasMail) {
+  const hasEbay = env.EBAY_CLIENT_ID && env.EBAY_CLIENT_SECRET, hasMail = env.ALERTS_EMAIL && env.ALERTS_APP_PASSWORD, hasApify = !!env.APIFY_TOKEN;
+  if (!hasEbay && !hasMail && !hasApify) {
     writeJSON(path.join(WORK, 'items.json'), []); writeJSON(path.join(WORK, 'photos.json'), []);
-    writeJSON(path.join(WORK, 'status.json'), { ...status, status: 'needs-keys', message: 'Add eBay keys and/or the alerts Gmail to start scanning (see "Set up alerts" in Your wants).' });
+    writeJSON(path.join(WORK, 'status.json'), { ...status, status: 'needs-keys', message: 'Add eBay keys, the Apify token and/or the alerts Gmail to start scanning (see "Set up alerts" in Your wants).' });
     console.log('No eBay keys or alert inbox – skipping.'); return;
   }
   const notes = [];
   const items = [], photos = [];
   if (hasEbay) { try { const r = await ebaySearch(); items.push(...r.items); photos.push(...r.photos); notes.push(`${r.items.length} on eBay`); } catch (e) { console.log('eBay failed:', e.message); notes.push('eBay failed: ' + e.message.slice(0, 80)); } }
+  const state = readJSON(path.join(DATA, 'state.json'), { notified: {}, mot: {} });
+  if (hasApify) {
+    try {
+      const r = await sweep(state, CFG, await locate(CFG.home));
+      for (const it of r.items) { items.push(it); if (!it.reg && it.images?.length) photos.push({ id: it.id, urls: it.images.slice(0, 4) }); }
+      notes.push(`${r.items.length} from AutoTrader/Gumtree/Facebook (${r.note})`);
+    } catch (e) { console.log('Apify failed:', e.message); notes.push('Apify failed: ' + e.message.slice(0, 80)); }
+  }
   if (hasMail) {
-    const state = readJSON(path.join(DATA, 'state.json'), { notified: {}, mot: {} });
     try {
       const r = await readAlerts(state);
       for (const it of r.items) { const loc = !it.distance && it.outcode ? await locate(it.outcode) : null; items.push(it); if (!it.reg && it.images?.length) photos.push({ id: it.id, urls: it.images.slice(0, 3) }); }
       notes.push(`${r.items.length} from email alerts (${r.note})`);
-      writeJSON(path.join(DATA, 'state.json'), state);
     } catch (e) { console.log('Email alerts failed:', e.message); notes.push('Email alerts failed: ' + e.message.slice(0, 80)); }
   }
+  writeJSON(path.join(DATA, 'state.json'), state);
   writeJSON(path.join(WORK, 'items.json'), items);
   writeJSON(path.join(WORK, 'photos.json'), photos);
   writeJSON(path.join(WORK, 'status.json'), { ...status, message: notes.join(' · ') });
