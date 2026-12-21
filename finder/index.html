@@ -123,7 +123,7 @@ table.cmp th{color:var(--mute);font-weight:600}
 <body>
 <header class="top">
   <div class="logo">BF</div>
-  <div><h1>Bike Finder</h1><small id="sub">Check any bike against what you want</small></div>
+  <div><h1>Bike Finder</h1><small id="sub">Check any bike against what you want · <span id="buildLabel">v2026.12.21.02</span></small></div>
 </header>
 
 <main>
@@ -231,6 +231,12 @@ table.cmp th{color:var(--mute);font-weight:600}
     <p class="small mute">Price guides and insurance groups are rough guides, not quotes. Always get an insurance quote with the reg and check the bike in person.</p>
   </div>
   <div class="card" id="alertsGuide"></div>
+  <div class="card" id="appUpdates">
+    <h2>App version & updates</h2>
+    <p class="small mute" style="margin:0 0 8px">Installed version: <b id="buildVersion">2026.12.21.02</b></p>
+    <p class="small" id="updateStatus" aria-live="polite">Check whether a newer version is available.</p>
+    <button class="btn pri wide" id="checkUpdates">Check for updates</button>
+  </div>
   <div class="card">
     <h2>Scanner status</h2>
     <p class="small mute" style="margin-top:0">Runs every 3 hours on GitHub: searches eBay, sweeps Gumtree and Facebook via Apify when configured, reads your alert emails, scores listings and can ping your phone. Auto Trader adverts can be added manually from the Check tab; they are saved on this device and never scraped.</p>
@@ -247,7 +253,8 @@ table.cmp th{color:var(--mute);font-weight:600}
 </nav>
 
 <script type="module">
-import * as A from './analyse.js';
+const BUILD_VERSION = '2026.12.21.02';
+const A = await import(`./analyse.js?v=${BUILD_VERSION}`);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = { get(k,d){ try{ const v = localStorage.getItem('bf.'+k); return v ? JSON.parse(v) : d; }catch{ return d; } }, set(k,v){ try{ localStorage.setItem('bf.'+k, JSON.stringify(v)); }catch{} } };
@@ -261,6 +268,33 @@ function getBikes(){ let b = store.get('bikes', null);
     store.set('bikes', b); }
   return b; }
 function setBike(id, patch){ const b = getBikes(); b[id] = { ...(b[id]||{}), ...patch }; store.set('bikes', b); }
+
+// ---------- app version and in-app updates ----------
+const BUILD_NUMBER = 2026122102;
+let latestBuild = null;
+async function checkForUpdates(showMessage=true){
+  const btn = $('#checkUpdates'), status = $('#updateStatus');
+  if(btn) { btn.disabled = true; btn.textContent = 'Checking…'; }
+  try{
+    const r = await fetch(`./build.json?check=${Date.now()}`, { cache:'no-store' });
+    if(!r.ok) throw new Error(`Version check returned ${r.status}`);
+    const remote = await r.json(); latestBuild = remote;
+    if(Number(remote.build) > BUILD_NUMBER){
+      status.textContent = `Update available: v${remote.version}. Tap Update now to load it.`;
+      btn.textContent = 'Update now'; btn.disabled = false;
+      btn.onclick = () => { const u = new URL(location.href); u.searchParams.set('update', String(remote.build)); location.replace(u.href); };
+    } else {
+      status.textContent = `You're up to date · v${BUILD_VERSION}`;
+      btn.textContent = 'Check for updates'; btn.disabled = false;
+      btn.onclick = () => checkForUpdates(true);
+      if(showMessage) toast('App is up to date');
+    }
+  }catch(err){
+    status.textContent = `Couldn't check for updates. Check your connection and try again. (${String(err.message||err).slice(0,100)})`;
+    if(btn){ btn.textContent='Try again'; btn.disabled=false; btn.onclick=()=>checkForUpdates(true); }
+  }
+}
+$('#checkUpdates').onclick = () => checkForUpdates(true);
 
 // ---------- tabs ----------
 function show(v){ for(const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.v===v);
