@@ -34,7 +34,7 @@ jobs:
       MOT_SCOPE: ${{ secrets.MOT_SCOPE }}
       NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
       APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
-      APIFY_FORCE: ${{ inputs.force_apify }}
+      APIFY_FORCE: ${{ github.event_name == 'push' || inputs.force_apify }}
       ALERTS_EMAIL: ${{ secrets.ALERTS_EMAIL }}
       ALERTS_APP_PASSWORD: ${{ secrets.ALERTS_APP_PASSWORD }}
     steps:
