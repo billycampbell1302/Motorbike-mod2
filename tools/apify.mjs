@@ -82,7 +82,7 @@ export function normalise(r, src) {
     priceKind: 'fixed', image: images[0] || null, images: images.slice(0, 8),
     location: String(pick(r, ['vehicleLocation', 'locationText', 'location', 'city', 'area', 'town', 'dealer.town']) || '').slice(0, 80),
     lat: fnum(pick(r, ['latitude', 'lat', 'location.latitude'])), lon: fnum(pick(r, ['longitude', 'lng', 'lon', 'location.longitude'])),
-    distance: toNum(pick(r, ['distanceMiles', 'distance'])),
+    distance: src.trustDistance ? toNum(pick(r, ['distanceMiles', 'distance'])) : null, // only AutoTrader measures from Tiptree
     year, mileage, modelKey: model?.key || null, abs: inferAbs(text, model, year), writeOff: writeOffFrom(text),
     seller: /trade|business|dealer/i.test(sellerRaw) ? 'dealer' : 'private', sellerName: String(pick(r, ['sellerName', 'seller_name', 'seller.name', 'dealer.name']) || ''),
     listed: pick(r, ['publishedAt', 'postedAt', 'datePosted', 'createdAt', 'listedAt']) || null,
@@ -141,7 +141,8 @@ export async function sweep(state, cfg, home, env = process.env) {
   if (!dueSrc.length) notes.push('Apify sweep already done today');
   // distances for anything that doesn't have one
   for (const it of Object.values(state.apifyItems)) {
-    if (it.distance != null || !home) continue;
+    if (!home || it.distanceCalc || (it.distance != null && it.source === 'autotrader')) continue;
+    it.distance = null; it.distanceCalc = true;
     let ll = it.lat != null && it.lon != null ? { lat: it.lat, lon: it.lon } : await placeLatLon(it.location, state.placeCache);
     if (ll) it.distance = Math.round(miles(home, ll));
   }

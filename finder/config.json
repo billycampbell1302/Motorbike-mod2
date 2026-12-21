@@ -58,7 +58,8 @@
           "maxPages": 3,
           "maxListings": 50,
           "fetchDetails": false
-        }
+        },
+        "trustDistance": true
       },
       {
         "key": "gumtree",
