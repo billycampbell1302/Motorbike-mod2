@@ -53,36 +53,36 @@ async function runActor(src, input, token) {
 
 // Turn any scraper's record into a Bike Finder listing (field names differ between scrapers)
 export function normalise(r, src) {
-  const urlRaw = String(pick(r, ['url', 'link', 'listingUrl', 'portalUrl', 'adUrl']) || '');
+  const urlRaw = String(pick(r, ['url', 'link', 'listingUrl', 'portalUrl', 'adUrl', 'autotraderWebsiteLink', 'item.autotraderWebsiteLink']) || '');
   // some scrapers only return the link – the advert title is in the Gumtree URL slug
   const slug = (urlRaw.match(/\/p\/[^/]+\/([^/?#]+)\/\d+/) || [])[1];
-  const title = String(pick(r, ['title', 'name', 'heading', 'vehicle.title', 'subTitle']) || (slug ? slug.replace(/[-.]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : '')).trim();
+  const title = String(pick(r, ['title', 'name', 'heading', 'vehicle.title', 'subTitle', 'subtitle']) || (slug ? slug.replace(/[-.]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : '')).trim();
   const attrs = Array.isArray(r.attributes) ? r.attributes : [];
   const attr = re => { const a = attrs.find(x => re.test(String(x?.key || x?.name || ''))); return a ? a.value : null; };
   const descRaw = pick(r, ['description', 'subTitle', 'summary']);
   const desc = (typeof descRaw === 'string' ? descRaw : '') + (attrs.length ? ' ' + attrs.map(a => `${a?.name || a?.key}: ${a?.value}${a?.unit ? ' ' + a.unit : ''}`).join(', ') : '');
   const text = `${title} ${desc} ${pick(r, ['subTitle']) || ''}`;
-  const url = pick(r, ['url', 'link', 'listingUrl', 'portalUrl', 'adUrl']);
+  const url = pick(r, ['url', 'link', 'listingUrl', 'portalUrl', 'adUrl', 'autotraderWebsiteLink', 'item.autotraderWebsiteLink']);
   if (!title || !url) return null;
-  const imgsRaw = pick(r, ['images', 'galleryUrls', 'imageUrls', 'photos', 'galleryImages']) || [];
+  const imgsRaw = pick(r, ['images', 'galleryUrls', 'imageUrls', 'photos', 'galleryImages', 'media.galleryUrls']) || [];
   const images = (Array.isArray(imgsRaw) ? imgsRaw : [imgsRaw]).map(imgUrl).filter(Boolean);
-  const one = imgUrl(pick(r, ['imageUrl', 'primaryImageUrl', 'image', 'thumbnail', 'mainImage']));
+  const one = imgUrl(pick(r, ['imageUrl', 'primaryImageUrl', 'image', 'thumbnail', 'mainImage', 'generationImageUri']));
   if (one && !images.includes(one)) images.unshift(one);
   let year = toNum(pick(r, ['year', 'registrationYear', 'manufactureYear', 'vehicle.year']) ?? attr(/registration_year|^year/i));
   if (!year || year < 1980 || year > 2030) year = toNum((text.match(/\b(19[89]\d|20[0-2]\d)\b/) || [])[1]);
-  const mStruct = toNum(pick(r, ['mileage', 'odometer', 'vehicle.mileage', 'specs.mileage']) ?? attr(/mileage/i));
+  const mStruct = toNum(pick(r, ['mileage.value', 'odometer.value', 'mileage', 'odometer', 'vehicle.mileage', 'specs.mileage']) ?? attr(/mileage/i));
   const mileage = mStruct ?? mileageFrom(title, desc);
   const model = identify(text);
   const regs = findRegs(text);
-  const sellerRaw = String(pick(r, ['sellerType', 'seller_type', 'seller.type', 'seller.sellerType', 'dealer.name']) || '') + (r.is_trade ? ' trade' : '');
+  const sellerRaw = String(pick(r, ['sellerType', 'seller_type', 'seller.type', 'seller.sellerType', 'dealer.type', 'dealer.name']) || '') + (r.is_trade ? ' trade' : '');
   return {
     id: 'ap-' + hash(String(url).split(/[?#]/)[0]),
     source: src.key, sourceName: src.name, url,
-    title: title.slice(0, 140), price: toNum(pick(r, ['priceValue', 'price.value', 'price.amount', 'price', 'priceFormatted', 'priceText'])),
+    title: title.slice(0, 140), price: toNum(pick(r, ['priceValue', 'price.value', 'price.amount', 'price', 'pricing.mainPrice', 'pricing.price', 'priceFormatted', 'priceText'])),
     priceKind: 'fixed', image: images[0] || null, images: images.slice(0, 8),
-    location: String(pick(r, ['vehicleLocation', 'locationText', 'location', 'city', 'area', 'town', 'dealer.town']) || '').slice(0, 80),
-    lat: fnum(pick(r, ['latitude', 'lat', 'location.latitude'])), lon: fnum(pick(r, ['longitude', 'lng', 'lon', 'location.longitude'])),
-    distance: src.trustDistance ? toNum(pick(r, ['distanceMiles', 'distance'])) : null, // only AutoTrader measures from Tiptree
+    location: String(pick(r, ['vehicleLocation', 'locationText', 'location', 'city', 'area', 'town', 'sellerTown', 'dealer.town', 'dealer.location.town']) || '').slice(0, 80),
+    lat: fnum(pick(r, ['latitude', 'lat', 'location.latitude', 'dealer.location.latitude'])), lon: fnum(pick(r, ['longitude', 'lng', 'lon', 'location.longitude', 'dealer.location.longitude'])),
+    distance: src.trustDistance ? toNum(pick(r, ['distanceMiles', 'distance', 'dealer.location.distance.value'])) : null, // AutoTrader-provided distance
     year, mileage, mileageStructured: mStruct != null, modelKey: model?.key || null, abs: inferAbs(text, model, year), writeOff: writeOffFrom(text),
     seller: /trade|business|dealer/i.test(sellerRaw) ? 'dealer' : 'private', sellerName: String(pick(r, ['sellerName', 'seller_name', 'seller.name', 'dealer.name']) || ''),
     listed: pick(r, ['publishedAt', 'postedAt', 'datePosted', 'createdAt', 'listedAt']) || null,
