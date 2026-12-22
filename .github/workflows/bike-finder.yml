@@ -44,6 +44,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Validate Cloudflare Worker syntax
+        run: node --input-type=module --check < cloudflare/ebay-notifications/worker.js
       - name: Install scanner tools
         run: npm install --prefix tools --no-audit --no-fund --silent
       - name: Search eBay, Apify sweep and alert emails
