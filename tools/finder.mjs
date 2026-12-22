@@ -59,7 +59,7 @@ async function ebayToken() {
   });
   return j.access_token;
 }
-const PARTS = /\b(breaking|spares?|parts? only|for parts|wheel|rim|fairing|seat|screen|exhaust|silencer|mirror|tank|engine only|loom|forks?|shock|caliper|radiator|bracket|panel|manual|keys?|pannier rack|panniers?|top ?boxes?|storage boxes?|luggage|side cases?|tank bags?|tail bags?|crash bars?|covers?|phone holders?|mounts?)\b/i;
+const PARTS = /\b(breaking|spares?|parts? only|for parts|wheel|rim|fairing|seat|screen|exhaust|silencer|mirror|tank|engine only|loom|forks?|shock|caliper|radiator|bracket|panel|manual|keys?|pannier rack|panniers?|top ?boxes?|storage boxes?|luggage|side cases?|tank bags?|tail bags?|crash bars?|covers?|phone holders?|mounts?|engine|gearbox)\b/i;
 const WHOLE = /\b(mot|miles|v5|logbook|hpi|ride away|abs|registered|clean|reg)\b/i;
 
 async function fetchPhase() {
