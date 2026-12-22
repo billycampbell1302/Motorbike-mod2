@@ -1,8 +1,8 @@
 {
-  "name": "Mod 2 Ride – Ipswich",
-  "short_name": "Mod 2 Ride",
-  "description": "Practise the Ipswich Mod 2 motorcycle test routes in Street View with junction checks, speed limits and examiner directions.",
-  "start_url": "./?source=homescreen",
+  "name": "Motorbike Marketplace Finder",
+  "short_name": "Bike Finder",
+  "description": "Find, compare and assess used motorbikes across UK marketplaces.",
+  "start_url": "./finder/?source=homescreen",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
