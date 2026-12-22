@@ -1,36 +1,32 @@
-# Ipswich Mod 2 Ride
+# Motorbike Marketplace Finder
 
-Virtual Street View ride of sample Ipswich motorcycle Module 2 test routes, with speed limits and mirror/lifesaver prompts.
+A UK-focused motorbike discovery and buying-intelligence app. Find, filter, compare and shortlist used bikes across marketplace sources, then assess advert details and MOT history before contacting a seller.
 
-Open: https://billycampbell1302.github.io/Motorbike-mod2/
+**Open the app:** https://billycampbell1302.github.io/Motorbike-mod2/
 
-Routes are unofficial. Speed limits from OpenStreetMap; always read the real signs.
+## Core features
+- Marketplace discovery and scanner diagnostics.
+- Search, filters, newest listings and duplicate handling.
+- Bike fit, deal and condition scoring.
+- MOT history review from a GOV.UK PDF or pasted text.
+- ABS status checks, with unknown status clearly treated as unconfirmed.
+- Shortlists, saved searches, seller-message drafts and alerts.
 
-## Bike Finder (`/finder/`)
+## Current discovery settings
+- Search centre: CO5; maximum radius: 100 miles.
+- Budget: £500–£2,500.
+- Known prices above £2,500 and known distances beyond 100 miles are excluded.
+- Unknown price/location details are flagged for manual checking rather than silently treated as confirmed.
+- ABS is a key requirement; an advert that does not confirm ABS must not be presented as ABS-confirmed.
+- Seller messages are drafted for review. The app does not send messages automatically.
 
-https://billycampbell1302.github.io/Motorbike-mod2/finder/
+## Marketplace sources
+- eBay scanning runs every three hours when `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET` are configured.
+- Apify marketplace sweeps can run when `APIFY_TOKEN` is configured and the selected actors have available free usage.
+- Auto Trader automated scraping is paused because the previous source returned HTTP 403 and replacement actors incur charges. Manual advert import remains available in the app.
+- Optional notifications and MOT API integration are configured through repository Actions secrets. See the scanner workflow for the exact secret names.
 
-- **Check a bike:** upload the gov.uk MOT history PDF (or paste the text). It's read on your phone and reviewed for clocking, gaps, fails, repeat advisories and MOT left, then scored.
-- **Scores:** *Fits you* (your requirements, editable under "Your wants"), *Deal & condition*, and *Overall*.
-- **eBay finds:** `.github/workflows/bike-finder.yml` runs every 3 hours. It needs repo secrets `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET`. Optional: `NTFY_TOPIC` for push alerts, and `MOT_CLIENT_ID` / `MOT_CLIENT_SECRET` / `MOT_API_KEY` / `MOT_TOKEN_URL` for automatic MOT lookups.
-- Search list, price range and alert threshold are in `finder/config.json`.
+## Development
+The marketplace app lives in `finder/`. Scanner automation lives in `.github/workflows/bike-finder.yml` and `tools/`.
 
-
-### Bike Finder discovery settings
-
-- Search centre: CO5, maximum 100 miles. Known distances beyond 100 miles are excluded; listings without a reliable location remain visible and are labelled distance unknown.
-- Discovery budget: £500–£2,500. Unknown prices remain visible for manual checking; known prices above £2,500 are excluded.
-- ABS: unknown/likely adverts remain visible as potential matches. Explicit non-ABS bikes are excluded from the automatic shortlist when ABS is required. Verify ABS physically before purchase.
-- Apify marketplace sweeps run every 12 hours; eBay runs every three hours when the EBAY_CLIENT_ID and EBAY_CLIENT_SECRET secrets are configured.
-- Seller messages are generated per advert. The app copies the draft and opens the advert; you review and send it manually. No automatic sending is performed.
-- Scanner diagnostics record source success, result counts and failure messages. AutoTrader currently has a known HTTP 403 connection issue.
-
-
-### Auto Trader source
-
-Auto Trader scraping is currently paused in the automated scan to keep the finder free. The previous scraper returned HTTP 403, and replacement Apify actors charge per result. No paid actor is enabled. You can still search Auto Trader directly: https://www.autotrader.co.uk/bikes
-
-
-### Manual Auto Trader advert import
-
-Auto Trader is deliberately excluded from automated scraping. In the Bike Finder, open **Check → Import an Auto Trader advert**, paste the advert URL, then enter the title, asking price, mileage, ABS status, distance and any other details visible on the advert. Add the MOT history PDF if available, choose **Check this bike**, then **＋ Shortlist**. The advert is saved locally on that device and also appears under **Finds → AutoTrader**. The app does not fetch Auto Trader pages, use a scraper, or incur an Auto Trader scraping charge. Local imports are stored in browser storage, so they do not automatically sync to another device or browser.
+The root URL opens the marketplace app directly. The former Mod 2 route simulator, route data, examiner audio and their build workflows have been retired from the active project.
