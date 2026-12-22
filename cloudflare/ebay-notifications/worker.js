@@ -94,29 +94,6 @@ async function verifyEbayNotification(payload, signatureHeader, env) {
   return crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, signature, message);
 }
 
-async function dispatchDeletion(payload, env) {
-  const repo = env.GITHUB_REPOSITORY || "billycampbell1302/Motorbike-mod2";
-  const response = await fetch("https://api.github.com/repos/" + repo + "/dispatches", {
-    method: "POST",
-    headers: {
-      authorization: "Bearer " + env.GITHUB_TOKEN,
-      accept: "application/vnd.github+json",
-      "content-type": "application/json",
-      "x-github-api-version": "2022-11-28",
-      "user-agent": "MotoScout-eBay-Deletion-Webhook"
-    },
-    body: JSON.stringify({
-      event_type: "ebay_account_deletion",
-      client_payload: {
-        username: payload.notification.data.username || "",
-        userId: payload.notification.data.userId || "",
-        notificationId: payload.notification.notificationId || ""
-      }
-    })
-  });
-  if (!response.ok) throw new Error("GitHub dispatch failed: " + response.status);
-}
-
 async function removeSellerData(payload, env) {
   if (!env.MOTOSCOUT_DATA) throw new Error("KV binding MOTOSCOUT_DATA is missing");
   const username = String(payload.notification?.data?.username || "").trim().toLowerCase();
@@ -154,6 +131,9 @@ export default {
       if (request.method === "GET" && (url.pathname === "/api/listings" || url.pathname === "/api/state")) {
         if (!env.MOTOSCOUT_DATA) return new Response(JSON.stringify({ error: "Storage is not configured" }), { status: 503, headers: { ...cors, "content-type": "application/json" } });
         const key = url.pathname.endsWith("/state") ? "state" : "listings";
+        if (key === "state" && (!env.MOTOSCOUT_SYNC_TOKEN || request.headers.get("authorization") !== "Bearer " + env.MOTOSCOUT_SYNC_TOKEN)) {
+          return new Response(JSON.stringify({ error: "Unauthorised" }), { status: 401, headers: { ...cors, "content-type": "application/json" } });
+        }
         const value = await env.MOTOSCOUT_DATA.get(key, "json");
         return new Response(JSON.stringify(value || (key === "state" ? { notified: {}, mot: {} } : { status: "empty", count: 0, items: [] })), { headers: { ...cors, "content-type": "application/json; charset=utf-8" } });
       }
