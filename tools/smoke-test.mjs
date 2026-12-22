@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const html = readFileSync('finder/index.html', 'utf8');
+const appScript = html.match(/<script type="module">([\\s\\S]*?)<\\/script>/);
+assert.ok(appScript, 'Finder page must contain its application module');
+assert.match(html, /<section id="v-finds">/, 'Discover must be the default screen');
+assert.match(html, /<section id="v-check" hidden>/, 'Manual bike check must not be the landing screen');
+assert.match(html, /distance == null \\|\\| x\\.l\\.distance <= 100/, 'Known listings outside the 100-mile radius must be filtered');
+assert.match(html, /navigator\\.serviceWorker\\.register/, 'The app must register its offline service worker');
+
+for (const path of ['finder/manifest.webmanifest', 'manifest.webmanifest', 'finder/build.json', 'finder/config.json']) {
+  JSON.parse(readFileSync(path, 'utf8'));
+}
+const manifest = JSON.parse(readFileSync('finder/manifest.webmanifest', 'utf8'));
+assert.equal(manifest.name, 'MotoScout');
+for (const icon of manifest.icons) {
+  assert.ok(existsSync(resolve('finder', icon.src)), `Missing PWA icon: ${icon.src}`);
+}
+const build = JSON.parse(readFileSync('finder/build.json', 'utf8'));
+assert.equal(String(build.build), '2026122201');
+assert.match(html, new RegExp(build.version.replaceAll('.', '\\\\.')));
+console.log('MotoScout smoke checks passed.');
