@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readAlerts } from './email-alerts.mjs';
 import { sweep } from './apify.mjs';
-import { MODELS, extrasFrom, identify, inferAbs, writeOffFrom, findRegs, fromMotApi, reviewMot, scoreListing, miles } from '../finder/analyse.js';
+import { MODELS, extrasFrom, identify, isWholeBikeListing, inferAbs, writeOffFrom, findRegs, fromMotApi, reviewMot, scoreListing, miles } from '../finder/analyse.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const DATA = path.join(ROOT, 'finder/data');
@@ -59,7 +59,7 @@ async function ebayToken() {
   });
   return j.access_token;
 }
-const PARTS = /\b(breaking|spares?|parts? only|for parts|wheel|rim|fairing|seat|screen|exhaust|silencer|mirror|tank|engine only|loom|forks?|shock|caliper|radiator|bracket|panel|manual|keys?|pannier rack|crash bars?|top box|cover)\b/i;
+const PARTS = /\b(breaking|spares?|parts? only|for parts|wheel|rim|fairing|seat|screen|exhaust|silencer|mirror|tank|engine only|loom|forks?|shock|caliper|radiator|bracket|panel|manual|keys?|pannier rack|panniers?|top ?boxes?|storage boxes?|luggage|side cases?|tank bags?|tail bags?|crash bars?|covers?|phone holders?|mounts?)\b/i;
 const WHOLE = /\b(mot|miles|v5|logbook|hpi|ride away|abs|registered|clean|reg)\b/i;
 
 async function fetchPhase() {
@@ -120,7 +120,7 @@ async function ebaySearch() {
     }
     for (const it of res) {
       const title = it.title || '';
-      if (!identify(title)) continue;
+      if (!isWholeBikeListing(title)) continue;
       if (!useCategory && PARTS.test(title) && !WHOLE.test(title)) continue;
       if (!found.has(it.itemId)) found.set(it.itemId, it);
     }
@@ -221,7 +221,7 @@ async function buildPhase() {
   const plates = readJSON(path.join(WORK, 'plates.json'), {});
   const searchRadius = Number(CFG.searchRadiusMiles || 100);
   const beforeRadius = items.length;
-  items = items.filter(it => it.distance == null || it.distance <= searchRadius);
+  items = items.filter(it => isWholeBikeListing(it.title) && (it.distance == null || it.distance <= searchRadius));
   console.log(`Radius filter: ${items.length}/${beforeRadius} listings within ${searchRadius} miles or distance unknown`);
   const status = readJSON(path.join(WORK, 'status.json'), { status: 'ok' });
   const state = readJSON(path.join(DATA, 'state.json'), { notified: {}, mot: {} });
