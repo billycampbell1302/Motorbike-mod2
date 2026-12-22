@@ -6,11 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b0f14">
-<title>Bike Finder</title>
-<meta name="apple-mobile-web-app-title" content="Bike Finder">
+<title>MotoScout</title>
+<meta name="apple-mobile-web-app-title" content="MotoScout">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../icons/motoscout.svg">
+<link rel="icon" type="image/svg+xml" href="../icons/motoscout.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -23,7 +23,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,sy
 .num{font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.01em}
 a{color:#7fb0ff}
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(var(--safe-t) + 10px) 16px 10px;background:rgba(11,15,20,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.logo{width:34px;height:34px;border-radius:9px;background:var(--vis);display:grid;place-items:center;color:#111;font:800 18px "Barlow Condensed"}
+.logo{width:38px;height:38px;flex:none;border-radius:10px;overflow:hidden;display:grid;place-items:center}.logo img{width:100%;height:100%;display:block}
 .top h1{margin:0;font:800 22px/1 "Barlow Condensed";letter-spacing:.02em;text-transform:uppercase}
 .top small{display:block;color:var(--mute);font:500 12px Inter}
 main{max-width:760px;margin:0 auto;padding:14px 14px calc(90px + var(--safe-b))}
@@ -122,8 +122,8 @@ table.cmp th{color:var(--mute);font-weight:600}
 </head>
 <body>
 <header class="top">
-  <div class="logo">BF</div>
-  <div><h1>Bike Finder</h1><small id="sub">Check any bike against what you want · <span id="buildLabel">v2026.12.21.02</span></small></div>
+  <div class="logo" aria-label="MotoScout"><img src="../icons/motoscout.svg" alt="" width="34" height="34"></div>
+  <div><h1>MotoScout</h1><small id="sub">Check any bike against what you want · <span id="buildLabel">v2026.12.21.02</span></small></div>
 </header>
 
 <main>
@@ -669,7 +669,7 @@ function renderAlertsGuide(){
       <li>Go to <b>apify.com</b> › <b>Sign up</b> › <b>Continue with GitHub</b> (free, no card).</li>
       <li>In Apify: <b>Settings › API &amp; Integrations</b> › copy your <b>Personal API token</b>.</li>
       <li>GitHub › <b>Motorbike-mod2</b> › Settings › Secrets and variables › Actions › <b>New repository secret</b>: name <b>APIFY_TOKEN</b>, paste the token.</li>
-      <li>Done. The first sweep runs on the next scan (or Actions › Bike Finder scan › <b>Run workflow</b>).</li>
+      <li>Done. The first sweep runs on the next scan (or Actions › MotoScout scan › <b>Run workflow</b>).</li>
     </ol>
     <h3>2 · Email alerts (backup, and the only way to get MCN)</h3>
     <p class="small mute" style="margin-top:0">The scanner also reads alert emails sent to a spare Gmail every 3 hours, and pulls out every bike. Optional, but it catches anything the sweep misses.</p>
@@ -706,7 +706,7 @@ function renderAlertsGuide(){
     <details><summary>Make the spare Gmail and connect it (once)</summary><ol class="small" style="padding-left:18px">
       <li>Create a new Gmail, e.g. <i>yourname.bikealerts@gmail.com</i>.</li>
       <li>Turn on <b>2-Step Verification</b>: myaccount.google.com › Security.</li>
-      <li>Create an <b>app password</b>: myaccount.google.com/apppasswords › name it “Bike Finder” › copy the 16-letter code.</li>
+      <li>Create an <b>app password</b>: myaccount.google.com/apppasswords › name it “MotoScout” › copy the 16-letter code.</li>
       <li>In GitHub › your <b>Motorbike-mod2</b> repo › Settings › Secrets and variables › Actions, add <b>ALERTS_EMAIL</b> (the Gmail address) and <b>ALERTS_APP_PASSWORD</b> (the 16-letter code).</li>
       <li>Optional: if alerts go to your normal email, add a filter there that forwards anything from AutoTrader, Gumtree or MCN to the alerts Gmail.</li></ol></details>`;
   $('#alertsEmail').onchange = e => { store.set('alertsEmail', e.target.value.trim()); renderAlertsGuide(); };
