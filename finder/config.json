@@ -32,7 +32,37 @@
     "suzuki sv650",
     "suzuki sv 650",
     "suzuki gsf650 bandit",
-    "suzuki bandit 650"
+    "suzuki bandit 650",
+    "v strom 650",
+    "vstrom 650",
+    "dl 650",
+    "dl 650 v strom",
+    "versys 650",
+    "kle 650",
+    "deauville 700",
+    "nt 700",
+    "nt700",
+    "nc 750",
+    "nc750",
+    "nc 700",
+    "f 650 gs",
+    "f650 gs",
+    "f 700 gs",
+    "f700 gs",
+    "f 800 gs",
+    "f800 gs",
+    "transalp 700",
+    "xl700",
+    "cbf 1000",
+    "cbf1000a",
+    "bandit 1250",
+    "gsf 1250",
+    "cbf 600",
+    "tracer 700",
+    "sv 650",
+    "sv650s",
+    "gsf 650",
+    "bandit 650"
   ],
   "apify": {
     "everyHours": 12,
@@ -168,5 +198,7 @@
   "ebayCategories": [
     "422",
     "35576"
-  ]
+  ],
+  "ebayPageSize": 100,
+  "ebayMaxPages": 4
 }
