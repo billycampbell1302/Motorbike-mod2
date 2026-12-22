@@ -1,0 +1,24 @@
+name: MotoScout code checks
+
+on:
+  pull_request:
+    paths:
+      - 'cloudflare/ebay-notifications/**'
+      - 'tools/**'
+      - '.github/workflows/motoscout-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check scanner syntax
+        run: node --check tools/finder.mjs
+      - name: Check Cloudflare Worker module syntax
+        run: node --input-type=module --check < cloudflare/ebay-notifications/worker.js

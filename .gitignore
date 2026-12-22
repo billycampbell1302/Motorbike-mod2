@@ -1,3 +1,7 @@
 finder/data/work/
 __pycache__/
 tools/node_modules/
+
+# Runtime marketplace and seller data belongs in private Cloudflare KV, not Git.
+finder/data/listings.json
+finder/data/state.json
