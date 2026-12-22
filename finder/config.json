@@ -29,7 +29,11 @@
     "suzuki gsf1250",
     "honda cbf600",
     "yamaha tracer 700",
-    "cfmoto 650"
+    "cfmoto 650",
+    "suzuki sv650",
+    "suzuki sv 650",
+    "suzuki gsf650 bandit",
+    "suzuki bandit 650"
   ],
   "apify": {
     "everyHours": 12,
@@ -52,7 +56,11 @@
       "suzuki gsf1250",
       "honda cbf600",
       "yamaha tracer 700",
-      "cfmoto 650"
+      "cfmoto 650",
+      "suzuki sv650",
+      "suzuki sv 650",
+      "suzuki gsf650 bandit",
+      "suzuki bandit 650"
     ],
     "sources": [
       {
@@ -109,7 +117,11 @@
           "f800gs",
           "transalp xl700v",
           "cbf1000",
-          "bandit 1250"
+          "bandit 1250",
+          "sv650",
+          "sv 650",
+          "bandit 650",
+          "gsf650"
         ]
       },
       {
@@ -144,7 +156,11 @@
           "f800gs",
           "transalp xl700v",
           "cbf1000",
-          "bandit 1250"
+          "bandit 1250",
+          "sv650",
+          "sv 650",
+          "bandit 650",
+          "gsf650"
         ]
       }
     ]
