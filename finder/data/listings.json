@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T20:28:10.398Z",
+ "updated": "2026-12-22T20:31:44.514Z",
  "status": "ok",
  "message": "Email alerts skipped: ALERTS_EMAIL / ALERTS_APP_PASSWORD not configured · 4 on eBay · 0 from AutoTrader/Gumtree/Facebook (Gumtree: FAILED · 0 kept / 0 received; Facebook: FAILED · 0 kept / 0 received; Radius 100mi: 0 kept (0 outside excluded, 0 distance unknown))",
  "motApi": false,
