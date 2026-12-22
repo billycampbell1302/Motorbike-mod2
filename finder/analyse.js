@@ -275,7 +275,7 @@ export function isWholeBikeListing(title){
   if (!t || !identify(t)) return false;
   // Reject component/part adverts even when the bike model is mentioned for compatibility.
   const hardParts = /\b(?:engines?|gearboxes?|engine casings?|cylinder heads?|crankcases?|frames?|forks?|shock absorbers?|radiators?|wheels?|rims?|tyres?|tires?|chains?|sprockets?|brake discs?|calipers?|mirrors?|fairings?|body panels?|windscreens?|windshields?|screens?|crash bars?|engine guards?|hand guards?|phone holders?|phone mounts?|sat nav mounts?|brackets?|manuals?|stickers?|decals?|key fobs?|spares?|parts?)\b/i;
-  const accessories = /\b(?:top ?boxes?|panniers?|luggage|storage boxes?|side cases?|tail ?bags?|tank ?bags?|pannier racks?|luggage racks?|seat covers?|bike covers?)\b/i;
+  const accessories = /\b(?:top ?boxes?|top cases?|panniers?|luggage|storage boxes?|side cases?|tail ?bags?|tank ?bags?|pannier racks?|luggage racks?|seat covers?|bike covers?)\b/i;
   if (/\b(?:breaking|spares? or repairs|parts only|not a complete bike|donor bike|engine only|gearbox only|frame only)\b/i.test(t)) return false;
   if (hardParts.test(t)) return false;
   const accessory = accessories.exec(t);
