@@ -3,7 +3,7 @@
 // Secrets: ALERTS_EMAIL, ALERTS_APP_PASSWORD (a Gmail "app password"), optional ALERTS_IMAP_HOST.
 import { createHash } from 'node:crypto';
 import * as cheerio from 'cheerio';
-import { mileageFrom, identify, inferAbs, writeOffFrom, findRegs, extrasFrom } from '../finder/analyse.js';
+import { mileageFrom, identify, isWholeBikeListing, inferAbs, writeOffFrom, findRegs, extrasFrom } from '../finder/analyse.js';
 
 export const PLATFORMS = [
   { key: 'autotrader', name: 'AutoTrader', host: /autotrader\.co\.uk/i, item: /autotrader\.co\.uk\/(bike|motorbike)-details\/\d+|autotrader\.co\.uk\/.*\/\d{12,}/i },
@@ -56,10 +56,10 @@ export function parseAlertHtml(html, meta = {}) {
       if (prev && PLATFORMS.some(p => p.item.test(href)) && !PLATFORMS.some(p => p.item.test(prev.link))) prev.link = href;
       return;
     }
-    const model = identify(text);
+    const model = identify($(a).text().trim() || text);
     const year = parseInt((text.match(/\b(19[89]\d|20[0-2]\d)\b/) || [])[1]) || null;
     const mil = text.match(/(\d{1,3}(?:,\d{3})+|\d{2,6})\s*(?:miles|mi\b)(?!\s*(?:away|from|radius))/i);
-    if (!model && !(year && mil)) return; // not a bike block (banners, offers…)
+    if (!model) return; // not a bike block (banners, offers…)
     seenBlocks.add(text);
     const lines = block.find('*').addBack().contents().filter((_, n) => n.type === 'text').map((_, n) => $(n).text().trim()).get().filter(Boolean);
     const titleLine = lines.find(l => identify(l) && l.length < 140) || $(a).text().trim() || lines[0] || text.slice(0, 90);
@@ -101,7 +101,7 @@ export async function readAlerts(state, env = process.env, deps = {}) {
         const plat = PLATFORMS.find(p => p.item.test(url) || p.host.test(url)) || PLATFORMS.find(p => p.key === b.platform) || null;
         const id = 'em-' + hash(url.includes('?') && !plat ? b.title + b.price : url);
         if (state.emailItems[id]) { state.emailItems[id].lastSeen = date; continue; }
-        const model = identify(b.title + ' ' + b.text);
+        const model = identify(b.title);\n        if (!isWholeBikeListing(b.title)) continue;
         const regs = findRegs(b.text);
         state.emailItems[id] = {
           id, source: plat?.key || 'email', sourceName: plat?.name || 'Email alert', url, title: b.title, price: b.price,
