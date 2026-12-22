@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-22T10:10:40.549Z",
+ "updated": "2026-12-22T10:20:04.451Z",
  "status": "ok",
- "message": "eBay skipped: EBAY_CLIENT_ID / EBAY_CLIENT_SECRET not configured · Email alerts skipped: ALERTS_EMAIL / ALERTS_APP_PASSWORD not configured · 50 from AutoTrader/Gumtree/Facebook (Gumtree: FAILED · 60 kept / 146 received; Facebook: SUCCEEDED · 0 kept / 6 received; Radius 100mi: 50 kept (79 outside excluded, 0 distance unknown))",
+ "message": "Email alerts skipped: ALERTS_EMAIL / ALERTS_APP_PASSWORD not configured · eBay failed: 401 https://api.ebay.com/identity/v1/oauth2/token {\"error\":\"invalid_client\",\"err · 50 from AutoTrader/Gumtree/Facebook (Gumtree: FAILED · 28 kept / 85 received; Facebook: SUCCEEDED · 0 kept / 4 received; Radius 100mi: 50 kept (79 outside excluded, 0 distance unknown))",
  "motApi": false,
  "count": 50,
  "items": [
@@ -55,7 +55,7 @@
     }
    ],
    "firstSeen": "2026-12-21T21:03:11.371Z",
-   "lastSeen": "2026-12-22T10:09:15.413Z",
+   "lastSeen": "2026-12-22T10:18:58.616Z",
    "distanceCalc": true,
    "score": 83,
    "verdict": "Strong",
@@ -288,7 +288,7 @@
    "desc": " Cap Code: HONT068A6TO5S    AJB, Estimated Mileage: 31524, Cap Id: 7458, Make: Honda, Vehicle Registration Number: WP56LGA, Model: NT, Year: 2007, Mileage: 31523 miles, Seller type: Private, Engine size: 680 cc, Not stolen: true, Not reported scrapped: true, Not reported exported: true, Roadworthy: true, Not written-off: false, UK model: true, MIAFTR Damage: D, Original number plate: true, Colour: Blue, Original colour: true, Vehicle history checked: true, Previous Keepers: 6, Price: £1,995.00",
    "extras": [],
    "firstSeen": "2026-12-21T17:28:57.169Z",
-   "lastSeen": "2026-12-22T10:09:15.414Z",
+   "lastSeen": "2026-12-22T10:18:58.618Z",
    "distanceCalc": true,
    "score": 74,
    "verdict": "Check ABS",
@@ -2385,7 +2385,7 @@
    "desc": " Cap Code: SUVM065K4SP6C    BHB, Estimated Mileage: 27013, Cap Id: 6699, Make: Suzuki, Vehicle Registration Number: RK11OSJ, Model: V-STROM, Year: 2011, Mileage: 25519 miles, Seller type: Trade, Engine size: 645 cc, Not stolen: true, Not reported scrapped: true, Not reported exported: true, Roadworthy: true, Not written-off: true, UK model: true, Original number plate: true, Colour: Black, Original colour: true, Vehicle history checked: true, Previous Keepers: 4, Price: £2,795.00",
    "extras": [],
    "firstSeen": "2026-12-21T21:03:11.368Z",
-   "lastSeen": "2026-12-22T10:09:15.411Z",
+   "lastSeen": "2026-12-22T10:18:58.614Z",
    "distanceCalc": true,
    "score": 40,
    "verdict": "Over budget",
