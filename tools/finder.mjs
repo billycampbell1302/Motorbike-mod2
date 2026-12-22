@@ -63,6 +63,7 @@ const PARTS = /\b(breaking|spares?|parts? only|for parts|wheel|rim|fairing|seat|
 const WHOLE = /\b(mot|miles|v5|logbook|hpi|ride away|abs|registered|clean|reg)\b/i;
 
 async function fetchPhase() {
+  await restoreCloudState();
   const status = { updated: new Date().toISOString(), status: 'ok', message: '' };
   const notes = [];
   const hasEbay = env.EBAY_CLIENT_ID && env.EBAY_CLIENT_SECRET, hasMail = env.ALERTS_EMAIL && env.ALERTS_APP_PASSWORD, hasApify = !!env.APIFY_TOKEN;
@@ -164,6 +165,34 @@ async function ebaySearch() {
   return { items, photos };
 }
 
+
+async function restoreCloudState() {
+  if (!env.MOTOSCOUT_API_URL || !env.MOTOSCOUT_SYNC_TOKEN) return;
+  const headers = { Authorization: `Bearer ${env.MOTOSCOUT_SYNC_TOKEN}` };
+  for (const [key, file, fallback] of [
+    ["listings", path.join(DATA, "listings.json"), { items: [] }],
+    ["state", path.join(DATA, "state.json"), { notified: {}, mot: {} }]
+  ]) {
+    const response = await fetch(`${env.MOTOSCOUT_API_URL.replace(/\/$/, "")}/api/${key}`, { headers });
+    if (!response.ok) throw new Error(`MotoScout private storage read failed (${key}): ${response.status}`);
+    const value = await response.json();
+    writeJSON(file, value || fallback);
+  }
+}
+async function syncCloudState() {
+  if (!env.MOTOSCOUT_API_URL || !env.MOTOSCOUT_SYNC_TOKEN) {
+    throw new Error("Private storage is not configured: set MOTOSCOUT_API_URL and MOTOSCOUT_SYNC_TOKEN");
+  }
+  const listings = readJSON(path.join(DATA, "listings.json"), { items: [] });
+  const state = readJSON(path.join(DATA, "state.json"), { notified: {}, mot: {} });
+  const response = await fetch(`${env.MOTOSCOUT_API_URL.replace(/\/$/, "")}/api/sync`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.MOTOSCOUT_SYNC_TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ listings, state })
+  });
+  if (!response.ok) throw new Error(`MotoScout private storage sync failed: ${response.status} ${(await response.text()).slice(0, 200)}`);
+}
+
 // ---------- DVSA MOT History API (optional) ----------
 let motToken = null;
 async function motLookup(reg) {
@@ -244,6 +273,7 @@ async function buildPhase() {
   });
   writeJSON(path.join(DATA, 'listings.json'), { ...status, updated: new Date().toISOString(), motApi: !!env.MOT_API_KEY, count: items.length, items });
   writeJSON(path.join(DATA, 'state.json'), state);
+  await syncCloudState();
   console.log(`Wrote ${items.length} listings (${items.filter(i => i.reg).length} with regs, ${items.filter(i => i.mot).length} with MOT history)`);
 }
 
