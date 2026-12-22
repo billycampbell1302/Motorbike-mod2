@@ -78,13 +78,18 @@ async function getEbayPublicKey(keyId, env) {
 async function verifyEbayNotification(payload, signatureHeader, env) {
   if (!signatureHeader) return false;
   let header;
-  try { header = JSON.parse(new TextDecoder().decode(b64ToBytes(signatureHeader))); }
-  catch { return false; }
-  if (!header.kid || !header.signature || String(header.alg).toLowerCase() !== "ecdsa") return false;
-  if (String(header.digest).toUpperCase() !== "SHA256") return false;
+  try {
+    // eBay's documented signature header is base64-encoded JSON containing
+    // the key ID (kid) and signature. The official Node SDK does not require
+    // alg or digest properties in this header.
+    header = JSON.parse(new TextDecoder().decode(b64ToBytes(signatureHeader)));
+  } catch {
+    return false;
+  }
+  if (!header.kid || !header.signature) return false;
 
   const pem = await getEbayPublicKey(header.kid, env);
-  const der = pem.replace(/-----BEGIN PUBLIC KEY-----|-----END PUBLIC KEY-----|\s/g, "");
+  const der = pem.replace(/-----BEGIN PUBLIC KEY-----|-----END PUBLIC KEY-----|\\s/g, "");
   const spki = b64ToBytes(der);
   const key = await crypto.subtle.importKey(
     "spki", spki, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]
@@ -93,7 +98,6 @@ async function verifyEbayNotification(payload, signatureHeader, env) {
   const message = new TextEncoder().encode(JSON.stringify(payload));
   return crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, signature, message);
 }
-
 async function removeSellerData(payload, env) {
   if (!env.MOTOSCOUT_DATA) throw new Error("KV binding MOTOSCOUT_DATA is missing");
   const username = String(payload.notification?.data?.username || "").trim().toLowerCase();
