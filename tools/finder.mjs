@@ -115,9 +115,8 @@ async function ebaySearch() {
       return (await getJSON(u, { headers: H }))?.itemSummaries || [];
     };
     let res = useCategory ? await run(true) : await run(false);
-    if (useCategory && !res.length && q === CFG.searches[0]) { // category id wrong? fall back to keyword-only search
-      const alt = await run(false); if (alt.length) { useCategory = false; res = alt; console.log('Category returned nothing – using keyword search with filters'); }
-    }
+    // Keep every eBay query inside the configured motorcycle category.
+    // Do not fall back to unrestricted keyword searches, which return parts.
     for (const it of res) {
       const title = it.title || '';
       if (!isWholeBikeListing(title)) continue;
