@@ -151,7 +151,7 @@ async function ebaySearch() {
       distance: home && loc ? Math.round(miles(home, loc)) : null,
       year, mileage, modelKey: model?.key || null,
       abs: inferAbs(text, model, year), writeOff: writeOffFrom(text),
-      seller: d?.sellerLegalInfo || d?.seller?.sellerAccountType === 'BUSINESS' ? 'dealer' : 'private', sellerName: s.seller?.username || '',
+      seller: d?.sellerLegalInfo || d?.seller?.sellerAccountType === 'BUSINESS' ? 'dealer' : 'private', sellerName: s.seller?.username || '', sellerId: d?.seller?.userId || s.seller?.userId || null,
       listed: s.itemCreationDate || d?.itemCreationDate || null,
       firstSeen: prevById[id]?.firstSeen || new Date().toISOString(),
       reg: regsInText[0] || prevById[id]?.reg || null, regSource: regsInText[0] ? 'advert text' : prevById[id]?.regSource || null,
