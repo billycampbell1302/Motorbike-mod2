@@ -264,6 +264,19 @@ export function reviewMot(mot, opts={}){
 }
 
 // ---------- 3. Identify the model, ABS and price fit, and score the whole listing ----------
+// Strict marketplace filter: the advert title must identify the actual motorcycle,
+// not merely mention a compatible model in an accessories advert.
+export function isWholeBikeListing(title){
+  const t = String(title || '').trim();
+  if (!t || !identify(t)) return false;
+  const accessory = /\\b(top ?box(?:es)?|pannier(?:s)?|luggage|storage box(?:es)?|side case(?:s)?|tail ?bag|tank ?bag|rack|bracket|mount|holder|phone holder|screen|windscreen|windshield|crash ?bar(?:s)?|engine guard(?:s)?|hand guard(?:s)?|fairing|panel|seat cover|cover|exhaust|silencer|mirror|wheel|rim|tyre|tire|chain|sprocket|disc|caliper|fork|shock|suspension|radiator|engine|gearbox|spares?|parts?|manual|sticker|decal|badge|key ?fob)\\b/i;
+  const compatibility = /\\b(for|fits?|fitment|compatible with|replacement for|suitable for|designed for)\\b/i;
+  if (compatibility.test(t) && accessory.test(t)) return false;
+  if (accessory.test(t) && !/\\bwith\\b/i.test(t)) return false;
+  if (/\\b(?:breaking|breaking for parts|spares or repairs|parts only|not a complete bike)\\b/i.test(t)) return false;
+  return true;
+}
+
 export function identify(text, year){
   const m = MODELS.find(m=>m.re.test(text||''));
   return m || null;
