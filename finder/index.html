@@ -298,7 +298,6 @@ async function checkForUpdates(showMessage=true){
   }
 }
 $('#checkUpdates').onclick = () => checkForUpdates(true);
-loadFinds();
 
 // ---------- tabs ----------
 function show(v){ for(const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.v===v);
@@ -730,6 +729,9 @@ function renderWants(){
       `✓ Last scan ${new Date(j.updated).toLocaleString('en-GB')} · ${j.items.length} bikes · MOT API ${j.motApi?'on':'off (upload PDFs instead)'}`;
   });
 }
+
+// Load discovery only after saved-bike state and scanner data are initialised.
+loadFinds();
 </script>
 </body>
 </html>
