@@ -22,6 +22,10 @@ export const MODELS = [
     prices:[[2006,2009,1800,2800],[2010,2013,2600,3800]] },
   { key:'bandit1250', cc:1255, hp:97, ins:13, comfort:3, touring:3, reliable:5, tall:4, fun:4, name:'Suzuki Bandit 1250', re:/bandit\s*1250|gsf\s*-?1250/i, fit:6, absCode:/gsf\s*-?1250\s*s?a/i,
     prices:[[2007,2016,1800,3200]] },
+  { key:'sv650', cc:645, hp:73, ins:10, comfort:3, touring:3, reliable:5, tall:3, fun:5, name:'Suzuki SV650', re:/\bsv[\s-]?650\b/i, fit:7, absFrom:2007,
+    prices:[[1999,2002,900,1600],[2003,2008,1200,2200],[2009,2015,1800,2800],[2016,2020,2800,3800],[2021,2026,3500,5000]] },
+  { key:'bandit650', cc:656, hp:85, ins:11, comfort:4, touring:3, reliable:5, tall:4, fun:4, name:'Suzuki Bandit 650', re:/\b(?:bandit\s*650|gsf\s*-?650)\b/i, fit:7, absCode:/gsf\s*-?650\s*s?a/i, absFrom:2007,
+    prices:[[2005,2006,1000,1700],[2007,2010,1300,2200],[2011,2016,1800,2900]] },
   { key:'cbf600', cc:600, hp:77, ins:11, comfort:3, touring:3, reliable:5, tall:3, fun:3, name:'Honda CBF600', re:/\bcbf\s*-?600/i, fit:6, absCode:/cbf\s*-?600\s*[sn]?a/i,
     prices:[[2004,2012,1000,2200]] },
   { key:'cfmoto650', cc:649, hp:60, ins:10, insApprox:true, comfort:4, touring:4, reliable:3, tall:3, fun:2, name:'CFMoto / WK 650 (old shape)', re:/(cf\s*moto|\bwk\b).{0,20}650|650\s*(tk|tr|nk|mt)\b/i, fit:5,
@@ -269,14 +273,16 @@ export function reviewMot(mot, opts={}){
 export function isWholeBikeListing(title){
   const t = String(title || '').trim();
   if (!t || !identify(t)) return false;
-  const accessory = /\\b(top ?box(?:es)?|pannier(?:s)?|luggage|storage box(?:es)?|side case(?:s)?|tail ?bag|tank ?bag|rack|bracket|mount|holder|phone holder|screen|windscreen|windshield|crash ?bar(?:s)?|engine guard(?:s)?|hand guard(?:s)?|fairing|panel|seat cover|cover|exhaust|silencer|mirror|wheel|rim|tyre|tire|chain|sprocket|disc|caliper|fork|shock|suspension|radiator|engine|gearbox|spares?|parts?|manual|sticker|decal|badge|key ?fob)\\b/i;
-  const compatibility = /\\b(for|fits?|fitment|compatible with|replacement for|suitable for|designed for)\\b/i;
-  if (compatibility.test(t) && accessory.test(t)) return false;
-  if (accessory.test(t) && !/\\bwith\\b/i.test(t)) return false;
-  if (/\\b(?:breaking|breaking for parts|spares or repairs|parts only|not a complete bike)\\b/i.test(t)) return false;
+  // Reject adverts that are actually accessories, components or donor/part-out bikes.
+  // Do not reject a complete bike merely because its title mentions maintenance or included luggage.
+  const accessoryOnly = /\b(?:top ?boxes?|panniers?|luggage|storage boxes?|side cases?|tail ?bags?|tank ?bags?|pannier racks?|luggage racks?|phone holders?|phone mounts?|sat nav mounts?|brackets?|windscreens?|windshields?|screens?|fairings?|body panels?|seat covers?|bike covers?|crash bars?|engine guards?|hand guards?|mirrors?|wheels?|rims?|tyres?|tires?|chains?|sprockets?|brake discs?|calipers?|forks?|shock absorbers?|radiators?|engines?|gearboxes?|spares?|parts?|manuals?|stickers?|decals?|key fobs?)\b/i;
+  const partContext = /\b(?:for sale|for|fits?|fitment|compatible with|replacement|spares?|parts only|breaking|breaking for parts|engine only|frame only|not a complete bike|project bike|donor bike)\b/i;
+  const completeBikeSignals = /\b(?:with|includes?|including|fitted|new|recently|serviced|rebuilt|replaced|upgraded|comes with)\b/i;
+  if (/\b(?:breaking|spares? or repairs|parts only|not a complete bike|donor bike)\b/i.test(t)) return false;
+  if (partContext.test(t) && accessoryOnly.test(t) && !completeBikeSignals.test(t)) return false;
+  if (/\b(?:top ?box|pannier|storage box|luggage rack|phone holder|sat nav mount|replacement engine|engine only|gearbox only|forks? only|wheel only|fairing only|parts only)\b/i.test(t)) return false;
   return true;
 }
-
 export function identify(text, year){
   const m = MODELS.find(m=>m.re.test(text||''));
   return m || null;
