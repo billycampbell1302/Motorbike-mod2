@@ -106,24 +106,24 @@ async function ebaySearch() {
   const filter = `price:[${CFG.minPrice}..${CFG.maxPrice}],priceCurrency:GBP,itemLocationCountry:GB`;
   const found = new Map();
   let useCategory = true;
+  const categories = (CFG.ebayCategories || [CFG.ebayCategory || '422']).map(String);
   for (const q of CFG.searches) {
-    const run = async (cat) => {
+    let queryCount = 0;
+    for (const categoryId of categories) {
       const u = new URL('https://api.ebay.com/buy/browse/v1/item_summary/search');
       u.searchParams.set('q', q); u.searchParams.set('filter', filter); u.searchParams.set('limit', '100'); u.searchParams.set('sort', 'newlyListed');
-      if (cat) u.searchParams.set('category_ids', CFG.ebayCategory);
-      return (await getJSON(u, { headers: H }))?.itemSummaries || [];
-    };
-    let res = useCategory ? await run(true) : await run(false);
-    // Keep every eBay query inside the configured motorcycle category.
-    // Do not fall back to unrestricted keyword searches, which return parts.
-    for (const it of res) {
-      const title = it.title || '';
-      if (!isWholeBikeListing(title)) continue;
-      if (!useCategory && PARTS.test(title) && !WHOLE.test(title)) continue;
-      if (!found.has(it.itemId)) found.set(it.itemId, it);
+      u.searchParams.set('category_ids', categoryId);
+      const res = (await getJSON(u, { headers: H }))?.itemSummaries || [];
+      queryCount += res.length;
+      // Strictly retain complete motorcycles matching one of the configured models.
+      // This also rejects parts/accessories even if eBay categorises them as salvage bikes.
+      for (const it of res) {
+        if (!isWholeBikeListing(it.title || '')) continue;
+        if (!found.has(it.itemId)) found.set(it.itemId, it);
+      }
+      await sleep(250);
     }
-    console.log(`${q}: ${res.length} results`);
-    await sleep(300);
+    console.log(`${q}: ${queryCount} results across ${categories.join(', ')}`);
   }
   const prev = readJSON(path.join(DATA, 'listings.json'), { items: [] });
   const prevById = Object.fromEntries((prev.items || []).map(i => [i.id, i]));
