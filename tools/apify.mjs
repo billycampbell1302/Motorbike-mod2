@@ -2,7 +2,7 @@
 // turns their results into Bike Finder listings. Needs the APIFY_TOKEN secret.
 // Which scrapers run, and their search inputs, live in finder/config.json -> "apify" (swap one there if it breaks).
 import { createHash } from 'node:crypto';
-import { mileageFrom, identify, inferAbs, writeOffFrom, findRegs, extrasFrom, miles } from '../finder/analyse.js';
+import { mileageFrom, identify, isWholeBikeListing, inferAbs, writeOffFrom, findRegs, extrasFrom, miles } from '../finder/analyse.js';
 
 const API = 'https://api.apify.com/v2';
 const hash = s => createHash('sha1').update(String(s)).digest('hex').slice(0, 12);
@@ -72,7 +72,7 @@ export function normalise(r, src) {
   if (!year || year < 1980 || year > 2030) year = toNum((text.match(/\b(19[89]\d|20[0-2]\d)\b/) || [])[1]);
   const mStruct = toNum(pick(r, ['mileage.value', 'odometer.value', 'mileage', 'odometer', 'vehicle.mileage', 'specs.mileage']) ?? attr(/mileage/i));
   const mileage = mStruct ?? mileageFrom(title, desc);
-  const model = identify(text);
+  const model = identify(title);
   const regs = findRegs(text);
   const sellerRaw = String(pick(r, ['sellerType', 'seller_type', 'seller.type', 'seller.sellerType', 'dealer.type', 'dealer.name']) || '') + (r.is_trade ? ' trade' : '');
   return {
@@ -128,7 +128,7 @@ export async function sweep(state, cfg, home, env = process.env) {
     let kept = 0;
     for (const raw of r.items) {
       const it = normalise(raw, src);
-      if (!it || !it.modelKey) continue;                       // not a bike on your list
+      if (!it || !it.modelKey || !isWholeBikeListing(it.title)) continue;                       // not a bike on your list
       if (it.price && it.price > ctx.budget * 1.3) continue;    // way over budget
       const prev = state.apifyItems[it.id];
       state.apifyItems[it.id] = { ...it, firstSeen: prev?.firstSeen || new Date().toISOString(), lastSeen: new Date().toISOString() };
