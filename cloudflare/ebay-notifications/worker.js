@@ -126,16 +126,9 @@ async function removeSellerData(payload, env) {
   const removed = items.filter(matches);
   if (!removed.length) { console.log("eBay deletion: no matching current listings"); return; }
   const ids = new Set(removed.map(item => String(item.id)));
-  const regs = new Set(removed.map(item => String(item.reg || "").toUpperCase()).filter(Boolean));
   listings.items = items.filter(item => !matches(item));
   listings.count = listings.items.length;
   await writeRepoJson(listingFile, listings, env, "Remove eBay seller data after account deletion");
-  const stateFile = await readRepoJson("finder/data/state.json", env);
-  const state = stateFile.value || { notified: {}, mot: {} };
-  for (const id of ids) delete state.notified?.[id];
-  const remainingRegs = new Set(listings.items.map(item => String(item.reg || "").toUpperCase()).filter(Boolean));
-  for (const reg of regs) if (!remainingRegs.has(reg)) delete state.mot?.[reg];
-  await writeRepoJson(stateFile, state, env, "Clean MotoScout state after eBay account deletion");
   console.log("eBay deletion removed listings:", removed.length);
 }
 export default {
