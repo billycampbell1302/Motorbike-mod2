@@ -9,8 +9,10 @@
   "background_color": "#0b0f14",
   "theme_color": "#0b0f14",
   "icons": [
-    {"src": "icons/motoscout.svg", "sizes": "192x192", "type": "image/png"},
-    {"src": "icons/motoscout.svg", "sizes": "512x512", "type": "image/png"},
-    {"src": "icons/motoscout.svg", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icons/motoscout.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
   ]
 }
