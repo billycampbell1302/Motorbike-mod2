@@ -2,7 +2,6 @@
   "home": "CO5",
   "minPrice": 500,
   "maxPrice": 2500,
-  "ebayCategory": "422",
   "notifyMin": 62,
   "requirements": {
     "budget": 2500,
@@ -165,5 +164,9 @@
       }
     ]
   },
-  "searchRadiusMiles": 100
+  "searchRadiusMiles": 100,
+  "ebayCategories": [
+    "422",
+    "35576"
+  ]
 }
