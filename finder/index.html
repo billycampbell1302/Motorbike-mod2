@@ -9,7 +9,7 @@
 <title>MotoScout</title>
 <meta name="apple-mobile-web-app-title" content="MotoScout">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="../icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../icons/motoscout-app.png">
 <link rel="icon" type="image/svg+xml" href="../icons/motoscout.svg"><link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
@@ -124,7 +124,7 @@ table.cmp th{color:var(--mute);font-weight:600}
 <body>
 <header class="top">
   <div class="logo" aria-label="MotoScout"><img src="../icons/motoscout.svg" alt="" width="34" height="34"></div>
-  <div><h1>MotoScout</h1><small id="sub">UK motorbike marketplace intelligence · <span id="buildLabel">v2026.12.22.01</span></small></div>
+  <div><h1>MotoScout</h1><small id="sub">UK motorbike marketplace intelligence · <span id="buildLabel">v2026.12.22.02</span></small></div>
 </header>
 
 <main>
@@ -272,7 +272,7 @@ function getBikes(){ let b = store.get('bikes', null);
 function setBike(id, patch){ const b = getBikes(); b[id] = { ...(b[id]||{}), ...patch }; store.set('bikes', b); }
 
 // ---------- app version and in-app updates ----------
-const BUILD_NUMBER = 2026122201;
+const BUILD_NUMBER = 2026122202;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
 let latestBuild = null;
 async function checkForUpdates(showMessage=true){
