@@ -105,25 +105,34 @@ async function ebaySearch() {
   const home = await locate(CFG.home);
   const filter = `price:[${CFG.minPrice}..${CFG.maxPrice}],priceCurrency:GBP,itemLocationCountry:GB`;
   const found = new Map();
-  let useCategory = true;
-  const categories = (CFG.ebayCategories || [CFG.ebayCategory || '422']).map(String);
+  // Search across all eBay categories: genuine motorcycles are sometimes miscategorised.
+  // Page through each query so we do not silently stop at the first 100 results.
+  const pageSize = Math.min(200, Math.max(50, Number(CFG.ebayPageSize || 100)));
+  const maxPages = Math.min(10, Math.max(1, Number(CFG.ebayMaxPages || 4)));
   for (const q of CFG.searches) {
-    let queryCount = 0;
-    for (const categoryId of categories) {
+    let queryCount = 0, pagesRead = 0, totalAvailable = null;
+    for (let page = 0; page < maxPages; page++) {
       const u = new URL('https://api.ebay.com/buy/browse/v1/item_summary/search');
-      u.searchParams.set('q', q); u.searchParams.set('filter', filter); u.searchParams.set('limit', '100'); u.searchParams.set('sort', 'newlyListed');
-      u.searchParams.set('category_ids', categoryId);
-      const res = (await getJSON(u, { headers: H }))?.itemSummaries || [];
+      u.searchParams.set('q', q);
+      u.searchParams.set('filter', filter);
+      u.searchParams.set('limit', String(pageSize));
+      u.searchParams.set('offset', String(page * pageSize));
+      u.searchParams.set('sort', 'newlyListed');
+      const payload = await getJSON(u, { headers: H });
+      const res = payload?.itemSummaries || [];
+      totalAvailable = Number(payload?.total ?? totalAvailable ?? 0);
       queryCount += res.length;
+      pagesRead++;
       // Strictly retain complete motorcycles matching one of the configured models.
-      // This also rejects parts/accessories even if eBay categorises them as salvage bikes.
+      // Category is deliberately not used as a gate: eBay category mistakes are common.
       for (const it of res) {
         if (!isWholeBikeListing(it.title || '')) continue;
         if (!found.has(it.itemId)) found.set(it.itemId, it);
       }
+      if (res.length < pageSize || (totalAvailable && (page + 1) * pageSize >= totalAvailable)) break;
       await sleep(250);
     }
-    console.log(`${q}: ${queryCount} results across ${categories.join(', ')}`);
+    console.log(`${q}: ${queryCount} eBay results read over ${pagesRead} page(s) (reported total: ${totalAvailable ?? 'unknown'})`);
   }
   const prev = readJSON(path.join(DATA, 'listings.json'), { items: [] });
   const prevById = Object.fromEntries((prev.items || []).map(i => [i.id, i]));
