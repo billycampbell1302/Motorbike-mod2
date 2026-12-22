@@ -468,7 +468,7 @@ function bindResult(root, l){
 let FINDS = null;
 async function loadFinds(force){
   if(!FINDS || force){
-    try{ const r = await fetch('https://motoscout-ebay-notifications.billycampbell1302.workers.dev/api/listings?'+Date.now()); FINDS = r.ok ? await r.json() : null; }catch{ FINDS = null; }
+    try{ const r = await fetch('./data/listings.json?'+Date.now()); FINDS = r.ok ? await r.json() : null; }catch{ FINDS = null; }
   }
   renderFinds();
 }
@@ -552,7 +552,7 @@ function attachTo(l){
 }
 
 // ---------- shortlist funnel ----------
-async function ensureFinds(){ if(!FINDS){ try{ const r = await fetch('https://motoscout-ebay-notifications.billycampbell1302.workers.dev/api/listings?'+Date.now()); FINDS = r.ok ? await r.json() : null; }catch{ FINDS = null; } } return FINDS; }
+async function ensureFinds(){ if(!FINDS){ try{ const r = await fetch('./data/listings.json?'+Date.now()); FINDS = r.ok ? await r.json() : null; }catch{ FINDS = null; } } return FINDS; }
 function allBikes(){
   const B = getBikes(), map = new Map();
   for(const it of (FINDS?.items||[])) map.set(it.id, it);
@@ -724,7 +724,7 @@ function renderWants(){
   $('#rBudget').value = REQ.budget; $('#rCc').value = REQ.preferCc; $('#rIns').value = REQ.maxInsGroup; $('#rAbs').checked = REQ.absRequired; $('#rInsM').value = REQ.insMonthly; $('#rPicks').value = REQ.picks; $('#rMinFit').value = REQ.minFit; set();
   const save = () => { REQ = { ...REQ, budget:Math.min(+$('#rBudget').value,2500), preferCc:+$('#rCc').value, maxInsGroup:+$('#rIns').value, absRequired:$('#rAbs').checked, insMonthly:+$('#rInsM').value, picks:+$('#rPicks').value, minFit:+$('#rMinFit').value }; store.set('req', REQ); set(); renderAlertsGuide(); };
   ['#rBudget','#rCc','#rIns','#rAbs','#rInsM','#rPicks','#rMinFit'].forEach(s=>$(s).oninput = save);
-  fetch('https://motoscout-ebay-notifications.billycampbell1302.workers.dev/api/listings?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
+  fetch('./data/listings.json?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
     $('#scanStatus').innerHTML = !j ? 'Not set up yet – the scanner hasn\'t run.' : j.status==='needs-keys' ? `<span style="color:var(--amber)">${esc(j.message)}</span>` :
       `✓ Last scan ${new Date(j.updated).toLocaleString('en-GB')} · ${j.items.length} bikes · MOT API ${j.motApi?'on':'off (upload PDFs instead)'}`;
   });
