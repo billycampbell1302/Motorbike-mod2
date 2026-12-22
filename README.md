@@ -1,4 +1,4 @@
-# Motorbike Marketplace Finder
+# MotoScout
 
 A UK-focused motorbike discovery and buying-intelligence app. Find, filter, compare and shortlist used bikes across marketplace sources, then assess advert details and MOT history before contacting a seller.
 
