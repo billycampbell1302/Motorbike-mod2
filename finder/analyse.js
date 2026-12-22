@@ -279,8 +279,8 @@ export function isWholeBikeListing(title){
   const partContext = /\b(?:for sale|for|fits?|fitment|compatible with|replacement|spares?|parts only|breaking|breaking for parts|engine only|frame only|not a complete bike|project bike|donor bike)\b/i;
   const completeBikeSignals = /\b(?:with|includes?|including|fitted|new|recently|serviced|rebuilt|replaced|upgraded|comes with)\b/i;
   if (/\b(?:breaking|spares? or repairs|parts only|not a complete bike|donor bike)\b/i.test(t)) return false;
-  if (partContext.test(t) && accessoryOnly.test(t) && !completeBikeSignals.test(t)) return false;
-  if (/\b(?:top ?box|pannier|storage box|luggage rack|phone holder|sat nav mount|replacement engine|engine only|gearbox only|forks? only|wheel only|fairing only|parts only)\b/i.test(t)) return false;
+  if (accessoryOnly.test(t) && !completeBikeSignals.test(t)) return false;
+  if (partContext.test(t) && /\b(?:engine|gearbox|forks?|wheel|fairing|frame)\b/i.test(t) && !completeBikeSignals.test(t)) return false;
   return true;
 }
 export function identify(text, year){
