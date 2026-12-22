@@ -96,7 +96,8 @@ async function verifyEbayNotification(payload, signatureHeader, env) {
   );
   const signature = derEcdsaToRaw(b64ToBytes(header.signature));
   const message = new TextEncoder().encode(JSON.stringify(payload));
-  return crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, signature, message);
+  // Match eBay's official Node.js SDK, which verifies with ssl3-sha1 (SHA-1).
+  return crypto.subtle.verify({ name: "ECDSA", hash: "SHA-1" }, key, signature, message);
 }
 async function removeSellerData(payload, env) {
   if (!env.MOTOSCOUT_DATA) throw new Error("KV binding MOTOSCOUT_DATA is missing");
