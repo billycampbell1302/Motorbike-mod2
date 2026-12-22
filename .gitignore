@@ -2,6 +2,5 @@ finder/data/work/
 __pycache__/
 tools/node_modules/
 
-# Runtime marketplace and seller data belongs in private Cloudflare KV, not Git.
-finder/data/listings.json
+# Private scanner state stays in Actions cache; public listings are served by GitHub Pages.
 finder/data/state.json
