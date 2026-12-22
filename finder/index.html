@@ -9,8 +9,8 @@
 <title>MotoScout</title>
 <meta name="apple-mobile-web-app-title" content="MotoScout">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="../icons/motoscout.svg">
-<link rel="icon" type="image/svg+xml" href="../icons/motoscout.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../icons/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="../icons/motoscout.svg"><link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -26,9 +26,9 @@ a{color:#7fb0ff}
 .logo{width:38px;height:38px;flex:none;border-radius:10px;overflow:hidden;display:grid;place-items:center}.logo img{width:100%;height:100%;display:block}
 .top h1{margin:0;font:800 22px/1 "Barlow Condensed";letter-spacing:.02em;text-transform:uppercase}
 .top small{display:block;color:var(--mute);font:500 12px Inter}
-main{max-width:760px;margin:0 auto;padding:14px 14px calc(90px + var(--safe-b))}
+main{max-width:1120px;margin:0 auto;padding:18px 18px calc(100px + var(--safe-b))}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(11,15,20,.96);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
-.tabs button{background:none;border:0;color:var(--mute);padding:9px 0 8px;font:600 11px Inter;display:grid;justify-items:center;gap:3px}
+.tabs button{background:none;border:0;color:var(--mute);padding:10px 0 9px;font:600 11px Inter;display:grid;justify-items:center;gap:4px;min-height:58px}.tabs button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--vis);outline-offset:2px}
 .tabs button svg{width:22px;height:22px}
 .tabs button.on{color:var(--vis)}
 .card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:0 0 12px}
@@ -40,7 +40,7 @@ label{display:block;font:600 12px Inter;color:var(--mute);margin:10px 0 4px}
 input,select,textarea{width:100%;background:var(--s2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 12px;font:16px Inter;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--blue)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.filter-grid label{margin:0;min-height:42px}.filter-grid .chip{justify-content:flex-start;padding:8px 10px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:11px;padding:12px 16px;font:700 15px Inter;background:var(--s3);color:var(--ink);text-decoration:none;cursor:pointer}
 .btn.pri{background:var(--vis);color:#111}
 .btn.blue{background:var(--blue);color:#fff}
@@ -82,7 +82,7 @@ summary{cursor:pointer;font-weight:600;color:var(--mute);padding:4px 0}
 .tl .it{font-size:13px;color:var(--mute);margin-top:2px}
 .tl .it b{color:var(--amber);font-weight:600}
 .tl .it b.maj{color:var(--red)}
-.listing{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:12px;cursor:pointer}
+.listing{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:12px;cursor:pointer;align-items:start;transition:border-color .15s,background .15s;width:100%;text-align:left;font:inherit;color:inherit}.listing:hover{border-color:#526174;background:#17212c}.listing:focus-visible{outline:2px solid var(--vis);outline-offset:2px}
 .listing img{width:110px;height:92px;object-fit:cover;border-radius:10px;background:var(--s2)}
 .listing .ti{font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .listing .meta{color:var(--mute);font-size:13px;margin:3px 0 6px}
@@ -117,18 +117,19 @@ summary{cursor:pointer;font-weight:600;color:var(--mute);padding:4px 0}
 table.cmp{width:100%;border-collapse:collapse;font-size:13px}
 table.cmp th,table.cmp td{padding:7px 6px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
 table.cmp th{color:var(--mute);font-weight:600}
-@media (min-width:700px){.listing{grid-template-columns:160px 1fr}.listing img{width:160px;height:120px}}
+@media (min-width:700px){main{padding-left:24px;padding-right:24px}.listing{grid-template-columns:150px minmax(0,1fr)}.listing img{width:150px;height:116px}#finds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#finds .card{margin:0}.find-toolbar{position:sticky;top:66px;z-index:3;box-shadow:0 8px 24px rgba(0,0,0,.18)}}
+@media (max-width:420px){main{padding-left:10px;padding-right:10px}.top{padding-left:12px;padding-right:12px}.listing{grid-template-columns:92px minmax(0,1fr);gap:9px;padding:10px}.listing img{width:92px;height:82px}.mini{font-size:11px;padding:3px 6px}.filter-grid{grid-template-columns:1fr 1fr}.filter-grid select{font-size:14px;padding:10px 7px}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="logo" aria-label="MotoScout"><img src="../icons/motoscout.svg" alt="" width="34" height="34"></div>
-  <div><h1>MotoScout</h1><small id="sub">Check any bike against what you want · <span id="buildLabel">v2026.12.21.02</span></small></div>
+  <div><h1>MotoScout</h1><small id="sub">UK motorbike marketplace intelligence · <span id="buildLabel">v2026.12.22.01</span></small></div>
 </header>
 
 <main>
 <!-- ============ CHECK ============ -->
-<section id="v-check">
+<section id="v-check" hidden>
   <div class="card">
     <h2><span class="step">AT</span>Import an Auto Trader advert</h2>
     <p class="small mute" style="margin:0 0 8px">Auto Trader is not automatically scraped. Paste the advert link, then enter the details from the advert in the form below. Nothing is fetched from Auto Trader and no paid service is used.</p>
@@ -183,16 +184,17 @@ table.cmp th{color:var(--mute);font-weight:600}
 </section>
 
 <!-- ============ FINDS ============ -->
-<section id="v-finds" hidden>
+<section id="v-finds">
   <div id="findsBanner"></div>
-  <div class="card" style="padding:10px 12px">
-    <input id="findSearch" type="search" placeholder="Search model, seller, location or registration…" style="width:100%;margin-bottom:8px">
-    <div class="row3">
-      <select id="sort"><option value="score">Best overall</option><option value="fit">Fits you best</option><option value="deal">Best deal</option><option value="price">Cheapest</option><option value="distance">Nearest</option><option value="new">Newest</option></select>
-      <select id="fSource"><option value="all">All marketplaces</option><option value="ebay">eBay</option><option value="autotrader">AutoTrader</option><option value="gumtree">Gumtree</option><option value="facebook">Facebook</option><option value="email">Email alerts</option></select>
-      <label class="chip" style="margin:0;justify-content:center"><input type="checkbox" id="fBudget" checked> Up to £2,500 (unknown price shown)</label>
-      <label class="chip" style="margin:0;justify-content:center"><input type="checkbox" id="fAbs"> Only adverts stating ABS</label>
+  <div class="card find-toolbar" style="padding:12px">
+    <input id="findSearch" type="search" placeholder="Search model, seller, location or registration…" aria-label="Search motorbike listings" style="width:100%;margin-bottom:9px">
+    <div class="filter-grid">
+      <select id="sort" aria-label="Sort listings"><option value="score">Best overall</option><option value="fit">Best fit</option><option value="deal">Best deal</option><option value="price">Lowest price</option><option value="distance">Nearest</option><option value="new">Newest first</option></select>
+      <select id="fSource" aria-label="Filter by marketplace"><option value="all">All marketplaces</option><option value="ebay">eBay</option><option value="autotrader">AutoTrader</option><option value="gumtree">Gumtree</option><option value="facebook">Facebook</option><option value="email">Email alerts</option></select>
+      <label class="chip"><input type="checkbox" id="fBudget" checked> Up to £2,500 · unknown price included</label>
+      <label class="chip"><input type="checkbox" id="fAbs"> ABS confirmed only</label>
     </div>
+    <p class="small mute" style="margin:9px 2px 0">Search area: CO5 · 100 miles · £500–£2,500. Unknown ABS and location details remain visible until verified.</p>
   </div>
   <div id="finds"></div>
 </section>
@@ -246,8 +248,8 @@ table.cmp th{color:var(--mute);font-weight:600}
 </main>
 
 <nav class="tabs" id="tabs">
-  <button data-v="check" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>Check</button>
-  <button data-v="finds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Finds</button>
+  <button data-v="finds" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>Discover</button>
+  <button data-v="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Finds</button>
   <button data-v="short"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Shortlist</button>
   <button data-v="wants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Your wants</button>
 </nav>
@@ -270,7 +272,8 @@ function getBikes(){ let b = store.get('bikes', null);
 function setBike(id, patch){ const b = getBikes(); b[id] = { ...(b[id]||{}), ...patch }; store.set('bikes', b); }
 
 // ---------- app version and in-app updates ----------
-const BUILD_NUMBER = 2026122102;
+const BUILD_NUMBER = 2026122201;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
 let latestBuild = null;
 async function checkForUpdates(showMessage=true){
   const btn = $('#checkUpdates'), status = $('#updateStatus');
@@ -486,15 +489,16 @@ function renderFinds(){
   if(source!=='all') items = items.filter(({l}) => String(l.source||l.sourceName||'').toLowerCase().includes(source));
   if($('#fBudget').checked) items = items.filter(x=>x.l.price==null || x.l.price <= Math.min(REQ.budget, 2500));
   if($('#fAbs').checked) items = items.filter(x=>x.l.abs==='yes');
+  items = items.filter(x => x.l.distance == null || x.l.distance <= 100);
   const k = $('#sort').value;
   items.sort((a,b)=> k==='fit'? b.sc.fit.score-a.sc.fit.score : k==='deal'? b.sc.deal.score-a.sc.deal.score : k==='price'? (a.l.price||1e9)-(b.l.price||1e9) : k==='distance'? (a.l.distance??1e9)-(b.l.distance??1e9) : k==='new'? Date.parse(b.l.listed||b.l.firstSeen||0)-Date.parse(a.l.listed||a.l.firstSeen||0) : b.sc.score-a.sc.score);
-  L.innerHTML = items.length ? items.map(({l,sc},i)=>`<div class="card listing" data-i="${i}">
+  L.innerHTML = items.length ? items.map(({l,sc},i)=>`<button type="button" class="card listing" data-i="${i}" aria-label="View ${esc(l.title)}">
       ${l.image?`<img src="${esc(l.image)}" alt="" loading="lazy">`:'<div style="background:var(--s2);border-radius:10px"></div>'}
       <div><div class="ti">${esc(l.title)}</div>
         <div class="meta"><b style="color:var(--ink)">${esc(l.sourceName||'eBay')}</b> · ${l.price!=null?'£'+l.price.toLocaleString('en-GB'):'Price not stated'}${l.priceKind==='auction'?' (bid)':''} · ${l.year||'?'} · ${l.mileage?A.fmtMiles(l.mileage):'? mi'} · ${l.distance!=null?l.distance+' mi away':(esc(l.location||'Location unknown')+' · distance unknown')}</div>
         <div class="minis"><span class="mini" style="color:${col(sc.score)}">${sc.score} ${sc.verdict}</span><span class="mini">Fit ${sc.fit.score}</span><span class="mini">Deal ${sc.deal.score}</span>
           ${l.abs==='yes'?'<span class="chip g">ABS stated</span>':l.abs==='no'?'<span class="chip r">No ABS</span>':l.abs==='likely'?'<span class="chip a">ABS likely – check</span>':'<span class="chip a">ABS unknown – ask</span>'}
-          ${l.mot?'<span class="chip g">MOT ✓</span>':l.reg?'<span class="chip a">Reg found</span>':''}${l.writeOff?`<span class="chip r">Cat ${l.writeOff}</span>`:''}</div></div></div>`).join('')
+          ${l.mot?'<span class="chip g">MOT ✓</span>':l.reg?'<span class="chip a">Reg found</span>':''}${l.writeOff?`<span class="chip r">Cat ${l.writeOff}</span>`:''}</div></div></div></button>`).join('')
     : `<div class="card mute">Nothing matches right now. Try untoggling the filters.</div>`;
   L.onclick = e => { const c = e.target.closest('.listing'); if(c) openSheet(items[+c.dataset.i].l); };
 }
@@ -725,6 +729,9 @@ function renderWants(){
       `✓ Last scan ${new Date(j.updated).toLocaleString('en-GB')} · ${j.items.length} bikes · MOT API ${j.motApi?'on':'off (upload PDFs instead)'}`;
   });
 }
+
+// Load discovery only after saved-bike state and scanner data are initialised.
+loadFinds();
 </script>
 </body>
 </html>
