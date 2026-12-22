@@ -22,6 +22,6 @@ for (const icon of manifest.icons) {
   assert.ok(existsSync(resolve('finder', icon.src)), 'Missing PWA icon: ' + icon.src);
 }
 const build = JSON.parse(readFileSync('finder/build.json', 'utf8'));
-assert.equal(String(build.build), '2026122201');
+assert.equal(String(build.build), '2026122202');
 assert.match(html, new RegExp(build.version.replaceAll('.', '\\.')));
 console.log('MotoScout smoke checks passed.');
