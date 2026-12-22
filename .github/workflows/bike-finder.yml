@@ -27,8 +27,6 @@ jobs:
     env:
       EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
       EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
-      MOTOSCOUT_API_URL: ${{ vars.MOTOSCOUT_API_URL }}
-      MOTOSCOUT_SYNC_TOKEN: ${{ secrets.MOTOSCOUT_SYNC_TOKEN }}
       MOT_CLIENT_ID: ${{ secrets.MOT_CLIENT_ID }}
       MOT_CLIENT_SECRET: ${{ secrets.MOT_CLIENT_SECRET }}
       MOT_API_KEY: ${{ secrets.MOT_API_KEY }}
@@ -71,7 +69,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
-          git add finder/data/outcodes.json
-          git diff --cached --quiet || git commit -m "Update MotoScout postcode cache"
+          git add finder/data/listings.json finder/data/state.json finder/data/outcodes.json
+          git diff --cached --quiet || git commit -m "Update MotoScout scan data"
           git pull --rebase --autostash -q origin main
           git push
