@@ -1,6 +1,7 @@
 // MotoScout eBay Marketplace Account Deletion webhook (Cloudflare Worker).
 // Required Worker secrets:
-// EBAY_VERIFICATION_TOKEN, EBAY_CLIENT_ID, EBAY_CLIENT_SECRET, GITHUB_TOKEN
+// EBAY_VERIFICATION_TOKEN, EBAY_CLIENT_ID, EBAY_CLIENT_SECRET, MOTOSCOUT_SYNC_TOKEN
+// Required KV namespace binding: MOTOSCOUT_DATA
 // Required plain-text Worker variable:
 // EBAY_ENDPOINT_URL = https://motoscout-ebay-notifications.billycampbell1302.workers.dev/
 // GITHUB_REPOSITORY = billycampbell1302/Motorbike-mod2
@@ -116,12 +117,61 @@ async function dispatchDeletion(payload, env) {
   if (!response.ok) throw new Error("GitHub dispatch failed: " + response.status);
 }
 
+async function removeSellerData(payload, env) {
+  if (!env.MOTOSCOUT_DATA) throw new Error("KV binding MOTOSCOUT_DATA is missing");
+  const username = String(payload.notification?.data?.username || "").trim().toLowerCase();
+  const userId = String(payload.notification?.data?.userId || "").trim().toLowerCase();
+  if (!username && !userId) throw new Error("Deletion notification has no seller identifier");
+  const listings = await env.MOTOSCOUT_DATA.get("listings", "json") || { items: [] };
+  const items = Array.isArray(listings.items) ? listings.items : [];
+  const matches = item => item.source === "ebay" &&
+    ((userId && String(item.sellerId || "").trim().toLowerCase() === userId) ||
+     (username && String(item.sellerName || "").trim().toLowerCase() === username));
+  const removed = items.filter(matches);
+  const removedIds = new Set(removed.map(item => String(item.id)));
+  const removedRegs = new Set(removed.map(item => String(item.reg || "").toUpperCase()).filter(Boolean));
+  listings.items = items.filter(item => !matches(item));
+  listings.count = listings.items.length;
+  await env.MOTOSCOUT_DATA.put("listings", JSON.stringify(listings));
+  const state = await env.MOTOSCOUT_DATA.get("state", "json") || { notified: {}, mot: {} };
+  for (const id of removedIds) delete state.notified?.[id];
+  const survivingRegs = new Set(listings.items.map(item => String(item.reg || "").toUpperCase()).filter(Boolean));
+  for (const reg of removedRegs) if (!survivingRegs.has(reg)) delete state.mot?.[reg];
+  await env.MOTOSCOUT_DATA.put("state", JSON.stringify(state));
+  console.log("eBay deletion removed stored listings:", removed.length);
+}
 export default {
   async fetch(request, env) {
-    const endpoint = env.EBAY_ENDPOINT_URL || "https://motoscout-ebay-notifications.billycampbell1302.workers.dev/";
-    if (new URL(request.url).origin + new URL(request.url).pathname !== endpoint) {
-      return new Response("Not found", { status: 404 });
+    const url = new URL(request.url);
+    const cors = {
+      "access-control-allow-origin": "https://billycampbell1302.github.io",
+      "access-control-allow-methods": "GET, POST, OPTIONS",
+      "access-control-allow-headers": "authorization, content-type",
+      "cache-control": "no-store"
+    };
+    if (url.pathname.startsWith("/api/")) {
+      if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+      if (request.method === "GET" && (url.pathname === "/api/listings" || url.pathname === "/api/state")) {
+        if (!env.MOTOSCOUT_DATA) return new Response(JSON.stringify({ error: "Storage is not configured" }), { status: 503, headers: { ...cors, "content-type": "application/json" } });
+        const key = url.pathname.endsWith("/state") ? "state" : "listings";
+        const value = await env.MOTOSCOUT_DATA.get(key, "json");
+        return new Response(JSON.stringify(value || (key === "state" ? { notified: {}, mot: {} } : { status: "empty", count: 0, items: [] })), { headers: { ...cors, "content-type": "application/json; charset=utf-8" } });
+      }
+      if (request.method === "POST" && url.pathname === "/api/sync") {
+        if (!env.MOTOSCOUT_DATA || !env.MOTOSCOUT_SYNC_TOKEN || request.headers.get("authorization") !== "Bearer " + env.MOTOSCOUT_SYNC_TOKEN) {
+          return new Response(JSON.stringify({ error: "Unauthorised or storage not configured" }), { status: 401, headers: { ...cors, "content-type": "application/json" } });
+        }
+        let body;
+        try { body = await request.json(); } catch { return new Response(JSON.stringify({ error: "Invalid JSON" }), { status: 400, headers: { ...cors, "content-type": "application/json" } }); }
+        if (!body?.listings || !Array.isArray(body.listings.items) || !body?.state || typeof body.state !== "object") return new Response(JSON.stringify({ error: "Invalid sync payload" }), { status: 400, headers: { ...cors, "content-type": "application/json" } });
+        await env.MOTOSCOUT_DATA.put("listings", JSON.stringify(body.listings));
+        await env.MOTOSCOUT_DATA.put("state", JSON.stringify(body.state));
+        return new Response(JSON.stringify({ ok: true, count: body.listings.items.length }), { headers: { ...cors, "content-type": "application/json" } });
+      }
+      return new Response("Method not allowed", { status: 405, headers: { ...cors, allow: "GET, POST, OPTIONS" } });
     }
+    const endpoint = env.EBAY_ENDPOINT_URL || "https://motoscout-ebay-notifications.billycampbell1302.workers.dev/";
+    if (url.origin + url.pathname !== endpoint) return new Response("Not found", { status: 404 });
 
     if (request.method === "GET") {
       const challenge = new URL(request.url).searchParams.get("challenge_code");
@@ -133,7 +183,7 @@ export default {
     }
 
     if (request.method === "POST") {
-      if (!env.GITHUB_TOKEN || !env.EBAY_CLIENT_ID || !env.EBAY_CLIENT_SECRET) {
+      if (!env.EBAY_CLIENT_ID || !env.EBAY_CLIENT_SECRET || !env.MOTOSCOUT_DATA) {
         return json({ error: "Webhook secrets are not fully configured" }, 503);
       }
       let payload;
@@ -144,7 +194,7 @@ export default {
       try {
         const valid = await verifyEbayNotification(payload, request.headers.get("x-ebay-signature"), env);
         if (!valid) return json({ error: "Invalid eBay signature" }, 412);
-        await dispatchDeletion(payload, env);
+        await removeSellerData(payload, env);
         return new Response(null, { status: 202 });
       } catch (error) {
         // Do not log notification data, seller identifiers, or EIAS tokens.
