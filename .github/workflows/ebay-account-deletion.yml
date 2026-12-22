@@ -1,0 +1,33 @@
+name: eBay account deletion
+
+on:
+  repository_dispatch:
+    types: [ebay_account_deletion]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ebay-account-deletion
+  cancel-in-progress: false
+
+jobs:
+  delete-ebay-user-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Remove stored data for the eBay account
+        env:
+          EBAY_DELETION_PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+        run: node tools/process-ebay-deletion.mjs
+      - name: Commit privacy deletion
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add finder/data/listings.json finder/data/work/items.json finder/data/work/photos.json finder/data/state.json
+          git diff --cached --quiet || git commit -m "Process eBay account deletion request"
+          git push
