@@ -1,7 +1,7 @@
 // MotoScout eBay Marketplace Account Deletion webhook (Cloudflare Worker).
 // Required Worker secrets:
-// EBAY_VERIFICATION_TOKEN, EBAY_CLIENT_ID, EBAY_CLIENT_SECRET, MOTOSCOUT_SYNC_TOKEN
-// Required KV namespace binding: MOTOSCOUT_DATA
+// EBAY_VERIFICATION_TOKEN, EBAY_CLIENT_ID, EBAY_CLIENT_SECRET, GITHUB_TOKEN
+// No KV namespace is required
 // Required plain-text Worker variable:
 // EBAY_ENDPOINT_URL = https://motoscout-ebay-notifications.billycampbell1302.workers.dev/
 // GITHUB_REPOSITORY = billycampbell1302/Motorbike-mod2
@@ -99,28 +99,44 @@ async function verifyEbayNotification(payload, signatureHeader, env) {
   // Match eBay's official Node.js SDK, which verifies with ssl3-sha1 (SHA-1).
   return crypto.subtle.verify({ name: "ECDSA", hash: "SHA-1" }, key, signature, message);
 }
+async function readRepoJson(path, env) {
+  const repo = env.GITHUB_REPOSITORY || "billycampbell1302/Motorbike-mod2";
+  const url = `https://api.github.com/repos/${repo}/contents/${path}`;
+  const r = await fetch(url, { headers: { authorization: "Bearer " + env.GITHUB_TOKEN, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "MotoScout-eBay-deletion" } });
+  if (!r.ok) throw new Error("GitHub read failed (" + r.status + ")");
+  const f = await r.json();
+  const bytes = Uint8Array.from(atob(f.content.replace(/\\s/g, "")), c => c.charCodeAt(0));
+  return { url, sha: f.sha, value: JSON.parse(new TextDecoder().decode(bytes)) };
+}
+async function writeRepoJson(file, value, env, message) {
+  const bytes = new TextEncoder().encode(JSON.stringify(value, null, 1));
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  const r = await fetch(file.url, { method: "PUT", headers: { authorization: "Bearer " + env.GITHUB_TOKEN, accept: "application/vnd.github+json", "content-type": "application/json", "x-github-api-version": "2022-11-28", "user-agent": "MotoScout-eBay-deletion" }, body: JSON.stringify({ message, content: btoa(binary), sha: file.sha, branch: "main" }) });
+  if (!r.ok) throw new Error("GitHub update failed (" + r.status + ")");
+}
 async function removeSellerData(payload, env) {
-  if (!env.MOTOSCOUT_DATA) throw new Error("KV binding MOTOSCOUT_DATA is missing");
+  if (!env.GITHUB_TOKEN) throw new Error("GitHub token is not configured");
   const username = String(payload.notification?.data?.username || "").trim().toLowerCase();
-  const userId = String(payload.notification?.data?.userId || "").trim().toLowerCase();
-  if (!username && !userId) throw new Error("Deletion notification has no seller identifier");
-  const listings = await env.MOTOSCOUT_DATA.get("listings", "json") || { items: [] };
+  if (!username) throw new Error("Deletion notification has no seller username; cannot safely match public records");
+  const listingFile = await readRepoJson("finder/data/listings.json", env);
+  const listings = listingFile.value || { items: [] };
   const items = Array.isArray(listings.items) ? listings.items : [];
-  const matches = item => item.source === "ebay" &&
-    ((userId && String(item.sellerId || "").trim().toLowerCase() === userId) ||
-     (username && String(item.sellerName || "").trim().toLowerCase() === username));
+  const matches = item => item.source === "ebay" && String(item.sellerName || "").trim().toLowerCase() === username;
   const removed = items.filter(matches);
-  const removedIds = new Set(removed.map(item => String(item.id)));
-  const removedRegs = new Set(removed.map(item => String(item.reg || "").toUpperCase()).filter(Boolean));
+  if (!removed.length) { console.log("eBay deletion: no matching current listings"); return; }
+  const ids = new Set(removed.map(item => String(item.id)));
+  const regs = new Set(removed.map(item => String(item.reg || "").toUpperCase()).filter(Boolean));
   listings.items = items.filter(item => !matches(item));
   listings.count = listings.items.length;
-  await env.MOTOSCOUT_DATA.put("listings", JSON.stringify(listings));
-  const state = await env.MOTOSCOUT_DATA.get("state", "json") || { notified: {}, mot: {} };
-  for (const id of removedIds) delete state.notified?.[id];
-  const survivingRegs = new Set(listings.items.map(item => String(item.reg || "").toUpperCase()).filter(Boolean));
-  for (const reg of removedRegs) if (!survivingRegs.has(reg)) delete state.mot?.[reg];
-  await env.MOTOSCOUT_DATA.put("state", JSON.stringify(state));
-  console.log("eBay deletion removed stored listings:", removed.length);
+  await writeRepoJson(listingFile, listings, env, "Remove eBay seller data after account deletion");
+  const stateFile = await readRepoJson("finder/data/state.json", env);
+  const state = stateFile.value || { notified: {}, mot: {} };
+  for (const id of ids) delete state.notified?.[id];
+  const remainingRegs = new Set(listings.items.map(item => String(item.reg || "").toUpperCase()).filter(Boolean));
+  for (const reg of regs) if (!remainingRegs.has(reg)) delete state.mot?.[reg];
+  await writeRepoJson(stateFile, state, env, "Clean MotoScout state after eBay account deletion");
+  console.log("eBay deletion removed listings:", removed.length);
 }
 export default {
   async fetch(request, env) {
@@ -131,35 +147,7 @@ export default {
       "access-control-allow-headers": "authorization, content-type",
       "cache-control": "no-store"
     };
-    if (url.pathname.startsWith("/api/")) {
-      if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-      if (request.method === "GET" && (url.pathname === "/api/listings" || url.pathname === "/api/state")) {
-        if (!env.MOTOSCOUT_DATA) return new Response(JSON.stringify({ error: "Storage is not configured" }), { status: 503, headers: { ...cors, "content-type": "application/json" } });
-        const key = url.pathname.endsWith("/state") ? "state" : "listings";
-        if (key === "state" && (!env.MOTOSCOUT_SYNC_TOKEN || request.headers.get("authorization") !== "Bearer " + env.MOTOSCOUT_SYNC_TOKEN)) {
-          return new Response(JSON.stringify({ error: "Unauthorised" }), { status: 401, headers: { ...cors, "content-type": "application/json" } });
-        }
-        const value = await env.MOTOSCOUT_DATA.get(key, "json");
-        const responseValue = value || (key === "state" ? { notified: {}, mot: {} } : { status: "empty", count: 0, items: [] });
-        // Keep eBay's internal seller account ID private; the UI uses the public seller name only.
-        if (key === "listings" && Array.isArray(responseValue.items)) {
-          responseValue.items = responseValue.items.map(({ sellerId, ...item }) => item);
-        }
-        return new Response(JSON.stringify(responseValue), { headers: { ...cors, "content-type": "application/json; charset=utf-8" } });
-      }
-      if (request.method === "POST" && url.pathname === "/api/sync") {
-        if (!env.MOTOSCOUT_DATA || !env.MOTOSCOUT_SYNC_TOKEN || request.headers.get("authorization") !== "Bearer " + env.MOTOSCOUT_SYNC_TOKEN) {
-          return new Response(JSON.stringify({ error: "Unauthorised or storage not configured" }), { status: 401, headers: { ...cors, "content-type": "application/json" } });
-        }
-        let body;
-        try { body = await request.json(); } catch { return new Response(JSON.stringify({ error: "Invalid JSON" }), { status: 400, headers: { ...cors, "content-type": "application/json" } }); }
-        if (!body?.listings || !Array.isArray(body.listings.items) || !body?.state || typeof body.state !== "object") return new Response(JSON.stringify({ error: "Invalid sync payload" }), { status: 400, headers: { ...cors, "content-type": "application/json" } });
-        await env.MOTOSCOUT_DATA.put("listings", JSON.stringify(body.listings));
-        await env.MOTOSCOUT_DATA.put("state", JSON.stringify(body.state));
-        return new Response(JSON.stringify({ ok: true, count: body.listings.items.length }), { headers: { ...cors, "content-type": "application/json" } });
-      }
-      return new Response("Method not allowed", { status: 405, headers: { ...cors, allow: "GET, POST, OPTIONS" } });
-    }
+    if (url.pathname.startsWith("/api/")) return new Response("Listings are now served by GitHub Pages", { status: 410, headers: cors });
     const endpoint = env.EBAY_ENDPOINT_URL || "https://motoscout-ebay-notifications.billycampbell1302.workers.dev/";
     if (url.origin + url.pathname !== endpoint) return new Response("Not found", { status: 404 });
 
@@ -173,7 +161,7 @@ export default {
     }
 
     if (request.method === "POST") {
-      if (!env.EBAY_CLIENT_ID || !env.EBAY_CLIENT_SECRET || !env.MOTOSCOUT_DATA) {
+      if (!env.EBAY_CLIENT_ID || !env.EBAY_CLIENT_SECRET || !env.GITHUB_TOKEN) {
         return json({ error: "Webhook secrets are not fully configured" }, 503);
       }
       let payload;
