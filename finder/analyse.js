@@ -273,14 +273,24 @@ export function reviewMot(mot, opts={}){
 export function isWholeBikeListing(title){
   const t = String(title || '').trim();
   if (!t || !identify(t)) return false;
-  // Reject adverts that are actually accessories, components or donor/part-out bikes.
-  // Do not reject a complete bike merely because its title mentions maintenance or included luggage.
-  const accessoryOnly = /\b(?:top ?boxes?|panniers?|luggage|storage boxes?|side cases?|tail ?bags?|tank ?bags?|pannier racks?|luggage racks?|phone holders?|phone mounts?|sat nav mounts?|brackets?|windscreens?|windshields?|screens?|fairings?|body panels?|seat covers?|bike covers?|crash bars?|engine guards?|hand guards?|mirrors?|wheels?|rims?|tyres?|tires?|chains?|sprockets?|brake discs?|calipers?|forks?|shock absorbers?|radiators?|engines?|gearboxes?|spares?|parts?|manuals?|stickers?|decals?|key fobs?)\b/i;
-  const partContext = /\b(?:for sale|for|fits?|fitment|compatible with|replacement|spares?|parts only|breaking|breaking for parts|engine only|frame only|not a complete bike|project bike|donor bike)\b/i;
-  const completeBikeSignals = /\b(?:with|includes?|including|fitted|new|recently|serviced|rebuilt|replaced|upgraded|comes with)\b/i;
-  if (/\b(?:breaking|spares? or repairs|parts only|not a complete bike|donor bike)\b/i.test(t)) return false;
-  if (accessoryOnly.test(t) && !completeBikeSignals.test(t)) return false;
-  if (partContext.test(t) && /\b(?:engine|gearbox|forks?|wheel|fairing|frame)\b/i.test(t) && !completeBikeSignals.test(t)) return false;
+  // Reject component/part adverts even when the bike model is mentioned for compatibility.
+  const hardParts = /\b(?:engines?|gearboxes?|engine casings?|cylinder heads?|crankcases?|frames?|forks?|shock absorbers?|radiators?|wheels?|rims?|tyres?|tires?|chains?|sprockets?|brake discs?|calipers?|mirrors?|fairings?|body panels?|windscreens?|windshields?|screens?|crash bars?|engine guards?|hand guards?|phone holders?|phone mounts?|sat nav mounts?|brackets?|manuals?|stickers?|decals?|key fobs?|spares?|parts?)\b/i;
+  const accessories = /\b(?:top ?boxes?|panniers?|luggage|storage boxes?|side cases?|tail ?bags?|tank ?bags?|pannier racks?|luggage racks?|seat covers?|bike covers?)\b/i;
+  if (/\b(?:breaking|spares? or repairs|parts only|not a complete bike|donor bike|engine only|gearbox only|frame only)\b/i.test(t)) return false;
+  if (hardParts.test(t)) return false;
+  const accessory = accessories.exec(t);
+  if (accessory) {
+    const model = identify(t);
+    const modelMatch = model?.re.exec(t);
+    // Allow luggage only when the title clearly says the complete bike is being sold
+    // and the luggage is an included/fitted extra after the model name.
+    const prefix = modelMatch ? t.slice(0, modelMatch.index + modelMatch[0].length) : '';
+    const suffix = modelMatch ? t.slice(modelMatch.index + modelMatch[0].length) : '';
+    const completeBike = /\b(?:motorbike|motorcycle|bike)\s+(?:for sale|included|with)\b/i.test(t) ||
+      /\b(?:with|includes?|including|fitted|comes with)\b/i.test(suffix) &&
+      !/\b(?:for|fits?|compatible with|replacement)\b/i.test(prefix + suffix.slice(0, accessory.index));
+    if (!completeBike) return false;
+  }
   return true;
 }
 export function identify(text, year){
