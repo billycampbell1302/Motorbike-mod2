@@ -101,7 +101,8 @@ export async function readAlerts(state, env = process.env, deps = {}) {
         const plat = PLATFORMS.find(p => p.item.test(url) || p.host.test(url)) || PLATFORMS.find(p => p.key === b.platform) || null;
         const id = 'em-' + hash(url.includes('?') && !plat ? b.title + b.price : url);
         if (state.emailItems[id]) { state.emailItems[id].lastSeen = date; continue; }
-        const model = identify(b.title);\n        if (!isWholeBikeListing(b.title)) continue;
+        const model = identify(b.title);
+        if (!isWholeBikeListing(b.title)) continue;
         const regs = findRegs(b.text);
         state.emailItems[id] = {
           id, source: plat?.key || 'email', sourceName: plat?.name || 'Email alert', url, title: b.title, price: b.price,
