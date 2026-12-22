@@ -135,7 +135,12 @@ export default {
           return new Response(JSON.stringify({ error: "Unauthorised" }), { status: 401, headers: { ...cors, "content-type": "application/json" } });
         }
         const value = await env.MOTOSCOUT_DATA.get(key, "json");
-        return new Response(JSON.stringify(value || (key === "state" ? { notified: {}, mot: {} } : { status: "empty", count: 0, items: [] })), { headers: { ...cors, "content-type": "application/json; charset=utf-8" } });
+        const responseValue = value || (key === "state" ? { notified: {}, mot: {} } : { status: "empty", count: 0, items: [] });
+        // Keep eBay's internal seller account ID private; the UI uses the public seller name only.
+        if (key === "listings" && Array.isArray(responseValue.items)) {
+          responseValue.items = responseValue.items.map(({ sellerId, ...item }) => item);
+        }
+        return new Response(JSON.stringify(responseValue), { headers: { ...cors, "content-type": "application/json; charset=utf-8" } });
       }
       if (request.method === "POST" && url.pathname === "/api/sync") {
         if (!env.MOTOSCOUT_DATA || !env.MOTOSCOUT_SYNC_TOKEN || request.headers.get("authorization") !== "Bearer " + env.MOTOSCOUT_SYNC_TOKEN) {
