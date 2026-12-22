@@ -1,0 +1,44 @@
+name: MotoScout quality checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'finder/**'
+      - 'icons/**'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - 'tools/*.mjs'
+      - '.github/workflows/quality.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'finder/**'
+      - 'icons/**'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - 'tools/*.mjs'
+      - '.github/workflows/quality.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: |
+          node --check finder/analyse.js
+          node --check tools/finder.mjs
+          node --check tools/apify.mjs
+          node --check tools/email-alerts.mjs
+          sed -n '/<script type="module">/,/<\/script>/p' finder/index.html | sed '1d;$d' > /tmp/motoscout-app.mjs
+          node --check /tmp/motoscout-app.mjs
+      - name: Run app and installability smoke checks
+        run: node tools/smoke-test.mjs
