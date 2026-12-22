@@ -82,7 +82,7 @@ summary{cursor:pointer;font-weight:600;color:var(--mute);padding:4px 0}
 .tl .it{font-size:13px;color:var(--mute);margin-top:2px}
 .tl .it b{color:var(--amber);font-weight:600}
 .tl .it b.maj{color:var(--red)}
-.listing{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:12px;cursor:pointer;align-items:start;transition:border-color .15s,background .15s}.listing:hover{border-color:#526174;background:#17212c}.listing:focus-visible{outline:2px solid var(--vis);outline-offset:2px}
+.listing{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:12px;cursor:pointer;align-items:start;transition:border-color .15s,background .15s;width:100%;text-align:left;font:inherit;color:inherit}.listing:hover{border-color:#526174;background:#17212c}.listing:focus-visible{outline:2px solid var(--vis);outline-offset:2px}
 .listing img{width:110px;height:92px;object-fit:cover;border-radius:10px;background:var(--s2)}
 .listing .ti{font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .listing .meta{color:var(--mute);font-size:13px;margin:3px 0 6px}
@@ -273,6 +273,7 @@ function setBike(id, patch){ const b = getBikes(); b[id] = { ...(b[id]||{}), ...
 
 // ---------- app version and in-app updates ----------
 const BUILD_NUMBER = 2026122201;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
 let latestBuild = null;
 async function checkForUpdates(showMessage=true){
   const btn = $('#checkUpdates'), status = $('#updateStatus');
@@ -492,13 +493,13 @@ function renderFinds(){
   items = items.filter(x => x.l.distance == null || x.l.distance <= 100);
   const k = $('#sort').value;
   items.sort((a,b)=> k==='fit'? b.sc.fit.score-a.sc.fit.score : k==='deal'? b.sc.deal.score-a.sc.deal.score : k==='price'? (a.l.price||1e9)-(b.l.price||1e9) : k==='distance'? (a.l.distance??1e9)-(b.l.distance??1e9) : k==='new'? Date.parse(b.l.listed||b.l.firstSeen||0)-Date.parse(a.l.listed||a.l.firstSeen||0) : b.sc.score-a.sc.score);
-  L.innerHTML = items.length ? items.map(({l,sc},i)=>`<div class="card listing" data-i="${i}">
+  L.innerHTML = items.length ? items.map(({l,sc},i)=>`<button type="button" class="card listing" data-i="${i}" aria-label="View ${esc(l.title)}">
       ${l.image?`<img src="${esc(l.image)}" alt="" loading="lazy">`:'<div style="background:var(--s2);border-radius:10px"></div>'}
       <div><div class="ti">${esc(l.title)}</div>
         <div class="meta"><b style="color:var(--ink)">${esc(l.sourceName||'eBay')}</b> · ${l.price!=null?'£'+l.price.toLocaleString('en-GB'):'Price not stated'}${l.priceKind==='auction'?' (bid)':''} · ${l.year||'?'} · ${l.mileage?A.fmtMiles(l.mileage):'? mi'} · ${l.distance!=null?l.distance+' mi away':(esc(l.location||'Location unknown')+' · distance unknown')}</div>
         <div class="minis"><span class="mini" style="color:${col(sc.score)}">${sc.score} ${sc.verdict}</span><span class="mini">Fit ${sc.fit.score}</span><span class="mini">Deal ${sc.deal.score}</span>
           ${l.abs==='yes'?'<span class="chip g">ABS stated</span>':l.abs==='no'?'<span class="chip r">No ABS</span>':l.abs==='likely'?'<span class="chip a">ABS likely – check</span>':'<span class="chip a">ABS unknown – ask</span>'}
-          ${l.mot?'<span class="chip g">MOT ✓</span>':l.reg?'<span class="chip a">Reg found</span>':''}${l.writeOff?`<span class="chip r">Cat ${l.writeOff}</span>`:''}</div></div></div>`).join('')
+          ${l.mot?'<span class="chip g">MOT ✓</span>':l.reg?'<span class="chip a">Reg found</span>':''}${l.writeOff?`<span class="chip r">Cat ${l.writeOff}</span>`:''}</div></div></div></button>`).join('')
     : `<div class="card mute">Nothing matches right now. Try untoggling the filters.</div>`;
   L.onclick = e => { const c = e.target.closest('.listing'); if(c) openSheet(items[+c.dataset.i].l); };
 }
