@@ -124,7 +124,7 @@ table.cmp th{color:var(--mute);font-weight:600}
 <body>
 <header class="top">
   <div class="logo" aria-label="MotoScout"><img src="../icons/motoscout.svg" alt="" width="34" height="34"></div>
-  <div><h1>MotoScout</h1><small id="sub">UK motorbike marketplace intelligence · <span id="buildLabel">v2026.12.23.03</span></small></div>
+  <div><h1>MotoScout</h1><small id="sub">UK motorbike marketplace intelligence · <span id="buildLabel">v2026.12.23.04</span></small></div>
 </header>
 
 <main>
@@ -221,7 +221,8 @@ table.cmp th{color:var(--mute);font-weight:600}
     <input type="range" id="rPicks" min="2" max="10" step="1">
     <label>Only auto-pick bikes that fit at least: <span id="minFitV" class="num" style="font-size:18px;color:var(--ink)"></span> / 100</label>
     <input type="range" id="rMinFit" min="40" max="90" step="5">
-    <div class="toggle" style="margin-top:12px"><div><b>ABS is a must-have</b><div class="small mute">Bikes without ABS are capped and marked "No ABS"</div></div><label class="sw"><input type="checkbox" id="rAbs"><span></span></label></div>
+    <div class="toggle" style="margin-top:12px"><div><b>Count handlebar risers</b><div class="small mute">Bikes like the SV650 and Bandit get credit for the upright position they'd have with bar risers, and the cost is added to the first-year cost</div></div><label class="sw"><input type="checkbox" id="rRisers"><span></span></label></div>
+    <div class="toggle"><div><b>ABS is a must-have</b><div class="small mute">Bikes without ABS are capped and marked "No ABS"</div></div><label class="sw"><input type="checkbox" id="rAbs"><span></span></label></div>
   </div>
   <div class="card">
     <h2>How the scores work</h2>
@@ -235,7 +236,7 @@ table.cmp th{color:var(--mute);font-weight:600}
   <div class="card" id="alertsGuide"></div>
   <div class="card" id="appUpdates">
     <h2>App version & updates</h2>
-    <p class="small mute" style="margin:0 0 8px">Installed version: <b id="buildVersion">2026.12.23.03</b></p>
+    <p class="small mute" style="margin:0 0 8px">Installed version: <b id="buildVersion">2026.12.23.04</b></p>
     <p class="small" id="updateStatus" aria-live="polite">Check whether a newer version is available.</p>
     <button class="btn pri wide" id="checkUpdates">Check for updates</button>
   </div>
@@ -255,7 +256,7 @@ table.cmp th{color:var(--mute);font-weight:600}
 </nav>
 
 <script type="module">
-const BUILD_VERSION = '2026.12.23.03';
+const BUILD_VERSION = '2026.12.23.04';
 const A = await import(`./analyse.js?v=${BUILD_VERSION}`);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -438,7 +439,7 @@ function renderResult(l){
   h += `<div class="card"><h2>Deal &amp; condition · ${sc.deal.score}/100</h2>
     <ul class="list">${sc.deal.reasons.map(([p,t])=>`<li><span class="ic" style="background:${p>0?'var(--green)':p<0?'var(--red)':'var(--s3)'}">${p>0?'+':p<0?'−':'·'}</span><div class="t" style="font-weight:500">${esc(t)}</div><span class="p">${p>0?'+':''}${p}</span></li>`).join('')}</ul></div>`;
 
-  const fy = A.firstYearCost(l, rv);
+  const fy = A.firstYearCost(l, rv, REQ);
   h += `<div class="card"><h2>First-year cost · £${fy.total.toLocaleString('en-GB')}</h2>
     <ul class="list small">${fy.lines.map(([t,v])=>`<li><span class="ic" style="background:var(--s3);color:var(--ink)">£</span><div>${esc(t)}</div><span class="p" style="color:var(--ink)">£${v.toLocaleString('en-GB')}</span></li>`).join('')}</ul>
     ${!l.quote?'<p class="small mute" style="margin:6px 0 0">Add your insurance quote to complete this.</p>':''}${!rv?'<p class="small mute" style="margin:4px 0 0">Add the MOT history to include likely repairs.</p>':''}</div>`;
@@ -626,7 +627,7 @@ function allBikes(){
   const B = getBikes(), map = new Map();
   for(const it of (FINDS?.items||[])) map.set(it.id, it);
   for(const [id,b] of Object.entries(B)) if(b.listing && !map.has(id)) map.set(id, b.listing);
-  return [...map.values()].map(it=>{ const l = mergedListing(it); const rv = l.mot ? A.reviewMot(l.mot) : null; return { l, rv, sc: A.scoreListing(l, rv, REQ), st: B[l.id]?.status || null, fy: A.firstYearCost(l, rv) }; });
+  return [...map.values()].map(it=>{ const l = mergedListing(it); const rv = l.mot ? A.reviewMot(l.mot) : null; return { l, rv, sc: A.scoreListing(l, rv, REQ), st: B[l.id]?.status || null, fy: A.firstYearCost(l, rv, REQ) }; });
 }
 async function renderShort(){
   await ensureFinds();
@@ -792,9 +793,9 @@ function renderAlertsGuide(){
 function renderWants(){
   renderAlertsGuide();
   const set = () => { $('#budgetV').textContent = '£'+REQ.budget.toLocaleString('en-GB'); $('#ccV').textContent = REQ.preferCc+'cc'; $('#insV').textContent = REQ.maxInsGroup; $('#insMV').textContent = '£'+REQ.insMonthly; $('#picksV').textContent = REQ.picks; $('#minFitV').textContent = REQ.minFit; };
-  $('#rBudget').value = REQ.budget; $('#rCc').value = REQ.preferCc; $('#rIns').value = REQ.maxInsGroup; $('#rAbs').checked = REQ.absRequired; $('#rInsM').value = REQ.insMonthly; $('#rPicks').value = REQ.picks; $('#rMinFit').value = REQ.minFit; set();
-  const save = () => { REQ = { ...REQ, budget:Math.min(+$('#rBudget').value,2500), preferCc:+$('#rCc').value, maxInsGroup:+$('#rIns').value, absRequired:$('#rAbs').checked, insMonthly:+$('#rInsM').value, picks:+$('#rPicks').value, minFit:+$('#rMinFit').value }; store.set('req', REQ); set(); renderAlertsGuide(); };
-  ['#rBudget','#rCc','#rIns','#rAbs','#rInsM','#rPicks','#rMinFit'].forEach(s=>$(s).oninput = save);
+  $('#rBudget').value = REQ.budget; $('#rCc').value = REQ.preferCc; $('#rIns').value = REQ.maxInsGroup; $('#rAbs').checked = REQ.absRequired; if($('#rRisers')) $('#rRisers').checked = REQ.allowRisers !== false; $('#rInsM').value = REQ.insMonthly; $('#rPicks').value = REQ.picks; $('#rMinFit').value = REQ.minFit; set();
+  const save = () => { REQ = { ...REQ, budget:Math.min(+$('#rBudget').value,2500), preferCc:+$('#rCc').value, maxInsGroup:+$('#rIns').value, absRequired:$('#rAbs').checked, allowRisers:$('#rRisers')?.checked !== false, insMonthly:+$('#rInsM').value, picks:+$('#rPicks').value, minFit:+$('#rMinFit').value }; store.set('req', REQ); set(); renderAlertsGuide(); };
+  ['#rBudget','#rCc','#rIns','#rAbs','#rRisers','#rInsM','#rPicks','#rMinFit'].forEach(s=>$(s).oninput = save);
   fetch('./data/listings.json?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
     $('#scanStatus').innerHTML = !j ? 'Not set up yet – the scanner hasn\'t run.' : j.status==='needs-keys' ? `<span style="color:var(--amber)">${esc(j.message)}</span>` :
       `✓ Last scan ${new Date(j.updated).toLocaleString('en-GB')} · ${j.items.length} bikes · MOT API ${j.motApi?'on':'off (upload PDFs instead)'}`;

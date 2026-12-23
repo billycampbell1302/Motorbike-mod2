@@ -20,13 +20,13 @@ export const MODELS = [
     prices:[[2008,2012,2200,3300]] },
   { key:'cbf1000', cc:998, hp:97, ins:13, insApprox:true, comfort:4, touring:4, reliable:5, tall:4, fun:4, name:'Honda CBF1000', re:/\bcbf\s*-?1000/i, fit:7, absCode:/cbf\s*-?1000\s*a|cbf1000f/i,
     prices:[[2006,2009,1800,2800],[2010,2013,2600,3800]] },
-  { key:'bandit1250', cc:1255, hp:97, ins:13, comfort:3, touring:3, reliable:5, tall:4, fun:4, name:'Suzuki Bandit 1250', re:/bandit\s*1250|gsf\s*-?1250/i, fit:6, absCode:/gsf\s*-?1250\s*s?a/i,
+  { key:'bandit1250', mod:{ comfort:4, cost:90, note:'bar risers with pull-back (~£60–£120)' }, cc:1255, hp:97, ins:13, comfort:3, touring:3, reliable:5, tall:4, fun:4, name:'Suzuki Bandit 1250', re:/bandit\s*1250|gsf\s*-?1250/i, fit:6, absCode:/gsf\s*-?1250\s*s?a/i,
     prices:[[2007,2016,1800,3200]] },
-  { key:'sv650', cc:645, hp:73, ins:10, comfort:3, touring:3, reliable:5, tall:3, fun:5, name:'Suzuki SV650', re:/\bsv[\s-]?650\b/i, fit:7, absFrom:2007,
+  { key:'sv650', mod:{ comfort:4, cost:90, note:'bar risers with pull-back (~£60–£120)', faired:/\bsv\s*-?650\s*s\b|\bsv650s\b|\bfaired\b|\bclip[- ]?ons?\b/i, fairedComfort:4, fairedCost:280, fairedNote:'a handlebar conversion kit, as the SV650S has clip-ons (~£200–£350)' }, cc:645, hp:73, ins:10, comfort:3, touring:3, reliable:5, tall:3, fun:5, name:'Suzuki SV650', re:/\bsv[\s-]?650s?\b/i, fit:7, absFrom:2007,
     prices:[[1999,2002,900,1600],[2003,2008,1200,2200],[2009,2015,1800,2800],[2016,2020,2800,3800],[2021,2026,3500,5000]] },
-  { key:'bandit650', cc:656, hp:85, ins:11, comfort:4, touring:3, reliable:5, tall:4, fun:4, name:'Suzuki Bandit 650', re:/\b(?:bandit\s*650|gsf\s*-?650)\b/i, fit:7, absCode:/gsf\s*-?650\s*s?a/i, absFrom:2007,
+  { key:'bandit650', mod:{ comfort:5, cost:90, note:'bar risers with pull-back (~£60–£120)' }, cc:656, hp:85, ins:11, comfort:4, touring:3, reliable:5, tall:4, fun:4, name:'Suzuki Bandit 650', re:/\b(?:bandit\s*650|gsf\s*-?650)\b/i, fit:7, absCode:/gsf\s*-?650\s*s?a/i, absFrom:2007,
     prices:[[2005,2006,1000,1700],[2007,2010,1300,2200],[2011,2016,1800,2900]] },
-  { key:'cbf600', cc:600, hp:77, ins:11, comfort:3, touring:3, reliable:5, tall:3, fun:3, name:'Honda CBF600', re:/\bcbf\s*-?600/i, fit:6, absCode:/cbf\s*-?600\s*[sn]?a/i,
+  { key:'cbf600', mod:{ comfort:4, cost:90, note:'bar risers (~£60–£120)' }, cc:600, hp:77, ins:11, comfort:3, touring:3, reliable:5, tall:3, fun:3, name:'Honda CBF600', re:/\bcbf\s*-?600/i, fit:6, absCode:/cbf\s*-?600\s*[sn]?a/i,
     prices:[[2004,2012,1000,2200]] },
   { key:'cfmoto650', cc:649, hp:60, ins:10, insApprox:true, comfort:4, touring:4, reliable:3, tall:3, fun:2, name:'CFMoto / WK 650 (old shape)', re:/(cf\s*moto|\bwk\b).{0,20}650|650\s*(tk|tr|nk|mt)\b/i, fit:5,
     prices:[[2013,2019,1200,2200]] },
@@ -37,7 +37,7 @@ export const MODELS = [
 ];
 
 // Billy's requirements – the app lets him change these (saved on his phone)
-export const DEFAULTS = { budget: 2500, absRequired: true, preferCc: 800, maxInsGroup: 11, insMonthly: 30, picks: 5, minFit: 65, touring: true, milesPerYear: 3000, home: 'CO5' };
+export const DEFAULTS = { allowRisers: true, budget: 2500, absRequired: true, preferCc: 800, maxInsGroup: 11, insMonthly: 30, picks: 5, minFit: 65, touring: true, milesPerYear: 3000, home: 'CO5' };
 
 const MONTHS = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
 function parseDate(s){
@@ -400,7 +400,12 @@ export function fitScore(l, req={}){
   const unknownModel = !model;
   const m = model || { comfort:3, touring:3, reliable:3, tall:3, fun:3, cc:null, hp:null, ins:null };
 
-  add('Upright, back-friendly riding position', 20, m.comfort/5*20, unknownModel ? 'Unknown model – sit on it first' : ['','Sporty – leans you onto your wrists','Slight lean forward','Neutral, a little lean','Upright','Very upright, relaxed'][m.comfort]);
+  const POS = ['','Sporty – leans you onto your wrists','Slight lean forward','Neutral, a little lean','Upright','Very upright, relaxed'];
+  const rmod = R.allowRisers ? riserMod(model, (l.title||'')+' '+(l.desc||'')) : null;
+  if(rmod && rmod.comfort > m.comfort){
+    // credit for the modified position, a little below a bike that's like that from the factory
+    add('Upright, back-friendly riding position', 20, (rmod.comfort - 0.4)/5*20, `Standard: ${POS[m.comfort].toLowerCase()} → ${POS[rmod.comfort].toLowerCase()} after fitting ${rmod.note}`);
+  } else add('Upright, back-friendly riding position', 20, m.comfort/5*20, unknownModel ? 'Unknown model – sit on it first' : POS[m.comfort] + (model?.mod && !R.allowRisers ? ' (bar risers would help – turned off in Your wants)' : ''));
   const abs = l.abs || 'unknown';
   add('ABS', 15, abs==='yes'?15:abs==='likely'?13:abs==='unknown'?9:0, abs==='yes'?'Advert states ABS – verify the warning light goes out':abs==='likely'?'Likely for this model/year – verify on the bike':abs==='no'?'Not fitted'+(R.absRequired?' – your must-have':''):'Not stated – potential match; ask the seller');
   const price = l.price;
@@ -440,7 +445,7 @@ export function scoreListing(l, review, req={}){
 
 // ---------- 5. Likely spend in the first year ----------
 const FIX_COST = { tyres:280, chain:170, brakes:80, forks:180, corrosion:100, steering:150, wheels:80, lights:20, mirrors:30, oil:80, exhaust:0, frame:0, other:50 };
-export function firstYearCost(l, review){
+export function firstYearCost(l, review, req = {}){
   const lines = [];
   if(l.price) lines.push(['Bike', l.price]);
   if(l.delivery) lines.push(['Delivery', l.delivery]);
@@ -450,6 +455,8 @@ export function firstYearCost(l, review){
     if(review.stats?.motDaysLeft != null && review.stats.motDaysLeft < 60) lines.push(['MOT due soon', 30]);
   }
   if(l.quote) lines.push(['Insurance (your quote)', Math.round(l.quote)]);
+  { const mdl = l.modelKey ? MODELS.find(m=>m.key===l.modelKey) : identify(l.title||''); const rm = (req.allowRisers ?? l.allowRisers ?? true) ? riserMod(mdl, (l.title||'')+' '+(l.desc||'')) : null;
+    if(rm && mdl && rm.comfort > mdl.comfort) lines.push([`Riding position: ${rm.note.replace(/\s*\(.*\)$/,'').replace(/, as the.*$/,'')}`, rm.cost]); }
   lines.push(['Security (disc lock, chain, cover)', 150]);
   const total = lines.reduce((a,[,v])=>a+v,0);
   return { lines, total, complete: !!(l.price && l.quote && review) };
@@ -588,4 +595,11 @@ export function analyseReply(text, l = {}){
     ? `Thanks for getting back to me. ${unanswered.length?'A couple more questions:\n' + unanswered.map((q,i)=>`${i+1}. ${q.q}`).join('\n'):''}${red.some(x=>/deposit|courier|away/.test(x))?'\n\nI’d like to see the bike in person at the address on the V5C before paying anything – is that ok?':''}\n\nThanks`
     : `Thanks, that all sounds good. When could I come and see it? I’d like to see it started from cold, and check the V5C and the frame number.`;
   return { facts, good, warn, red, unanswered: unanswered.map(q=>q.q), verdict, verdictText, scoreAdj, followUp: followUp.trim() };
+}
+
+// Can this bike be made upright with handlebar risers (or a bar conversion)? Returns the improved comfort and the cost.
+export function riserMod(model, text=''){
+  const m = model?.mod; if(!m) return null;
+  if(m.faired && m.faired.test(text)) return { comfort: m.fairedComfort, cost: m.fairedCost, note: m.fairedNote };
+  return { comfort: m.comfort, cost: m.cost, note: m.note };
 }
