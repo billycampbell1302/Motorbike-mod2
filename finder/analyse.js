@@ -20,14 +20,28 @@ export const MODELS = [
     prices:[[2008,2012,2200,3300]] },
   { key:'cbf1000', cc:998, hp:97, ins:13, insApprox:true, comfort:4, touring:4, reliable:5, tall:4, fun:4, name:'Honda CBF1000', re:/\bcbf\s*-?1000/i, fit:7, absCode:/cbf\s*-?1000\s*a|cbf1000f/i,
     prices:[[2006,2009,1800,2800],[2010,2013,2600,3800]] },
-  { key:'bandit1250', mod:{ comfort:4, cost:90, note:'bar risers with pull-back (~£60–£120)' }, cc:1255, hp:97, ins:13, comfort:3, touring:3, reliable:5, tall:4, fun:4, name:'Suzuki Bandit 1250', re:/bandit\s*1250|gsf\s*-?1250/i, fit:6, absCode:/gsf\s*-?1250\s*s?a/i,
+  { key:'bandit1250', leg:{ tall:4, cost:120, note:'a peg-lowering kit (~£60–£150) or a reworked taller seat (~£120–£250)' }, mod:{ comfort:4, cost:90, note:'bar risers with pull-back (~£60–£120)' }, cc:1255, hp:97, ins:13, comfort:3, touring:3, reliable:5, tall:4, fun:4, name:'Suzuki Bandit 1250', re:/bandit\s*1250|gsf\s*-?1250/i, fit:6, absCode:/gsf\s*-?1250\s*s?a/i,
     prices:[[2007,2016,1800,3200]] },
-  { key:'sv650', mod:{ comfort:4, cost:90, note:'bar risers with pull-back (~£60–£120)', faired:/\bsv\s*-?650\s*s\b|\bsv650s\b|\bfaired\b|\bclip[- ]?ons?\b/i, fairedComfort:4, fairedCost:280, fairedNote:'a handlebar conversion kit, as the SV650S has clip-ons (~£200–£350)' }, cc:645, hp:73, ins:10, comfort:3, touring:3, reliable:5, tall:3, fun:5, name:'Suzuki SV650', re:/\bsv[\s-]?650s?\b/i, fit:7, absFrom:2007,
+  { key:'sv650', leg:{ tall:4, cost:120, note:'a peg-lowering kit (~£60–£150) or a reworked taller seat (~£120–£250)' }, mod:{ comfort:4, cost:90, note:'bar risers with pull-back (~£60–£120)', faired:/\bsv\s*-?650\s*s\b|\bsv650s\b|\bfaired\b|\bclip[- ]?ons?\b/i, fairedComfort:4, fairedCost:280, fairedNote:'a handlebar conversion kit, as the SV650S has clip-ons (~£200–£350)' }, cc:645, hp:73, ins:10, comfort:3, touring:3, reliable:5, tall:3, fun:5, name:'Suzuki SV650', re:/\bsv[\s-]?650s?\b/i, fit:7, absFrom:2007,
     prices:[[1999,2002,900,1600],[2003,2008,1200,2200],[2009,2015,1800,2800],[2016,2020,2800,3800],[2021,2026,3500,5000]] },
-  { key:'bandit650', mod:{ comfort:5, cost:90, note:'bar risers with pull-back (~£60–£120)' }, cc:656, hp:85, ins:11, comfort:4, touring:3, reliable:5, tall:4, fun:4, name:'Suzuki Bandit 650', re:/\b(?:bandit\s*650|gsf\s*-?650)\b/i, fit:7, absCode:/gsf\s*-?650\s*s?a/i, absFrom:2007,
+  { key:'bandit650', leg:{ tall:4, cost:120, note:'a peg-lowering kit (~£60–£150) or a reworked taller seat (~£120–£250)' }, mod:{ comfort:5, cost:90, note:'bar risers with pull-back (~£60–£120)' }, cc:656, hp:85, ins:11, comfort:4, touring:3, reliable:5, tall:4, fun:4, name:'Suzuki Bandit 650', re:/\b(?:bandit\s*650|gsf\s*-?650)\b/i, fit:7, absCode:/gsf\s*-?650\s*s?a/i, absFrom:2007,
     prices:[[2005,2006,1000,1700],[2007,2010,1300,2200],[2011,2016,1800,2900]] },
-  { key:'cbf600', mod:{ comfort:4, cost:90, note:'bar risers (~£60–£120)' }, cc:600, hp:77, ins:11, comfort:3, touring:3, reliable:5, tall:3, fun:3, name:'Honda CBF600', re:/\bcbf\s*-?600/i, fit:6, absCode:/cbf\s*-?600\s*[sn]?a/i,
+  { key:'cbf600', leg:{ tall:4, cost:120, note:'a peg-lowering kit (~£60–£150) or a reworked taller seat (~£120–£250)' }, mod:{ comfort:4, cost:90, note:'bar risers (~£60–£120)' }, cc:600, hp:77, ins:11, comfort:3, touring:3, reliable:5, tall:3, fun:3, name:'Honda CBF600', re:/\bcbf\s*-?600/i, fit:6, absCode:/cbf\s*-?600\s*[sn]?a/i,
     prices:[[2004,2012,1000,2200]] },
+  { key:'xj6', mod:{ comfort:4, cost:90, note:'bar risers with pull-back (~£60–£120)' }, leg:{ tall:4, cost:120, note:'a peg-lowering kit (~£60–£150) or a reworked taller seat (~£120–£250)' }, cc:600, hp:77, ins:10, insApprox:true, comfort:3, touring:3, reliable:5, tall:3, fun:3, name:'Yamaha XJ6 / Diversion', re:/\bxj\s*-?6\b|\bxj6[nfs]\b|\bxj6\s*diversion\b/i, fit:6, absCode:/xj\s*-?6.{0,15}\babs\b|\bxj6[nfs]?a\b/i,
+    prices:[[2009,2016,1500,3000]] },
+  { key:'fz6', mod:{ comfort:4, cost:90, note:'bar risers with pull-back (~£60–£120)' }, cc:600, hp:98, ins:12, insApprox:true, comfort:3, touring:3, reliable:5, tall:4, fun:4, name:'Yamaha FZ6 / Fazer 600', re:/\bfz\s*-?6\b|\bfazer\s*600\b|\bfz6\s*fazer\b/i, fit:6, absCode:/fz\s*-?6.{0,20}\babs\b|fazer.{0,15}\babs\b/i,
+    prices:[[2004,2010,1300,2500]] },
+  { key:'er6', mod:{ comfort:4, cost:90, note:'bar risers with pull-back (~£60–£120)' }, leg:{ tall:4, cost:120, note:'a peg-lowering kit (~£60–£150) or a reworked taller seat (~£120–£250)' }, cc:649, hp:71, ins:10, insApprox:true, comfort:3, touring:3, reliable:5, tall:3, fun:4, name:'Kawasaki ER-6n / ER-6f', re:/\ber\s*-?6\s*[nf]?\b|\bninja\s*650r\b/i, fit:7, absCode:/er\s*-?6.{0,15}\babs\b/i,
+    prices:[[2006,2011,1500,2500],[2012,2016,2300,3500]] },
+  { key:'cbf500', cc:499, hp:57, ins:8, insApprox:true, comfort:4, touring:3, reliable:5, tall:4, fun:2, name:'Honda CBF500', re:/\bcbf\s*-?500\b/i, fit:6, absCode:/cbf\s*-?500\s*a\b|cbf\s*-?500.{0,15}\babs\b/i,
+    prices:[[2004,2008,1000,1900]] },
+  { key:'gladius', mod:{ comfort:4, cost:90, note:'bar risers with pull-back (~£60–£120)' }, leg:{ tall:4, cost:120, note:'a peg-lowering kit (~£60–£150) or a reworked taller seat (~£120–£250)' }, cc:645, hp:72, ins:10, insApprox:true, comfort:3, touring:2, reliable:5, tall:3, fun:4, name:'Suzuki Gladius SFV650', re:/\bgladius\b|\bsfv\s*-?650\b/i, fit:6, absCode:/sfv\s*-?650\s*a\b|gladius.{0,15}\babs\b/i,
+    prices:[[2009,2015,1700,2800]] },
+  { key:'hornet600', mod:{ comfort:4, cost:90, note:'bar risers with pull-back (~£60–£120)' }, leg:{ tall:4, cost:120, note:'a peg-lowering kit (~£60–£150) or a reworked taller seat (~£120–£250)' }, cc:599, hp:101, ins:12, insApprox:true, comfort:3, touring:2, reliable:5, tall:3, fun:5, name:'Honda Hornet 600', re:/\bhornet\s*600\b|\bcb\s*-?600\s*fa?\b/i, fit:5, absCode:/cb\s*-?600\s*fa\b|hornet.{0,15}\babs\b/i,
+    prices:[[2007,2013,2000,3200]] },
+  { key:'cb500x', cc:471, hp:47, ins:7, insApprox:true, comfort:5, touring:4, reliable:5, tall:4, fun:2, name:'Honda CB500X', re:/\bcb\s*-?500\s*x\b/i, fit:7, absCode:/cb\s*-?500\s*xa\b/i, absFrom:2016,
+    prices:[[2013,2016,2500,3500],[2017,2018,3200,4200]] },
   { key:'cfmoto650', cc:649, hp:60, ins:10, insApprox:true, comfort:4, touring:4, reliable:3, tall:3, fun:2, name:'CFMoto / WK 650 (old shape)', re:/(cf\s*moto|\bwk\b).{0,20}650|650\s*(tk|tr|nk|mt)\b/i, fit:5,
     prices:[[2013,2019,1200,2200]] },
   { key:'tracer700', cc:689, hp:74, ins:12, insApprox:true, comfort:4, touring:3, reliable:4, tall:4, fun:5, name:'Yamaha Tracer 700', re:/tracer\s*7|tracer\s*700|mt-?07\s*tracer/i, fit:7, absFrom:2016,
@@ -37,7 +51,7 @@ export const MODELS = [
 ];
 
 // Billy's requirements – the app lets him change these (saved on his phone)
-export const DEFAULTS = { allowRisers: true, budget: 2500, absRequired: true, preferCc: 800, maxInsGroup: 11, insMonthly: 30, picks: 5, minFit: 65, touring: true, milesPerYear: 3000, home: 'CO5' };
+export const DEFAULTS = { allowRisers: true, allowLegroom: true, budget: 2500, absRequired: true, preferCc: 800, maxInsGroup: 11, insMonthly: 30, picks: 5, minFit: 65, touring: true, milesPerYear: 3000, home: 'CO5' };
 
 const MONTHS = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
 function parseDate(s){
@@ -421,7 +435,11 @@ export function fitScore(l, req={}){
   add('Touring ready', 10, tourPts, [has('luggage')&&'luggage included', has('screen')&&'taller screen', has('grips')&&'heated grips'].filter(Boolean).join(', ') || (m.touring>=4?'Good tourer – add luggage':'Basic for touring'));
   add('Reliable & cheap to run', 10, m.reliable/5*10 + (has('history')?0.5:0), ['','Known issues','Average','Decent','Very reliable','Bulletproof reputation'][m.reliable] + (has('history')?' · service history mentioned':''));
   const hpPts = m.hp==null?2: m.hp>=65?4: m.hp>=55?2.5: 1;
-  add('Room & power for 6ft, 115kg', 10, m.tall/5*6 + hpPts, m.hp ? `${m.hp}bhp${m.hp<60?' – may feel stretched two-up':''}; ${m.tall>=5?'roomy':m.tall>=4?'good legroom':'a bit cramped'}` : 'Check legroom when you sit on it');
+  const lmod = R.allowLegroom ? legroomMod(model) : null;
+  const tallEff = lmod && lmod.tall > m.tall ? lmod.tall - 0.3 : m.tall;
+  const roomWord = t => t>=5?'roomy':t>=4?'good legroom':'a bit cramped';
+  add('Room & power for 6ft, 115kg', 10, tallEff/5*6 + hpPts, (m.hp ? `${m.hp}bhp${m.hp<60?' – may feel stretched two-up':''}; ` : '') +
+    (lmod && lmod.tall > m.tall ? `${roomWord(m.tall)} as standard → ${roomWord(lmod.tall)} after fitting ${lmod.note}` : (unknownModel ? 'Check legroom when you sit on it' : roomWord(m.tall) + (model?.leg && !R.allowLegroom ? ' (lowered pegs or a taller seat would help – turned off in Your wants)' : ''))));
   const cc = m.cc;
   add(`${R.preferCc}cc+ (nice to have)`, 5, cc==null?2: cc>=R.preferCc?5: cc>=R.preferCc*0.8?3.5: cc>=600?2:0.5, cc?`${cc}cc`:'Unknown');
   add('Weekend fun', 5, m.fun, ['','Plain','Steady','Fun enough','Fun','Great fun'][m.fun]);
@@ -457,6 +475,8 @@ export function firstYearCost(l, review, req = {}){
   if(l.quote) lines.push(['Insurance (your quote)', Math.round(l.quote)]);
   { const mdl = l.modelKey ? MODELS.find(m=>m.key===l.modelKey) : identify(l.title||''); const rm = (req.allowRisers ?? l.allowRisers ?? true) ? riserMod(mdl, (l.title||'')+' '+(l.desc||'')) : null;
     if(rm && mdl && rm.comfort > mdl.comfort) lines.push([`Riding position: ${rm.note.replace(/\s*\(.*\)$/,'').replace(/, as the.*$/,'')}`, rm.cost]); }
+  { const mdl = l.modelKey ? MODELS.find(m=>m.key===l.modelKey) : identify(l.title||''); const lg = (req.allowLegroom ?? true) ? legroomMod(mdl) : null;
+    if(lg && mdl && lg.tall > mdl.tall) lines.push(['Legroom: lowered pegs or a taller seat', lg.cost]); }
   lines.push(['Security (disc lock, chain, cover)', 150]);
   const total = lines.reduce((a,[,v])=>a+v,0);
   return { lines, total, complete: !!(l.price && l.quote && review) };
@@ -603,3 +623,6 @@ export function riserMod(model, text=''){
   if(m.faired && m.faired.test(text)) return { comfort: m.fairedComfort, cost: m.fairedCost, note: m.fairedNote };
   return { comfort: m.comfort, cost: m.cost, note: m.note };
 }
+
+// Extra legroom for a tall rider: lowered footpegs or a taller seat
+export function legroomMod(model){ const g = model?.leg; return g ? { tall: g.tall, cost: g.cost, note: g.note } : null; }

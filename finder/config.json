@@ -33,7 +33,14 @@
     "suzuki bandit 650",
     "suzuki gsf650",
     "honda cbf600",
-    "yamaha tracer 700"
+    "yamaha tracer 700",
+    "yamaha xj6",
+    "yamaha fz6 fazer",
+    "kawasaki er6",
+    "honda cbf500",
+    "suzuki gladius",
+    "honda hornet 600",
+    "honda cb500x"
   ],
   "apify": {
     "everyHours": 24,
