@@ -124,7 +124,7 @@ table.cmp th{color:var(--mute);font-weight:600}
 <body>
 <header class="top">
   <div class="logo" aria-label="MotoScout"><img src="../icons/motoscout.svg" alt="" width="34" height="34"></div>
-  <div><h1>MotoScout</h1><small id="sub">UK motorbike marketplace intelligence · <span id="buildLabel">v2026.12.23.01</span></small></div>
+  <div><h1>MotoScout</h1><small id="sub">UK motorbike marketplace intelligence · <span id="buildLabel">v2026.12.23.02</span></small></div>
 </header>
 
 <main>
@@ -235,7 +235,7 @@ table.cmp th{color:var(--mute);font-weight:600}
   <div class="card" id="alertsGuide"></div>
   <div class="card" id="appUpdates">
     <h2>App version & updates</h2>
-    <p class="small mute" style="margin:0 0 8px">Installed version: <b id="buildVersion">2026.12.23.01</b></p>
+    <p class="small mute" style="margin:0 0 8px">Installed version: <b id="buildVersion">2026.12.23.02</b></p>
     <p class="small" id="updateStatus" aria-live="polite">Check whether a newer version is available.</p>
     <button class="btn pri wide" id="checkUpdates">Check for updates</button>
   </div>
@@ -255,7 +255,7 @@ table.cmp th{color:var(--mute);font-weight:600}
 </nav>
 
 <script type="module">
-const BUILD_VERSION = '2026.12.23.01';
+const BUILD_VERSION = '2026.12.23.02';
 const A = await import(`./analyse.js?v=${BUILD_VERSION}`);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -263,7 +263,7 @@ const store = { get(k,d){ try{ const v = localStorage.getItem('bf.'+k); return v
 const toast = t => { const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.append(d); setTimeout(()=>d.remove(),2200); };
 let REQ = { ...A.DEFAULTS, ...store.get('req', {}) };
 REQ.budget = Math.min(Number(REQ.budget) || 2500, 2500); // scanner discovery ceiling
-// Everything you've added locally, per bike: { listing (snapshot), status: 'kept'|'rejected'|null, mot, quote, abs, reg }
+// Everything you've added locally, per bike: { listing (snapshot), status: 'kept'|'rejected'|'sold'|null, mot, quote, abs, reg }
 function getBikes(){ let b = store.get('bikes', null);
   if(!b){ b = {}; for(const l of store.get('short',[])) b[l.id] = { listing:l, status:'kept', mot:l.mot||null, quote:l.quote||null };
     for(const [id,a] of Object.entries(store.get('attached',{}))) b[id] = { ...(b[id]||{}), mot:a.mot, ...(a.abs?{abs:a.abs}:{}) };
@@ -420,8 +420,10 @@ function renderResult(l){
       ${ring(sc.deal.score,'Deal','sm')}
     </div>
     ${sc.fit.dealbreakers.length?`<div class="banner warn" style="margin:12px 0 0">⚠ ${sc.fit.dealbreakers.join(' · ')}</div>`:''}
+    ${getBikes()[l.id]?.status==='sold'?`<div class="banner" style="margin:12px 0 0">You marked this as sold / no longer available${getBikes()[l.id].soldAt?' on '+new Date(getBikes()[l.id].soldAt).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):''}. It's hidden from Discover and your shortlist.</div>`:''}
     <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
       <button class="btn ${saved?'':'pri'}" data-act="save">${saved?'✓ On shortlist':'＋ Shortlist'}</button>
+      <button class="btn" data-act="sold">${getBikes()[l.id]?.status==='sold'?'↩ Still for sale':'✕ Sold / gone'}</button>
       ${l.url?`<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">Open advert</a>`:''}
       ${l.reg?`<a class="btn" href="${govUrl(l.reg)}" target="_blank" rel="noopener">MOT on gov.uk</a>`:''}
     </div>
@@ -459,6 +461,13 @@ function bindResult(root, l){
     if(b.dataset.act==='save'){ const was = getBikes()[l.id]?.status==='kept';
       setBike(l.id, { listing: { ...l }, status: was ? null : 'kept', ...(l.mot?{mot:l.mot}:{}), ...(l.quote?{quote:l.quote}:{}) });
       toast(was ? 'Removed from shortlist' : 'Added to shortlist'); root.innerHTML = renderResult(l); }
+    if(b.dataset.act==='sold'){ const was = getBikes()[l.id]?.status==='sold';
+      setBike(l.id, { status: was ? null : 'sold', soldAt: was ? null : new Date().toISOString(), listing: { ...l } });
+      toast(was ? 'Back in your results' : 'Marked as sold – hidden from Discover and your shortlist');
+      const sheet = root.closest('.sheet');
+      if(sheet && !was){ sheet.remove(); document.body.style.overflow=''; }
+      else root.innerHTML = renderResult(l);
+      if(!$('#v-finds').hidden) renderFinds(); if(!$('#v-short').hidden) renderShort(); return; }
     if(b.dataset.act==='copyq'){ const rv = A.reviewMot(l.mot); const msg = `Hi, I'm interested in the ${l.title}. A few questions:\n` + rv.questions.map((q,i)=>`${i+1}. ${q}`).join('\n') + '\nThanks'; try{ await navigator.clipboard.writeText(msg); toast('Copied'); }catch{ prompt('Copy this message', msg); } }
     if(b.dataset.act==='attach'){ attachTo(JSON.parse(b.dataset.l)); }
   };
@@ -488,7 +497,9 @@ function renderFinds(){
         ${FINDS.sources?.length ? `<div class="chips">${FINDS.sources.map(srcChip).join('')}</div>${usage}` : ''}
         <details style="margin-top:6px;border:0;padding:0"><summary class="small">Technical details</summary><div class="small mute" style="white-space:pre-wrap">${esc((FINDS.message||'').slice(0,800))}</div></details></div>`;
   $('#reload')?.addEventListener('click', e=>{e.preventDefault(); loadFinds(true);});
-  let items = [...scanned, ...localAutoTrader].map(it=>{ const l = mergedListing(it); const rv = l.mot ? A.reviewMot(l.mot) : null; return { l, rv, sc: A.scoreListing(l, rv, REQ) }; });
+  const BK = getBikes();
+  const soldList = [...scanned, ...localAutoTrader].filter(it => BK[it.id]?.status==='sold');
+  let items = [...scanned, ...localAutoTrader].filter(it => BK[it.id]?.status!=='sold').map(it=>{ const l = mergedListing(it); const rv = l.mot ? A.reviewMot(l.mot) : null; return { l, rv, sc: A.scoreListing(l, rv, REQ) }; });
   const q = ($('#findSearch')?.value||'').trim().toLowerCase();
   if(q) items = items.filter(({l}) => [l.title,l.modelKey,l.sellerName,l.seller,l.location,l.outcode,l.reg,l.sourceName,l.source].some(v=>String(v||'').toLowerCase().includes(q)));
   const source = $('#fSource')?.value || 'all';
@@ -506,7 +517,10 @@ function renderFinds(){
           ${l.abs==='yes'?'<span class="chip g">ABS stated</span>':l.abs==='no'?'<span class="chip r">No ABS</span>':l.abs==='likely'?'<span class="chip a">ABS likely – check</span>':'<span class="chip a">ABS unknown – ask</span>'}
           ${l.mot?'<span class="chip g">MOT ✓</span>':l.reg?'<span class="chip a">Reg found</span>':''}${l.writeOff?`<span class="chip r">Cat ${l.writeOff}</span>`:''}</div></div></div></button>`).join('')
     : `<div class="card mute">Nothing matches right now. Try untoggling the filters.</div>`;
-  L.onclick = e => { const c = e.target.closest('.listing'); if(c) openSheet(items[+c.dataset.i].l); };
+  if(soldList.length) L.innerHTML += `<details class="card"><summary>Sold / no longer available (${soldList.length})</summary>${soldList.map(it=>`<div class="toggle"><span class="small">${esc(it.title)} <span class="mute">· ${esc(it.sourceName||'eBay')}${it.price!=null?' · £'+it.price.toLocaleString('en-GB'):''}</span></span><button class="btn" data-unsold="${esc(it.id)}">Undo</button></div>`).join('')}</details>`;
+  L.onclick = e => {
+    const u = e.target.closest('[data-unsold]'); if(u){ setBike(u.dataset.unsold, { status:null, soldAt:null }); toast('Back in your results'); renderFinds(); return; }
+    const c = e.target.closest('.listing'); if(c) openSheet(items[+c.dataset.i].l); };
 }
 ['#sort','#fBudget','#fAbs','#fSource'].forEach(s=>$(s).onchange = renderFinds);
 $('#findSearch').oninput = renderFinds;
@@ -568,7 +582,7 @@ function allBikes(){
 async function renderShort(){
   await ensureFinds();
   const all = allBikes();
-  const rejected = all.filter(x=>x.st==='rejected'), live = all.filter(x=>x.st!=='rejected');
+  const rejected = all.filter(x=>x.st==='rejected'), sold = all.filter(x=>x.st==='sold'), live = all.filter(x=>x.st!=='rejected' && x.st!=='sold');
   const eligible = x => !x.sc.fit.dealbreakers.length && x.sc.fit.score >= REQ.minFit && x.l.price!=null && x.l.price<=Math.min(REQ.budget,2500) && (!REQ.absRequired || x.l.abs!=='no') && !x.l.writeOff;
   const kept = live.filter(x=>x.st==='kept' && eligible(x));
   const auto = live.filter(x=>x.st!=='kept' && eligible(x)).sort((a,b)=>b.sc.score-a.sc.score).slice(0, Math.max(0, REQ.picks - kept.length));
@@ -579,7 +593,7 @@ async function renderShort(){
   const considered = live.length;
   let h = `<div class="card"><h2>Your shortlist</h2>
     <p class="small mute" style="margin:0">Picked automatically: the top ${REQ.picks} of <b style="color:var(--ink)">${considered}</b> bikes that fit at least ${REQ.minFit}/100, are within £2,500 and are not known to be non-ABS. Unknown or likely ABS stays in as a potential match and must be verified before purchase. Add MOT history and an insurance quote for each one to complete the ranking.</p>
-    <div class="chips" style="margin-top:10px"><span class="chip a">${need.length} need info</span><span class="chip g">${ready.length} ready</span>${rejected.length?`<span class="chip">${rejected.length} ruled out</span>`:''}</div></div>`;
+    <div class="chips" style="margin-top:10px"><span class="chip a">${need.length} need info</span><span class="chip g">${ready.length} ready</span>${rejected.length?`<span class="chip">${rejected.length} ruled out</span>`:''}${sold.length?`<span class="chip">${sold.length} sold</span>`:''}</div></div>`;
   if(!picks.length) h += `<div class="card mute">Nothing to pick yet. Check a bike on the <b>Check</b> tab and tap <b>＋ Shortlist</b>, or wait for the eBay scan. You can lower the minimum fit under <b>Your wants</b>.</div>`;
 
   if(ready.length){
@@ -595,7 +609,7 @@ async function renderShort(){
       <tr><th>Insurance</th>${cell(r=>`£${Math.round(r.l.quote).toLocaleString('en-GB')}/yr`)}</tr>
       <tr><th>Year · miles</th>${cell(r=>`${r.l.year||'?'} · ${A.fmtMiles(r.l.mileage??r.rv?.stats?.lastMiles)}`)}</tr>
       <tr><th>MOT flags</th>${cell(r=>r.rv.checks.filter(c=>c.level==='bad'||c.level==='warn').map(c=>esc(c.title)).join('<br>')||'<span style="color:var(--green)">Clean</span>')}</tr>
-      <tr><th></th>${cell(r=>`<div class="acts" style="margin:0"><button class="btn" data-open="${esc(r.l.id)}">View</button><button class="btn" data-rej="${esc(r.l.id)}">✕</button></div>`)}</tr>`;
+      <tr><th></th>${cell(r=>`<div class="acts" style="margin:0"><button class="btn" data-open="${esc(r.l.id)}">View</button><button class="btn" data-rej="${esc(r.l.id)}" title="Not for me">✕</button><button class="btn" data-sold="${esc(r.l.id)}">Sold</button></div>`)}</tr>`;
     h += `</table></div>`;
   }
 
@@ -617,22 +631,24 @@ async function renderShort(){
             <div class="ctl"><input data-quote="${id}" inputmode="numeric" placeholder="£ per year" value="${l.quote||''}"><button class="btn" data-savequote="${id}">${l.quote?'Update':'Save'}</button></div></div></div>
           ${l.abs!=='yes'?`<div class="td"><b>?</b><div><div class="t">ABS ${l.abs==='likely'?'(probably – confirm)':'not confirmed'}</div><div class="ctl"><button class="btn" data-abs="${id}" data-v="yes">Has ABS</button><button class="btn" data-abs="${id}" data-v="no">No ABS</button></div></div></div>`:''}
         </div>
-        <div class="acts">${st==='kept'?`<button class="btn" data-unpin="${id}">Unpin</button>`:`<button class="btn" data-pin="${id}">📌 Pin</button>`}<button class="btn" data-rej="${id}">✕ Not for me</button><button class="btn" data-open="${id}">Full report</button></div>
+        <div class="acts">${st==='kept'?`<button class="btn" data-unpin="${id}">Unpin</button>`:`<button class="btn" data-pin="${id}">📌 Pin</button>`}<button class="btn" data-rej="${id}">✕ Not for me</button><button class="btn" data-sold="${id}">Sold / gone</button><button class="btn" data-open="${id}">Full report</button></div>
       </div>`;
     }
   }
+  if(sold.length) h += `<details class="card"><summary>Sold / no longer available (${sold.length})</summary>${sold.map(({l})=>`<div class="toggle"><span class="small">${esc(l.title)}</span><button class="btn" data-restore="${esc(l.id)}">Undo</button></div>`).join('')}</details>`;
   if(rejected.length) h += `<details class="card"><summary>Ruled out (${rejected.length})</summary>${rejected.map(({l})=>`<div class="toggle"><span class="small">${esc(l.title)}</span><button class="btn" data-restore="${esc(l.id)}">Restore</button></div>`).join('')}</details>`;
   $('#short').innerHTML = h;
   const find = id => all.find(x=>x.l.id===id);
   const S = $('#short');
   S.onclick = e => {
-    const t = e.target.closest('[data-open],[data-rej],[data-pin],[data-unpin],[data-restore],[data-savequote],[data-abs]'); if(!t || t.tagName==='INPUT') return;
-    const d = t.dataset, x = find(d.open||d.rej||d.pin||d.unpin||d.restore||d.savequote||d.abs);
+    const t = e.target.closest('[data-open],[data-rej],[data-sold],[data-pin],[data-unpin],[data-restore],[data-savequote],[data-abs]'); if(!t || t.tagName==='INPUT') return;
+    const d = t.dataset, x = find(d.open||d.rej||d.sold||d.pin||d.unpin||d.restore||d.savequote||d.abs);
     if(d.open){ if(e.target.closest('label,input,button:not([data-open]),a')) return; openSheet(x.l); return; }
     if(d.rej){ setBike(d.rej, { status:'rejected', listing: x.l }); toast('Ruled out – next best moves up'); }
+    if(d.sold){ setBike(d.sold, { status:'sold', soldAt:new Date().toISOString(), listing: x.l }); toast('Marked as sold – next best moves up'); }
     if(d.pin){ setBike(d.pin, { status:'kept', listing: x.l }); toast('Pinned'); }
     if(d.unpin){ setBike(d.unpin, { status:null }); }
-    if(d.restore){ setBike(d.restore, { status:null }); }
+    if(d.restore){ setBike(d.restore, { status:null, soldAt:null }); }
     if(d.savequote){ const v = num(S.querySelector(`[data-quote="${CSS.escape(d.savequote)}"]`).value); if(!v){ toast('Type the yearly price'); return; } setBike(d.savequote, { quote: v < 150 ? v*12 : v, listing: x.l }); toast(v<150?`Saved as £${v*12}/yr (monthly × 12)`:'Quote saved'); }
     if(d.abs){ setBike(d.abs, { abs: d.v, listing: x.l }); }
     renderShort();

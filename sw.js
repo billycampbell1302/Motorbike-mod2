@@ -1,5 +1,5 @@
 // Marketplace app shell. Network-first keeps the finder current; cache is an offline fallback.
-const V='motoscout-professional-v6';
+const V='motoscout-professional-v7';
 const SHELL=['./','./finder/','./finder/index.html','./finder/manifest.webmanifest','./finder/analyse.js','./finder/config.json','./icons/motoscout.svg','./icons/motoscout-app.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
