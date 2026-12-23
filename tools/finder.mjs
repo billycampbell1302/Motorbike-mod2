@@ -31,7 +31,7 @@ async function getJSON(url, opts = {}, tries = 3) {
     const txt = await r.text();
     if (r.ok) return txt ? JSON.parse(txt) : null;
     if (r.status === 404) return null;
-    if (i >= tries - 1 || ![429, 500, 502, 503, 504].includes(r.status)) throw new Error(`${r.status} ${String(url).slice(0, 120)} ${txt.slice(0, 500)}`);
+    if (i >= tries - 1 || ![500, 502, 503, 504].includes(r.status)) throw new Error(`${r.status} ${String(url).slice(0, 120)} ${txt.slice(0, 500)}`);
     await sleep(1500 * (i + 1));
   }
 }
@@ -75,14 +75,15 @@ async function fetchPhase() {
     console.log('No eBay keys or alert inbox – skipping.'); return;
   }
   const items = [], photos = [];
-  if (hasEbay) { try { const r = await ebaySearch(); items.push(...r.items); photos.push(...r.photos); notes.push(`${r.items.length} on eBay`); } catch (e) { console.log('eBay failed:', e.message); notes.push('eBay failed: ' + e.message.slice(0, 80)); } }
+  let sourceFailures = 0;
+  if (hasEbay) { try { const r = await ebaySearch(); items.push(...r.items); photos.push(...r.photos); notes.push(`${r.items.length} on eBay`); } catch (e) { sourceFailures++; console.log('eBay failed:', e.message); notes.push('eBay failed: ' + e.message.slice(0, 80)); } }
   const state = readJSON(path.join(DATA, 'state.json'), { notified: {}, mot: {} });
   if (hasApify) {
     try {
       const r = await sweep(state, CFG, await locate(CFG.home));
       for (const it of r.items) { items.push(it); if (!it.reg && it.images?.length) photos.push({ id: it.id, urls: it.images.slice(0, 4) }); }
-      notes.push(`${r.items.length} from AutoTrader/Gumtree/Facebook (${r.note})`);
-    } catch (e) { console.log('Apify failed:', e.message); notes.push('Apify failed: ' + e.message.slice(0, 80)); }
+      notes.push(`${r.items.length} from AutoTrader/Gumtree/Facebook (${r.note})`); if (!r.items.length && /FAILED/i.test(r.note || '')) sourceFailures++;
+    } catch (e) { sourceFailures++; console.log('Apify failed:', e.message); notes.push('Apify failed: ' + e.message.slice(0, 80)); }
   }
   if (hasMail) {
     try {
@@ -94,7 +95,7 @@ async function fetchPhase() {
   writeJSON(path.join(DATA, 'state.json'), state);
   writeJSON(path.join(WORK, 'items.json'), items);
   writeJSON(path.join(WORK, 'photos.json'), photos);
-  writeJSON(path.join(WORK, 'status.json'), { ...status, message: notes.join(' · ') });
+  writeJSON(path.join(WORK, 'status.json'), { ...status, status: (!items.length && sourceFailures) ? 'source-failed' : 'ok', message: notes.join(' · ') });
   writeJSON(path.join(DATA, 'outcodes.json'), outcodeCache);
   console.log(notes.join(' · '), `; ${photos.length} need plate reading`);
 }
@@ -207,6 +208,11 @@ async function buildPhase() {
   const state = readJSON(path.join(DATA, 'state.json'), { notified: {}, mot: {} });
   const prev = readJSON(path.join(DATA, 'listings.json'), { items: [] });
   if (status.status === 'needs-keys') { writeJSON(path.join(DATA, 'listings.json'), { ...status, items: prev.items || [] }); return; }
+  if (status.status === 'source-failed' && !(readJSON(path.join(WORK, 'items.json'), []).length)) {
+    writeJSON(path.join(DATA, 'listings.json'), { ...prev, status: 'source-failed', message: status.message, lastAttempt: status.updated, items: prev.items || [], count: (prev.items || []).length });
+    console.log(`All listing sources failed; retained ${ (prev.items || []).length } previous listings.`);
+    return;
+  }
   let motCalls = 0;
   // the same bike listed on several sites: keep one, note the others
   const byKey = new Map();
