@@ -236,15 +236,21 @@ test('offer guide takes known faults off the usual price', () => {
   assert.equal(A.offerGuide(read({ title: 'Honda CBF1000 2008', desc: 'non runner' }), null, comps), null);
 });
 
-test('a write-off is compared with write-off prices, and far too cheap is a warning', () => {
-  const comps = Array.from({ length: 8 }, (_, i) => ({ k: 'vstrom650', y: 2007, m: 20000 + i * 900, p: 2000, id: 'c' + i })), at = (price, desc = '') => A.scoreListing(read({ title: '2007 Suzuki V-Strom 650 ABS', desc, price }), null, {}, comps);
-  const clean = at(1950), catD = at(1600, 'Cat D 2015'), silly = at(900), why = at(900, 'needs work');
-  assert.equal(clean.value.fair, 2000); assert.equal(catD.value.fair, 1600); assert.equal(catD.value.mid, 2000);
-  assert.ok(catD.reasons.some(([, t]) => /£1,600 typical asking price for a Cat D/.test(t)));
-  assert.ok(silly.reasons.some(([p, t]) => p < 0 && /suspiciously cheap/.test(t)), 'too cheap counts against it');
-  assert.ok(!why.reasons.some(([, t]) => /suspiciously cheap/.test(t)), 'unless the advert says why');
-  const cheap = A.offerGuide(read({ title: '2007 Suzuki V-Strom 650 ABS', price: 1995 }), null, comps); assert.ok(cheap.max <= 1995, 'never offer more than they are asking');
-  assert.ok(A.offerGuide(read({ title: '2007 Suzuki V-Strom 650 ABS', price: 1795, desc: 'Cat D' }), null, comps).max <= 1600);
+test('prices: allows for who is selling, the miles and a write-off; far too cheap is a warning', () => {
+  const T = '2007 Suzuki V-Strom 650 ABS', comps = Array.from({ length: 8 }, (_, i) => ({ k: 'vstrom650', y: 2007, m: 20000 + i * 900, p: 2000, s: 1, id: 'c' + i }));
+  const at = (price, desc = '', seller = 'dealer', mileage) => A.scoreListing(read({ title: T, desc, price, seller, given: mileage ? { mileage } : {} }), null, {}, comps), says = (x, re) => x.reasons.some(([, t]) => re.test(t));
+  // a dealer against dealers, then the same bike sold privately, with high miles, and written off
+  assert.equal(at(1950).value.fair, 2000); assert.equal(at(1950, '', 'private').value.fair, 1700); assert.equal(at(1950, '', 'dealer', 65000).value.fair, 1300);
+  assert.equal(at(1600, 'Cat D 2015').value.fair, 1600); assert.equal(at(1600, 'Cat D 2015').value.mid, 2000); assert.equal(at(1000, 'Cat D 2015', 'private', 55000).value.fair, 1020);
+  assert.ok(says(at(1500, 'Cat D 2015', 'private', 55000), /£1,020 usually asked \(8 similar adverts, allowing for a private sale, its mileage and Cat D\)/));
+  // private sellers' own adverts are brought up to the same level before comparing
+  assert.equal(A.marketPrice({ modelKey: 'vstrom650', year: 2007 }, comps.map(c => ({ ...c, s: 2, p: 1700 }))).mid, 2000);
+  assert.equal(A.marketPrice({ modelKey: 'vstrom650', year: 2009 }, comps).mid, 2245, 'two years newer: about 6% a year more');
+  assert.ok(at(900).reasons.some(([p, t]) => p < 0 && /suspiciously cheap/.test(t)), 'too cheap counts against it');
+  assert.ok(!says(at(900, 'needs work'), /suspiciously cheap/), 'unless the advert says why');
+  assert.ok(!says(at(1400, '', 'private'), /suspiciously cheap/), 'an ordinary private price is not suspicious');
+  assert.ok(A.offerGuide(read({ title: T, price: 1995, seller: 'dealer' }), null, comps).max <= 1995, 'never offer more than they are asking');
+  assert.ok(A.offerGuide(read({ title: T, price: 1795, desc: 'Cat D', seller: 'dealer' }), null, comps).max <= 1600);
 });
 
 test('the same bike on two sites is shown once, with everything known about it', () => {

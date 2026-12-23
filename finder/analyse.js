@@ -795,11 +795,13 @@ export function priceGuide(model, year){
   const band = model.prices.find(([a, b]) => year >= a && year <= b);
   return band ? { low: band[2], high: band[3], mid: Math.round((band[2] + band[3]) / 2) } : null;
 }
-// comps: [{ k:model key, y:year, m:miles, p:price, id, t:1 if that site was only searched up to the budget }]
+// comps: [{ k:model key, y:year, m:miles, p:price, id, t:1 if that site was only searched up to the budget, s:1 dealer / 2 private }]
 // – sound bikes only (no auctions, write-offs or non-runners)
-// Bikes a few years older or newer count too, moved to this bike's age at 6% a year: the rate in our own adverts.
-// Tried on 185 real adverts from 2004–2016, this lands within about 12% of the asking price (13% without the age step).
-const PER_YEAR = 1.06;
+// Three rates measured on our own adverts (523 of them, 23 December 2026). Measure them again when there are more.
+const PER_YEAR = 1.06; // the same model asks about 6% more for each year newer
+export const PRIVATE = 0.85; // private sellers ask about 15% less than dealers for the same model and age
+export const milesCut = m => m > 60000 ? 0.65 : m > 50000 ? 0.75 : m > 40000 ? 0.9 : 1; // what a lot of miles takes off
+// The answer is what a dealer asks for one with ordinary miles. valueOf() below turns that into a price for the bike in front of you.
 export function marketPrice(l, comps){
   if (!l?.modelKey || !comps?.length) return null;
   const pool = [], seen = new Set();
@@ -808,7 +810,7 @@ export function marketPrice(l, comps){
     const key = `${c.p}|${c.y}|${c.m}`; if (c.m && seen.has(key)) continue; seen.add(key); pool.push(c);
   }
   const make = list => { // drop the wild ones, then take the middle
-    const adj = list.map(c => ({ y: c.y, p: l.year ? c.p * PER_YEAR ** (l.year - c.y) : c.p })), m = median(adj.map(c => c.p)), ok = adj.filter(c => c.p >= m * 0.4 && c.p <= m * 2.2), p = ok.map(c => c.p), ys = ok.map(c => c.y).filter(Boolean);
+    const adj = list.map(c => ({ y: c.y, p: c.p * (l.year ? PER_YEAR ** (l.year - c.y) : 1) / (c.s === 2 ? PRIVATE : 1) / milesCut(c.m) })), m = median(adj.map(c => c.p)), ok = adj.filter(c => c.p >= m * 0.4 && c.p <= m * 2.2), p = ok.map(c => c.p), ys = ok.map(c => c.y).filter(Boolean);
     return { n: p.length, mid: near(median(p), 5), low: near(pct(p, .25), 5), high: near(pct(p, .75), 5), years: [Math.min(...ys), Math.max(...ys)] };
   };
   if (!l.year) { const ys = pool.map(c => c.y).filter(Boolean); return pool.length >= MIN_COMPS + 2 && ys.length && Math.max(...ys) - Math.min(...ys) <= 8 ? make(pool) : null; }
@@ -819,26 +821,28 @@ export function marketPrice(l, comps){
 // What a recorded write-off is worth next to a clean one
 export const writeOffCut = w => !w ? 1 : { S: .7, C: .7, SN: .75, CD: .75 }[w] ?? .8;
 // One answer for "what do these usually go for?" and how good that answer is.
-// mid/low/high are for clean bikes; fair is the same thing for this one, allowing for a write-off record.
-export function valueOf(l, comps){
-  const cut = writeOffCut(l.writeOff), out = (v, src, text) => ({ ...v, src, text, cut, fair: near(v.mid * cut, 5) });
-  const mk = l.market || marketPrice(l, comps); if (mk) return out(mk, 'market', `${mk.n} similar adverts`);
-  const g = priceGuide(modelByKey(l.modelKey), l.year); return g ? out(g, 'guide', 'rough guide') : null;
+// mid/low/high: clean bikes with ordinary miles from the same kind of seller. fair: the same for this one, allowing for its miles and any write-off.
+export function valueOf(l, comps, review){
+  const dealer = l.seller === 'dealer', cut = writeOffCut(l.writeOff), mcut = milesCut(l.mileage ?? review?.stats?.lastMiles ?? 0);
+  const out = (v, k, src, text) => ({ ...v, low: near(v.low * k, 5), mid: near(v.mid * k, 5), high: near(v.high * k, 5), src, text, cut, mcut, priv: src === 'market' && !dealer, fair: near(v.mid * k * cut * mcut, 5) });
+  const mk = l.market || marketPrice(l, comps); if (mk) return out(mk, dealer ? 1 : PRIVATE, 'market', `${mk.n} similar adverts`);
+  const g = priceGuide(modelByKey(l.modelKey), l.year); return g ? out(g, dealer ? 1.15 : 1, 'guide', 'rough guide') : null; // the fixed guide sits at private-sale level
 }
 
 // ---------- 6. Deal & condition score ----------
 export const CHEAP = -0.3; // this far under the usual price is a warning, not a bargain
 // …unless something we already know explains it
-const explained = (l, miles) => !!(l.writeOff || miles > 45000 || (l.flags || []).some(f => f.lvl === 'stop' || f.lvl === 'bad'));
+const explained = (l, miles) => !!(l.writeOff || miles > 60000 || (l.flags || []).some(f => f.lvl === 'stop' || f.lvl === 'bad'));
 export const tooCheap = (l, v, review) => !!(v && l.price && l.price / v.fair - 1 <= CHEAP && !explained(l, l.mileage ?? review?.stats?.lastMiles));
 export function dealScore(l, review, cfg = {}){
   const reasons = [], r = (p, t) => reasons.push([p, t]), gbp = n => '£' + Math.round(n).toLocaleString('en-GB');
   let s = 65;
   const model = l.modelKey ? modelByKey(l.modelKey) : identify((l.title || '') + ' ' + (l.makeModel || ''), l.year);
-  const v = l.price ? valueOf({ ...l, modelKey: l.modelKey || model?.key }, cfg.comps) : null;
+  const v = l.price ? valueOf({ ...l, modelKey: l.modelKey || model?.key }, cfg.comps, review) : null;
   if (v) {
-    const d = (l.price - v.fair) / v.fair, by = gbp(near(Math.abs(l.price - v.fair), 5)), of = (v.src === 'market' ? `${gbp(v.fair)} typical asking price` : `rough guide price of ${gbp(v.fair)} for a ${l.year}`) + (v.cut < 1 ? ` for a ${l.writeOff === 'X' ? 'write-off' : writeOffLabel(l.writeOff)}` : '') + (v.src === 'market' ? ` (${v.text})` : '');
-    if (d <= CHEAP) !tooCheap(l, v, review) ? r(2, `${by} under the ${of}, and what’s wrong with it explains some of that`) : r(v.src === 'guide' ? -4 : -6, `${by} under the ${of}. That is suspiciously cheap, so find out why`);
+    const allow = [v.priv && 'a private sale', v.mcut < 1 && 'its mileage', v.cut < 1 && (l.writeOff === 'X' ? 'the write-off' : writeOffLabel(l.writeOff))].filter(Boolean), but = allow.length ? `allowing for ${allow.length > 1 ? `${allow.slice(0, -1).join(', ')} and ${allow.at(-1)}` : allow[0]}` : '';
+    const d = (l.price - v.fair) / v.fair, by = gbp(near(Math.abs(l.price - v.fair), 5)), of = v.src === 'market' ? `${gbp(v.fair)} usually asked (${[v.text, but].filter(Boolean).join(', ')})` : `rough guide price of ${gbp(v.fair)} for a ${l.year}${but ? `, ${but}` : ''}`;
+    if (d <= CHEAP) !tooCheap(l, v, review) ? r(2, `${by} under the ${of}. It is cheap for a reason, so read the warnings`) : r(v.src === 'guide' ? -4 : -6, `${by} under the ${of}. That is suspiciously cheap, so find out why`);
     else if (d <= -0.12) r(10, `${by} under the ${of}`);
     else if (d <= -0.04) r(6, `A little under the ${of}`);
     else if (d <= 0.06) r(2, `About the ${of}`);
@@ -849,9 +853,10 @@ export function dealScore(l, review, cfg = {}){
   if (l.priceDrop) r(2, `Reduced by ${gbp(l.priceDrop)}`);
   const miles = l.mileage ?? review?.stats?.lastMiles;
   if (miles != null) {
-    if (miles > 60000) r(-14, `Very high mileage (${fmtMiles(miles)})`);
-    else if (miles > 45000) r(-9, `High mileage (${fmtMiles(miles)})`);
-    else if (miles > 30000) r(-4, `Fairly high mileage (${fmtMiles(miles)})`);
+    // the price check already allows for the miles; this is for the wear that's left to come
+    if (miles > 60000) r(-9, `Very high mileage (${fmtMiles(miles)}): more wear to come`);
+    else if (miles > 40000) r(-5, `High mileage (${fmtMiles(miles)}): more wear to come`);
+    else if (miles > 30000) r(-2, `Fairly high mileage (${fmtMiles(miles)})`);
     else if (miles < 15000) r(4, `Low mileage (${fmtMiles(miles)})`);
   } else r(-3, 'Mileage not stated');
   if (l.mileage && review?.stats?.lastMiles && l.mileage + 200 < review.stats.lastMiles) r(-15, `Advert says ${fmtMiles(l.mileage)} but the last MOT recorded ${fmtMiles(review.stats.lastMiles)}`);
@@ -1032,12 +1037,12 @@ export function firstYearCost(l, review, req = {}){
 
 // ---------- 10. What to offer: the usual price, less what is wrong with this one ----------
 export function offerGuide(l, review, comps){
-  const v = valueOf(l, comps); if (!v || !l.price || stopFlag(l)) return null;
-  const lines = [[v.src === 'market' ? `Typical asking price (${v.text})` : 'Rough guide price', v.mid]]; let fair = v.mid;
+  const v = valueOf(l, comps, review); if (!v || !l.price || stopFlag(l)) return null;
+  const lines = [[v.src === 'market' ? `Usually asked${v.priv ? ' by private sellers' : ''} (${v.text})` : 'Rough guide price', v.mid]]; let fair = v.mid;
   const less = (label, n) => { n = near(n, 5); if (n) { lines.push([label, -n]); fair -= n; } };
   if (l.writeOff) less(`${writeOffLabel(l.writeOff)}: worth about ${Math.round((1 - v.cut) * 100)}% less`, v.mid * (1 - v.cut));
   const miles = l.mileage ?? review?.stats?.lastMiles;
-  if (miles > 60000) less('Very high mileage', v.mid * .15); else if (miles > 45000) less('High mileage', v.mid * .08);
+  if (v.mcut < 1) less(`${fmtMiles(miles)}: worth about ${Math.round((1 - v.mcut) * 100)}% less`, fair * (1 - v.mcut));
   for (const [t, c] of knownWork(l, review)) less(t, c);
   if (l.motAd?.none && !review) less('No MOT (test, plus whatever it fails on)', 130);
   const max = Math.min(l.price, near(Math.max(100, Math.min(l.price, fair)), 25)), open = near(max * (l.price <= fair ? .93 : .88), 25);

@@ -196,7 +196,7 @@ details>:last-child{margin-bottom:12px}
 <div id="notice"></div>
 <header class="top">
   <img src="../icons/motoscout.svg" alt="" width="36" height="36">
-  <h1>MotoScout</h1><small id="buildLabel">v2026.12.23.08</small>
+  <h1>MotoScout</h1><small id="buildLabel">v2026.12.23.09</small>
 </header>
 
 <main id="main">
@@ -289,12 +289,12 @@ details>:last-child{margin-bottom:12px}
     <p class="small soft"><b>Fits you</b> looks at riding position (20), ABS (15), budget (15), insurance, touring, reliability, and room and power for 6ft and 115kg (10 each), engine size and fun (5 each).</p>
     <p class="small soft"><b>Deal</b> starts at 65. It moves with the price against similar adverts, MOT history, mileage, write-offs, and anything worrying in the advert, the seller’s replies or your viewing.</p>
     <p class="small soft"><b>Overall</b> is half of each. No ABS or over budget caps it at 40. A bike that is broken, reserved or sold as spares can’t score above 25.</p>
-    <p class="small soft">Typical prices come from adverts the scanner has seen in the last 90 days. Tried on real adverts, they are usually within about 12% of the asking price. Expect to pay a little less than that. With fewer than six similar adverts it falls back to a rough guide and says so.</p>
+    <p class="small soft">The usual price comes from adverts the scanner has seen in the last 90 days. Most are from dealers, so it allows for private sellers asking about 15% less. It also allows for age, high mileage and write-offs. Tried on real adverts it was usually within about 12% of the asking price, and you should expect to pay a little less than that. With fewer than six similar adverts it falls back to a rough guide and says so.</p>
     <p class="small mute" style="margin:0">Insurance groups and ABS dates are from MCN, Bennetts, Visordown and Devitt reviews. MOT data contains public sector information licensed under the Open Government Licence v3.0. This is a guide, not financial advice: always see a bike in person before paying.</p>
   </div>
   <div class="card" id="appUpdates">
     <h2>App version</h2>
-    <p class="small soft">You have version <b id="buildVersion">2026.12.23.08</b>. <span id="updateStatus" aria-live="polite"></span></p>
+    <p class="small soft">You have version <b id="buildVersion">2026.12.23.09</b>. <span id="updateStatus" aria-live="polite"></span></p>
     <button class="btn" id="checkUpdates">Check for updates</button>
   </div>
   </div>
@@ -309,7 +309,7 @@ details>:last-child{margin-bottom:12px}
 </nav>
 
 <script type="module">
-const BUILD_VERSION = '2026.12.23.08';
+const BUILD_VERSION = '2026.12.23.09';
 const BUILD_NUMBER = Number(BUILD_VERSION.replaceAll('.', '')); // must match finder/build.json
 const A = await import(`./analyse.js?v=${BUILD_VERSION}`);
 
@@ -356,7 +356,7 @@ async function load(force) {
   const get = async f => { const r = await fetch(`./data/${f}?t=${Date.now()}`); if (!r.ok) throw new Error(r.status); return r.json(); };
   const [a, m] = await Promise.allSettled([get('listings.json'), get('market.json')]);
   if (a.status === 'fulfilled') { FINDS = a.value; loadedAt = Date.now(); loadFailed = false; } else loadFailed = true;
-  if (m.status === 'fulfilled') COMPS = (m.value.rows || []).map(([k, y, mi, p, t]) => ({ k, y: y || null, m: mi || null, p, t }));
+  if (m.status === 'fulfilled') COMPS = (m.value.rows || []).map(([k, y, mi, p, t, s]) => ({ k, y: y || null, m: mi || null, p, t, s }));
   return FINDS;
 }
 
@@ -432,7 +432,7 @@ const word = s => s >= 75 ? 'Strong' : s >= 62 ? 'Worth a look' : s >= 48 ? 'Cau
 const verdictOf = ({ l, sc }) => !sc.stop && !sc.fit.dealbreakers.length && l.abs !== 'unlikely' && tooCheap({ l, sc }) ? { t: 'Suspiciously cheap', c: 'var(--warnT)' } : /^(?:Check|Verify) ABS$/.test(sc.verdict) ? (sc.score >= 62 ? { t: `${word(sc.score)} if it has ABS`, c: 'var(--warnT)' } : { t: word(sc.score), c: band(sc.score) }) : { t: sc.verdict, c: sc.stop || sc.fit.dealbreakers.length || l.abs === 'unlikely' ? 'var(--badT)' : band(sc.score) };
 function priceLine({ l, sc }) {
   const v = sc.value; if (!v || !l.price) return '';
-  const d = l.price - v.fair, by = gbp(Math.abs(Math.round(d / 5) * 5)), near = Math.abs(d) < Math.max(40, v.fair * .04), as = v.cut < 1 ? ' for a write-off' : '';
+  const d = l.price - v.fair, by = gbp(Math.abs(Math.round(d / 5) * 5)), near = Math.abs(d) < Math.max(40, v.fair * .04), as = v.cut < 1 ? ' for a write-off' : v.mcut < 1 ? ' for its mileage' : '';
   if (tooCheap({ l, sc })) return `${by} under ${v.src === 'market' ? 'the usual price' : 'a rough guide'}, so find out why`;
   return v.src === 'market' ? (near ? `About the usual price${as}` : `${by} ${d < 0 ? 'under' : 'over'} the usual price${as}`) : `${d / v.fair < -.12 ? 'Looks cheap' : d / v.fair > .12 ? 'Looks dear' : 'Price looks fair'}${as}`;
 }
@@ -604,13 +604,13 @@ function pricePane(x) {
   const { l, sc, rv } = x, v = sc.value, o = A.offerGuide(l, rv, COMPS), fy = A.firstYearCost(l, rv, REQ), hist = l.prices || [];
   const sumRows = rows => rows.map(([t, n]) => `<tr><td>${esc(t)}</td><td>${n < 0 ? '−' + gbp(-n) : gbp(n)}</td></tr>`).join('');
   return `<div class="card"><h2>${v && l.price ? priceLine(x) : 'No price to compare yet'}</h2>
-      ${v && l.price ? `${rangeChart(l, v)}<p class="small mute" style="margin:0">${v.src === 'market' ? `Based on ${v.n} similar adverts for ${v.years[0] === v.years[1] ? v.years[0] : `${v.years[0]} to ${v.years[1]}`} bikes, adjusted for age. The band is the middle half of asking prices.` : 'There aren’t six similar adverts yet, so this is only a rough guide.'}${v.cut < 1 ? ` These are clean bikes. A write-off is worth about ${Math.round((1 - v.cut) * 100)}% less, so roughly ${gbp(v.fair)}.` : ''}</p>` : `<p class="soft small">${l.price ? 'MotoScout needs the year and model, and at least six similar adverts.' : 'Ask the seller for the price.'}</p>`}
+      ${v && l.price ? `${rangeChart(l, v)}<p class="small mute" style="margin:0">${v.src === 'market' ? `Based on ${v.n} similar adverts for ${v.years[0] === v.years[1] ? v.years[0] : `${v.years[0]} to ${v.years[1]}`} bikes, adjusted for age${v.priv ? ' and for a private sale: dealers ask about 15% more' : ''}. The band is the middle half of asking prices.` : 'There aren’t six similar adverts yet, so this is only a rough guide.'}${v.fair !== v.mid ? ` This one should be cheaper: ${v.mcut < 1 ? `its mileage takes off about ${Math.round((1 - v.mcut) * 100)}%${v.cut < 1 ? `, and the write-off another ${Math.round((1 - v.cut) * 100)}%` : ''}` : `the write-off takes off about ${Math.round((1 - v.cut) * 100)}%`}. That makes roughly ${gbp(v.fair)}.` : ''}</p>` : `<p class="soft small">${l.price ? 'MotoScout needs the year and model, and at least six similar adverts.' : 'Ask the seller for the price.'}</p>`}
       ${hist.length > 1 || l.advertPrice ? `<h3>Price changes</h3><ul class="rows">${hist.map((h, i) => `<li><span></span><span>${day(h.d)}</span><span class="p">${gbp(h.p)}${i && h.p < hist[i - 1].p ? ` (down ${gbp(hist[i - 1].p - h.p)})` : ''}</span></li>`).join('')}${l.advertPrice ? `<li><span></span><span>The seller’s offer to you</span><span class="p">${gbp(l.price)}</span></li>` : ''}</ul>` : ''}</div>
     ${o ? `<div class="card"><h2>What to offer</h2><div class="offer"><div><span class="small mute">Start at</span><b>${gbp(o.open)}</b></div><div><span class="small mute">Don’t go over</span><b>${gbp(o.max)}</b></div></div>
       <p class="small soft">${esc(o.note)}${o.lines.length > 1 ? ' The figures below are your reasons when you haggle.' : ''}</p><table class="sum">${sumRows(o.lines)}<tr class="tot"><td>Worth about</td><td>${gbp(o.fair)}</td></tr></table>
       <p class="small mute" style="margin:8px 0 0">${o.lines.length > 1 ? 'Repair costs are typical garage prices. ' : ''}It’s a starting point for haggling, not a valuation.</p></div>` : ''}
     <div class="card"><h2>${gbp(fy.total)} in the first year${fy.complete ? '' : ', so far'}</h2><table class="sum">${sumRows(fy.lines)}</table>
-      ${l.quote ? `<p class="small mute" style="margin:8px 0 0">Quote changed? <button class="link" data-act="clearquote">Enter a new one</button></p>` : `<label class="f" for="qIn">Your insurance quote, £ a year</label><div class="fixrow" style="margin:0"><input id="qIn" data-in="quote" inputmode="numeric" placeholder="380"><button class="btn sm" data-save="quote">Save</button></div><p class="small mute" style="margin:8px 0 0">Get one free with ${l.reg ? `the reg, ${esc(regText(l.reg))},` : 'the make, model and year'} from <a href="https://www.moneysupermarket.com/motorbike-insurance/" target="_blank" rel="noopener noreferrer">MoneySuperMarket</a>, <a href="https://www.comparethemarket.com/motorbike-insurance/" target="_blank" rel="noopener noreferrer">Compare the Market</a> or <a href="https://www.bennetts.co.uk/quote" target="_blank" rel="noopener noreferrer">Bennetts</a>.${l.writeOff ? ' Tell them it’s a recorded write-off, or the cover may not pay out.' : ''}</p>`}
+      ${l.quote ? `<p class="small mute" style="margin:8px 0 0">Quote changed? <button class="link" data-act="clearquote">Enter a new one</button></p>` : `<label class="f" for="qIn">Your insurance quote, £ a year</label><div class="fixrow" style="margin:0"><input id="qIn" data-in="quote" inputmode="numeric" placeholder="380"><button class="btn sm" data-save="quote">Save</button></div><p class="small mute" style="margin:8px 0 0">Get one free with ${l.reg ? `the reg, ${esc(regText(l.reg))},` : 'the make, model and year'} from <a href="https://www.moneysupermarket.com/motorbike-insurance/" target="_blank" rel="noopener noreferrer">MoneySuperMarket</a>, <a href="https://www.comparethemarket.com/motorbike-insurance/" target="_blank" rel="noopener noreferrer">Compare the Market</a> or <a href="https://www.bennetts.co.uk/quote" target="_blank" rel="noopener noreferrer">Bennetts</a>.${l.writeOff ? ' Tell them it’s a recorded write-off: leaving that out could void the cover.' : ''}</p>`}
       ${rv ? '' : '<p class="small mute" style="margin:10px 0 0">Add the MOT history to include likely repairs.</p>'}</div>`;
 }
 

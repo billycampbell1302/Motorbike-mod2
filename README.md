@@ -32,7 +32,12 @@ A UK used-motorbike finder. It searches the marketplaces, reads each advert, wor
 
 Secrets go in Settings, Secrets and variables, Actions.
 
-**Usual prices** come from every sound advert the scanner has seen in the last 90 days, near or far, up to £6,000. Bikes up to four years older or newer count too, moved to the right age at 6% a year. Tried on 185 real adverts for 2004 to 2016 bikes (23 December 2026), the result was typically within 12% of the asking price. They are asking prices, not sale prices. With fewer than six similar adverts the app uses a rough guide and says so.
+**Usual prices** come from every sound advert the scanner has seen in the last 90 days, near or far, up to £6,000. Bikes up to four years older or newer count too. The figure then allows for what our own 523 adverts showed on 23 December 2026:
+- about 6% for each year of age;
+- private sellers ask about 15% less than dealers, and nine in ten of eBay's bike adverts are from dealers;
+- high mileage takes off about 10% over 40,000 miles, 25% over 50,000 and 35% over 60,000 (a small sample, so worth measuring again).
+
+Tried on 168 of those adverts for 2004 to 2016 bikes, each priced from the others, it was typically within 12% of the asking price. They are asking prices, not sale prices. With fewer than six similar adverts the app uses a rough guide and says so.
 
 **eBay dealers' adverts** carry eBay's own vehicle-history panel. It lists every check ("Not Cat S/N") and adds an explanation under a line only when that check found something, so that is what the scanner looks for.
 
