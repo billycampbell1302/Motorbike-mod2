@@ -31,7 +31,7 @@ async function getJSON(url, opts = {}, tries = 3) {
     const txt = await r.text();
     if (r.ok) return txt ? JSON.parse(txt) : null;
     if (r.status === 404) return null;
-    if (i >= tries - 1 || ![429, 500, 502, 503, 504].includes(r.status)) throw new Error(`${r.status} ${url.slice(0, 120)} ${txt.slice(0, 300)}`);
+    if (i >= tries - 1 || ![429, 500, 502, 503, 504].includes(r.status)) throw new Error(`${r.status} ${String(url).slice(0, 120)} ${txt.slice(0, 500)}`);
     await sleep(1500 * (i + 1));
   }
 }
