@@ -108,20 +108,55 @@ export async function sweep(state, cfg, home, env = process.env) {
   const A = cfg.apify;
   state.apifyItems ||= {}; state.placeCache ||= {};
   if (!env.APIFY_TOKEN || !A?.sources?.length) return { items: Object.values(state.apifyItems), note: null };
-  state.apifyLastBySource ||= {};
+  state.apifyLastBySource ||= {}; state.apifyLastAttempt ||= {};
   const notes = [];
+  // one-off: bring back listings lost when scanner state moved to private storage
+  if (!state.seededFromHistory) {
+    try {
+      const seed = JSON.parse((await import('node:fs')).readFileSync(new URL('../finder/data/seed-apify.json', import.meta.url), 'utf8'));
+      let added = 0;
+      for (const it of seed.items || []) if (!state.apifyItems[it.id]) { state.apifyItems[it.id] = { ...it, restored: true }; added++; }
+      notes.push(`Restored ${added} earlier Gumtree/Facebook listings`);
+    } catch {}
+    state.seededFromHistory = new Date().toISOString();
+  }
+  // Spending guard: check this month's Apify usage and pace it across the month
+  let usage = null;
+  try {
+    const lim = (await call('/users/me/limits', env.APIFY_TOKEN)).data;
+    const used = Number(lim?.current?.monthlyUsageUsd ?? 0), limit = Number(lim?.limits?.maxMonthlyUsageUsd ?? 5);
+    const start = new Date(lim?.monthlyUsageCycle?.startAt || Date.now()), end = new Date(lim?.monthlyUsageCycle?.endAt || Date.now() + 30 * 864e5);
+    usage = { used: +used.toFixed(2), limit, resetAt: end.toISOString() };
+    state.apifyUsage = usage;
+  } catch (e) { console.log('Apify usage check failed:', e.message); }
+  const cap = Number(A.monthlyBudgetUsd || 0) || (usage ? usage.limit * 0.9 : 4.5);
+  let paused = null;
+  if (usage) {
+    const startMs = new Date(usage.resetAt) - 30 * 864e5, frac = Math.min(1, Math.max(0, (Date.now() - startMs) / (30 * 864e5)));
+    const allowed = Math.min(cap, cap * frac + cap * 0.15); // allowance so far this month, plus a small buffer
+    console.log(`Apify usage $${usage.used} of $${usage.limit} (cap $${cap.toFixed(2)}, allowed so far $${allowed.toFixed(2)}), resets ${usage.resetAt}`);
+    if (usage.used >= cap) paused = `allowance used ($${usage.used} of $${usage.limit}) – resumes ${usage.resetAt.slice(0, 10)}`;
+    else if (usage.used >= allowed && env.APIFY_FORCE !== 'true') paused = `pacing the monthly allowance ($${usage.used} used) – next sweep when more is available`;
+  }
+
   const ctx = { budget: cfg.requirements?.budget || 2500, keywords: A.keywords || [], homeLat: home?.lat ?? 51.8122, homeLon: home?.lon ?? 0.7496, radiusMiles: Number(cfg.searchRadiusMiles || 100) };
   const force = env.APIFY_FORCE === 'true';
-  const dueSrc = A.sources.filter(s => s.enabled !== false && (force || !state.apifyLastBySource[s.key] || (Date.now() - new Date(state.apifyLastBySource[s.key])) >= (A.everyHours || 24) * 36e5));
+  const sinceH = t => t ? (Date.now() - new Date(t)) / 36e5 : Infinity;
+  const dueSrc = paused ? [] : A.sources.filter(s => s.enabled !== false && (force || (sinceH(state.apifyLastBySource[s.key]) >= (s.everyHours || A.everyHours || 24) && sinceH(state.apifyLastAttempt[s.key]) >= (A.retryHours || 6))));
+  if (paused) { console.log('Apify sweep paused:', paused); notes.push('Apify paused: ' + paused); }
+  for (const src of dueSrc) state.apifyLastAttempt[src.key] = new Date().toISOString();
   const results = await Promise.allSettled(dueSrc.map(async src => {
     let r;
     if (src.perKeyword) { // scraper takes one search at a time: run it for each model keyword
       const all = { items: [], status: 'SUCCEEDED' };
       for (const kw of (src.keywords || ctx.keywords)) {
         try { const one = await runActor({ ...src, maxItems: src.maxItemsPerKeyword || 8 }, fill(src.input, { ...ctx, kw, kwUrl: encodeURIComponent(kw), kwSlug: kw.toLowerCase().replace(/[^a-z0-9]+/g, "-") }), env.APIFY_TOKEN); all.items.push(...one.items); if (one.status !== 'SUCCEEDED') all.status = one.status; }
-        catch (e) { console.log(`[${src.name}] "${kw}" failed: ${e.message}`); all.status = 'FAILED'; }
+        catch (e) {
+          console.log(`[${src.name}] "${kw}" failed: ${e.message}`); all.status = 'FAILED'; all.error = e.message;
+          if (/hard limit|platform-feature-disabled|usage limit|insufficient/i.test(e.message)) { all.limitHit = true; break; } // don't try the other models
+        }
       }
-      r = all;
+      r = all; if (all.error && !r.message) r.message = all.error;
     } else r = await runActor(src, fill(src.input, ctx), env.APIFY_TOKEN);
     console.log(`[${src.name}] ${r.status}, ${r.items.length} results. First few:`, r.items.slice(0, 5).map(x => `${pick(x, ['title', 'name'])} | ${pick(x, ['price', 'priceValue', 'priceText'])} | ${pick(x, ['url', 'link'])}`));
     if (r.items[0]) console.log(`[${src.name}] fields:`, Object.keys(r.items[0]).join(', '));
@@ -163,5 +198,5 @@ export async function sweep(state, cfg, home, env = process.env) {
   const unknownDistance = all.filter(it => it.distance == null).length;
   const inRadius = all.filter(it => it.distance == null || it.distance <= radius);
   notes.push(`Radius ${radius}mi: ${inRadius.length} kept (${outside} outside excluded, ${unknownDistance} distance unknown)`);
-  return { items: inRadius, note: notes.join('; ') };
+  return { items: inRadius, note: notes.join('; '), usage, paused };
 }

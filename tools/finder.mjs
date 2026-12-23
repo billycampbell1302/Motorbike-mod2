@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readAlerts } from './email-alerts.mjs';
 import { sweep } from './apify.mjs';
-import { MODELS, extrasFrom, identify, isWholeBikeListing, inferAbs, writeOffFrom, findRegs, fromMotApi, reviewMot, scoreListing, miles } from '../finder/analyse.js';
+import { MODELS, extrasFrom, identify, isWholeBikeListing, inferAbs, writeOffFrom, findRegs, fromMotApi, reviewMot, scoreListing, miles, mileageFrom, plausibleMileage } from '../finder/analyse.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const DATA = path.join(ROOT, 'finder/data');
@@ -75,23 +75,37 @@ async function fetchPhase() {
     console.log('No eBay keys or alert inbox – skipping.'); return;
   }
   const items = [], photos = [];
+  const sources = []; // plain-English status for the app: { name, state: ok|paused|error|off, text }
   let sourceFailures = 0;
-  if (hasEbay) { try { const r = await ebaySearch(); items.push(...r.items); photos.push(...r.photos); notes.push(`${r.items.length} on eBay`); } catch (e) { sourceFailures++; console.log('eBay failed:', e.message); notes.push('eBay failed: ' + e.message.slice(0, 80)); } }
+  if (!hasEbay) sources.push({ name: 'eBay', state: 'off', text: 'not set up' });
+  if (hasEbay) { try { const r = await ebaySearch(); items.push(...r.items); photos.push(...r.photos); notes.push(`${r.items.length} on eBay`); sources.push({ name: 'eBay', state: 'ok', text: `${r.items.length} bikes` }); } catch (e) {
+    sourceFailures++; console.log('eBay failed:', e.message); notes.push('eBay failed: ' + e.message.slice(0, 80));
+    const reset = (e.message.match(/resets ([0-9T:.-]+Z)/) || [])[1];
+    sources.push(/quota|429|rate/i.test(e.message) ? { name: 'eBay', state: 'paused', text: `daily limit reached – resumes ${reset ? new Date(reset).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) : 'tomorrow'}` } : { name: 'eBay', state: 'error', text: 'search failed – retrying next scan' });
+  } }
   const state = readJSON(path.join(DATA, 'state.json'), { notified: {}, mot: {} });
   if (hasApify) {
     try {
       const r = await sweep(state, CFG, await locate(CFG.home));
       for (const it of r.items) { items.push(it); if (!it.reg && it.images?.length) photos.push({ id: it.id, urls: it.images.slice(0, 4) }); }
       notes.push(`${r.items.length} from AutoTrader/Gumtree/Facebook (${r.note})`); if (!r.items.length && /FAILED/i.test(r.note || '')) sourceFailures++;
-    } catch (e) { sourceFailures++; console.log('Apify failed:', e.message); notes.push('Apify failed: ' + e.message.slice(0, 80)); }
-  }
+      for (const src of (CFG.apify?.sources || []).filter(x => x.enabled !== false)) {
+        const n = r.items.filter(i => i.source === src.key).length, st = state.apifySourceStatus?.[src.key];
+        if (r.paused) sources.push({ name: src.name, state: 'paused', text: `${n} saved bikes · new searches paused: ${r.paused}` });
+        else if (st && st.status !== 'SUCCEEDED' && !st.kept) sources.push({ name: src.name, state: 'error', text: `${n} saved bikes · last search failed${/limit/i.test(st.error || '') ? ' (Apify allowance used up)' : ''} – retrying later` });
+        else sources.push({ name: src.name, state: 'ok', text: `${n} bikes${st?.checkedAt ? ` · searched ${new Date(st.checkedAt).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}` : ''}` });
+      }
+      if (r.usage) status.apifyUsage = r.usage;
+    } catch (e) { sourceFailures++; console.log('Apify failed:', e.message); notes.push('Apify failed: ' + e.message.slice(0, 80)); sources.push({ name: 'Gumtree & Facebook', state: 'error', text: 'sweep failed – retrying later' }); }
+  } else sources.push({ name: 'Gumtree & Facebook', state: 'off', text: 'not set up' });
   if (hasMail) {
     try {
       const r = await readAlerts(state);
       for (const it of r.items) { const loc = !it.distance && it.outcode ? await locate(it.outcode) : null; items.push(it); if (!it.reg && it.images?.length) photos.push({ id: it.id, urls: it.images.slice(0, 3) }); }
-      notes.push(`${r.items.length} from email alerts (${r.note})`);
-    } catch (e) { console.log('Email alerts failed:', e.message); notes.push('Email alerts failed: ' + e.message.slice(0, 80)); }
-  }
+      notes.push(`${r.items.length} from email alerts (${r.note})`); sources.push({ name: 'Email alerts', state: 'ok', text: `${r.items.length} bikes` });
+    } catch (e) { console.log('Email alerts failed:', e.message); notes.push('Email alerts failed: ' + e.message.slice(0, 80)); sources.push({ name: 'Email alerts', state: 'error', text: 'couldn’t read the inbox – check the app password' }); }
+  } else sources.push({ name: 'Email alerts', state: 'off', text: 'not set up (optional)' });
+  status.sources = sources;
   writeJSON(path.join(DATA, 'state.json'), state);
   writeJSON(path.join(WORK, 'items.json'), items);
   writeJSON(path.join(WORK, 'photos.json'), photos);
@@ -238,7 +252,7 @@ async function ebaySearch() {
     const desc = String(d?.description || d?.shortDescription || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
     const text = `${s.title} ${desc} ${Object.entries(aspects).map(([k, v]) => k + ': ' + v).join(' ')}`;
     const year = parseInt(asp(/year/) || (s.title.match(/\b(19[89]\d|20[0-2]\d)\b/) || [])[1]) || null;
-    const mileage = parseInt(String(asp(/mileage/) || '').replace(/[^\d]/g, '')) || (desc.match(/(\d{1,3}(?:,\d{3})+|\d{3,6})\s*(?:k\s*)?miles/i) ? parseInt(desc.match(/(\d{1,3}(?:,\d{3})+|\d{3,6})\s*miles/i)?.[1]?.replace(/,/g, '')) || null : null);
+    const mileage = plausibleMileage(parseInt(String(asp(/mileage/) || '').replace(/[^\d]/g, '')) || mileageFrom(s.title, desc), year);
     const model = identify(s.title + ' ' + (asp(/model/) || ''), year);
     const loc = await locate(s.itemLocation?.postalCode || d?.itemLocation?.postalCode);
     const regsInText = findRegs(text);
@@ -312,7 +326,7 @@ async function buildPhase() {
   const prev = readJSON(path.join(DATA, 'listings.json'), { items: [] });
   if (status.status === 'needs-keys') { writeJSON(path.join(DATA, 'listings.json'), { ...status, items: prev.items || [] }); return; }
   if (status.status === 'source-failed' && !(readJSON(path.join(WORK, 'items.json'), []).length)) {
-    writeJSON(path.join(DATA, 'listings.json'), { ...prev, status: 'source-failed', message: status.message, lastAttempt: status.updated, items: prev.items || [], count: (prev.items || []).length });
+    writeJSON(path.join(DATA, 'listings.json'), { ...prev, status: 'source-failed', message: status.message, sources: status.sources, apifyUsage: status.apifyUsage, lastAttempt: status.updated, items: prev.items || [], count: (prev.items || []).length });
     console.log(`All listing sources failed; retained ${ (prev.items || []).length } previous listings.`);
     return;
   }
@@ -326,6 +340,7 @@ async function buildPhase() {
   }
   for (let i = items.length - 1; i >= 0; i--) if (items[i]._dupe) items.splice(i, 1);
   for (const it of items) {
+    it.mileage = plausibleMileage(it.mileage, it.year);
     if (!it.reg && plates[it.id]) { it.reg = plates[it.id].reg; it.regSource = `photo (${Math.round(plates[it.id].confidence * 100)}% sure)`; }
     if (it.reg) {
       const cached = state.mot[it.reg];

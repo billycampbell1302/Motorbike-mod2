@@ -474,3 +474,12 @@ export function mileageFrom(title='', desc=''){
   cands.sort((a,b)=>b[0]-a[0]);
   return cands.length ? cands[0][1] : null;
 }
+
+// Reject mileages that can't be right ("400 miles" on a 2008 bike usually comes from "done 400 miles since…")
+export function plausibleMileage(m, year, now = new Date()){
+  if(m == null || !isFinite(m)) return null;
+  if(m < 50 || m > 200000) return null;
+  const age = year ? now.getUTCFullYear() - year : null;
+  if(age != null && age >= 4 && m < 1000) return null;
+  return Math.round(m);
+}
