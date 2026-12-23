@@ -37,7 +37,7 @@ Secrets go in Settings, Secrets and variables, Actions.
 - private sellers ask about 15% less than dealers, and nine in ten of eBay's bike adverts are from dealers;
 - high mileage takes off about 10% over 40,000 miles, 25% over 50,000 and 35% over 60,000 (a small sample, so worth measuring again).
 
-Tried on 168 of those adverts for 2004 to 2016 bikes, each priced from the others, it was typically within 12% of the asking price. They are asking prices, not sale prices. With fewer than six similar adverts the app uses a rough guide and says so.
+Tried on 168 of those adverts for 2004 to 2016 bikes, each priced from the others, half landed within 12% of what was being asked. They are asking prices, not sale prices. With fewer than six similar adverts the app uses a rough guide and says so.
 
 **eBay dealers' adverts** carry eBay's own vehicle-history panel. It lists every check ("Not Cat S/N") and adds an explanation under a line only when that check found something, so that is what the scanner looks for.
 

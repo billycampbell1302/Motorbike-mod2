@@ -196,7 +196,7 @@ details>:last-child{margin-bottom:12px}
 <div id="notice"></div>
 <header class="top">
   <img src="../icons/motoscout.svg" alt="" width="36" height="36">
-  <h1>MotoScout</h1><small id="buildLabel">v2026.12.23.10</small>
+  <h1>MotoScout</h1><small id="buildLabel">v2026.12.23.11</small>
 </header>
 
 <main id="main">
@@ -289,12 +289,12 @@ details>:last-child{margin-bottom:12px}
     <p class="small soft"><b>Fits you</b> looks at riding position (20), ABS (15), budget (15), insurance, touring, reliability, and room and power for 6ft and 115kg (10 each), engine size and fun (5 each).</p>
     <p class="small soft"><b>Deal</b> starts at 65. It moves with the price against similar adverts, MOT history, mileage, write-offs, and anything worrying in the advert, the seller’s replies or your viewing.</p>
     <p class="small soft"><b>Overall</b> is half of each. No ABS or over budget caps it at 40. A bike that is broken, reserved or sold as spares can’t score above 25.</p>
-    <p class="small soft">The usual price comes from adverts the scanner has seen in the last 90 days. Most are from dealers, so it allows for private sellers asking about 15% less. It also allows for age, high mileage and write-offs. Tried on real adverts it was usually within about 12% of the asking price, and you should expect to pay a little less than that. With fewer than six similar adverts it falls back to a rough guide and says so.</p>
+    <p class="small soft">The usual price comes from adverts the scanner has seen in the last 90 days. Most are from dealers, so it allows for private sellers asking about 15% less. It also allows for age, high mileage and write-offs. Tried on real adverts, half of its prices landed within 12% of what was being asked. Expect to pay a little less than an asking price. With fewer than six similar adverts it falls back to a rough guide and says so.</p>
     <p class="small mute" style="margin:0">Insurance groups and ABS dates are from MCN, Bennetts, Visordown and Devitt reviews. MOT data contains public sector information licensed under the Open Government Licence v3.0. This is a guide, not financial advice: always see a bike in person before paying.</p>
   </div>
   <div class="card" id="appUpdates">
     <h2>App version</h2>
-    <p class="small soft">You have version <b id="buildVersion">2026.12.23.10</b>. <span id="updateStatus" aria-live="polite"></span></p>
+    <p class="small soft">You have version <b id="buildVersion">2026.12.23.11</b>. <span id="updateStatus" aria-live="polite"></span></p>
     <button class="btn" id="checkUpdates">Check for updates</button>
   </div>
   </div>
@@ -309,7 +309,7 @@ details>:last-child{margin-bottom:12px}
 </nav>
 
 <script type="module">
-const BUILD_VERSION = '2026.12.23.10';
+const BUILD_VERSION = '2026.12.23.11';
 const BUILD_NUMBER = Number(BUILD_VERSION.replaceAll('.', '')); // must match finder/build.json
 const A = await import(`./analyse.js?v=${BUILD_VERSION}`);
 
