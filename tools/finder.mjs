@@ -104,6 +104,7 @@ async function ebaySearch() {
   const token = await ebayToken();
   // Read application-level Browse API quota before searching.
   // getRateLimits uses the client-credentials application token.
+  let exhaustedQuota = null;
   try {
     const rateUrl = new URL('https://api.ebay.com/developer/analytics/v1_beta/rate_limit/');
     rateUrl.searchParams.set('api_context', 'buy');
@@ -121,7 +122,7 @@ async function ebaySearch() {
         .flatMap(x => x.rates || [])
         .sort((a, b) => Number(a.timeWindow || 0) - Number(b.timeWindow || 0))[0];
       if (browse && Number(browse.remaining) <= 0) {
-        throw new Error(`Browse API daily quota exhausted (0 remaining of ${browse.limit}; resets ${browse.reset}). Skipping searches to avoid repeated 429s.`);
+        exhaustedQuota = `Browse API daily quota exhausted (0 remaining of ${browse.limit}; resets ${browse.reset}). Skipping searches to avoid repeated 429s.`;
       }
     } else {
       console.log(`eBay rate-limit diagnostic unavailable: ${rr.status} ${rateText.slice(0, 1000)}`);
@@ -129,6 +130,7 @@ async function ebaySearch() {
   } catch (e) {
     console.log('eBay rate-limit diagnostic failed:', e.message);
   }
+  if (exhaustedQuota) throw new Error(exhaustedQuota);
   const H = { Authorization: `Bearer ${token}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_GB', 'Accept-Language': 'en-GB' };
   const home = await locate(CFG.home);
   const filter = `price:[${CFG.minPrice}..${CFG.maxPrice}],priceCurrency:GBP,itemLocationCountry:GB`;
@@ -163,11 +165,31 @@ async function ebaySearch() {
     console.log(`${q}: ${queryCount} eBay results read over ${pagesRead} page(s) (reported total: ${totalAvailable ?? 'unknown'})`);
   }
   const prev = readJSON(path.join(DATA, 'listings.json'), { items: [] });
-  const prevById = Object.fromEntries((prev.items || []).map(i => [i.id, i]));
+  const prevById = Object.fromEntries((prev.items || []).filter(i => i.source === 'ebay').map(i => [i.id, i]));
   const items = [], photos = [];
+  let detailCalls = 0, reused = 0;
   for (const [id, s] of found) {
+    const previous = prevById[id];
+    // Already-known listings need no item-detail request: refresh summary fields only.
+    if (previous) {
+      items.push({
+        ...previous,
+        title: s.title || previous.title,
+        url: s.itemWebUrl || previous.url,
+        price: parseFloat(s.price?.value || s.currentBidPrice?.value || 0) || previous.price,
+        priceKind: (s.buyingOptions || []).includes('AUCTION') ? 'auction' : (s.buyingOptions || []).includes('BEST_OFFER') ? 'offers' : previous.priceKind,
+        image: s.image?.imageUrl || previous.image,
+        listed: s.itemCreationDate || previous.listed,
+        lastSeen: new Date().toISOString(),
+      });
+      reused++;
+      continue;
+    }
     let d = null;
-    try { d = await getJSON(`https://api.ebay.com/buy/browse/v1/item/${encodeURIComponent(id)}`, { headers: H }); } catch (e) { console.log('item failed', id, e.message); }
+    try {
+      d = await getJSON(`https://api.ebay.com/buy/browse/v1/item/${encodeURIComponent(id)}`, { headers: H });
+      detailCalls++;
+    } catch (e) { console.log('item failed', id, e.message); }
     const aspects = Object.fromEntries((d?.localizedAspects || []).map(a => [a.name.toLowerCase(), a.value]));
     const asp = (re) => Object.entries(aspects).find(([k]) => re.test(k))?.[1];
     const desc = String(d?.description || d?.shortDescription || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
@@ -189,14 +211,25 @@ async function ebaySearch() {
       abs: inferAbs(text, model, year), writeOff: writeOffFrom(text),
       seller: d?.sellerLegalInfo || d?.seller?.sellerAccountType === 'BUSINESS' ? 'dealer' : 'private', sellerName: s.seller?.username || '',
       listed: s.itemCreationDate || d?.itemCreationDate || null,
-      firstSeen: prevById[id]?.firstSeen || new Date().toISOString(),
-      reg: regsInText[0] || prevById[id]?.reg || null, regSource: regsInText[0] ? 'advert text' : prevById[id]?.regSource || null,
+      firstSeen: new Date().toISOString(),
+      lastSeen: new Date().toISOString(),
+      reg: regsInText[0] || null, regSource: regsInText[0] ? 'advert text' : null,
       desc: desc.slice(0, 1200), extras: extrasFrom(text),
     };
     if (!item.reg && imgs.length) photos.push({ id, urls: imgs.slice(0, 6) });
     items.push(item);
     await sleep(150);
   }
+  // Keep previously known bikes for up to 7 days when they fall outside the
+  // latest-results window; this avoids making them disappear between scans.
+  const retainedCutoff = Date.now() - 7 * 864e5;
+  const currentIds = new Set(items.map(i => i.id));
+  for (const old of Object.values(prevById)) {
+    if (!currentIds.has(old.id) && Date.parse(old.lastSeen || old.listed || old.firstSeen || 0) >= retainedCutoff) {
+      items.push(old);
+    }
+  }
+  console.log(`eBay incremental scan: ${found.size} unique results; ${reused} known listings reused without detail calls; ${detailCalls} new detail calls; ${items.length - found.size} older listings retained`);
   return { items, photos };
 }
 
