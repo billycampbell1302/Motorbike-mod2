@@ -11,17 +11,29 @@
   },
   "searches": [
     "suzuki v-strom 650",
+    "suzuki vstrom 650",
     "suzuki dl650",
+    "suzuki dl 650",
     "kawasaki versys 650",
-    "honda deauville nt700",
+    "kawasaki kle650",
+    "honda deauville",
+    "honda nt700v",
     "honda nc750x",
+    "honda nc700x",
     "bmw f800gs",
+    "bmw f700gs",
+    "bmw f650gs twin",
     "honda transalp xl700v",
+    "honda xl700v",
     "honda cbf1000",
     "suzuki bandit 1250",
-    "yamaha tracer 700",
+    "suzuki gsf1250",
     "suzuki sv650",
-    "honda cbf600"
+    "suzuki sv 650",
+    "suzuki bandit 650",
+    "suzuki gsf650",
+    "honda cbf600",
+    "yamaha tracer 700"
   ],
   "apify": {
     "everyHours": 12,
@@ -155,9 +167,9 @@
   },
   "searchRadiusMiles": 100,
   "ebayCategories": [
-    "422",
-    "35576"
+    "422"
   ],
   "ebayPageSize": 50,
-  "ebayMaxPages": 1
+  "ebayMaxPages": 1,
+  "ebayMaxNewDetailsPerScan": 250
 }
