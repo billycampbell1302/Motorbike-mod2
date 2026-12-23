@@ -114,6 +114,15 @@ async function ebaySearch() {
       let rateData = null;
       try { rateData = rateText ? JSON.parse(rateText) : null; } catch { rateData = rateText; }
       console.log('eBay Browse API rate limits:', JSON.stringify(rateData).slice(0, 6000) || '(empty response)');
+      const browse = (rateData?.rateLimits || [])
+        .filter(x => String(x.apiContext).toLowerCase() === 'buy' && String(x.apiName).toLowerCase() === 'browse')
+        .flatMap(x => x.resources || [])
+        .filter(x => x.name === 'buy.browse')
+        .flatMap(x => x.rates || [])
+        .sort((a, b) => Number(a.timeWindow || 0) - Number(b.timeWindow || 0))[0];
+      if (browse && Number(browse.remaining) <= 0) {
+        throw new Error(`Browse API daily quota exhausted (0 remaining of ${browse.limit}; resets ${browse.reset}). Skipping searches to avoid repeated 429s.`);
+      }
     } else {
       console.log(`eBay rate-limit diagnostic unavailable: ${rr.status} ${rateText.slice(0, 1000)}`);
     }
