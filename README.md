@@ -13,7 +13,7 @@ A UK used-motorbike finder. It searches the marketplaces, reads each advert, wor
 
 ## Rules it keeps to
 - Search centre CO5, 100 miles at most, £500 to £2,500. Known prices or distances outside that are left out; unknown ones are flagged.
-- ABS is a key requirement. A bike only counts as having ABS when the advert says so, or when every UK bike of that model and year had it. The app shows which of the two it is. Anything else is marked as unconfirmed.
+- ABS is a key requirement. A bike only counts as having ABS when the advert says so, or when every UK bike of that model and year had it. The app shows which of the two it is. Anything else is marked as unconfirmed, or as "probably no ABS" when the advert gives the maker's code for the version without it.
 - A write-off is judged against write-off prices. A price 30% or more under the usual one is a warning, not a bargain.
 - Bikes that are reserved, not running or sold as spares can't score above 25.
 - Seller messages are drafts. The app never sends anything.
@@ -32,7 +32,9 @@ A UK used-motorbike finder. It searches the marketplaces, reads each advert, wor
 
 Secrets go in Settings, Secrets and variables, Actions.
 
-**Usual prices** come from every sound advert the scanner has seen in the last 90 days, near or far, up to £6,000. They are asking prices. With fewer than six similar adverts the app uses a rough guide and says so.
+**Usual prices** come from every sound advert the scanner has seen in the last 90 days, near or far, up to £6,000. Bikes up to four years older or newer count too, moved to the right age at 6% a year. Tried on 185 real adverts for 2004 to 2016 bikes (23 December 2026), the result was typically within 12% of the asking price. They are asking prices, not sale prices. With fewer than six similar adverts the app uses a rough guide and says so.
+
+**eBay dealers' adverts** carry eBay's own vehicle-history panel. It lists every check ("Not Cat S/N") and adds an explanation under a line only when that check found something, so that is what the scanner looks for.
 
 ## How it is put together
 - `finder/index.html`: the app. `finder/analyse.js`: reads and scores adverts; the app and the scanner share it, so both always agree.

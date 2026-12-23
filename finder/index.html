@@ -196,7 +196,7 @@ details>:last-child{margin-bottom:12px}
 <div id="notice"></div>
 <header class="top">
   <img src="../icons/motoscout.svg" alt="" width="36" height="36">
-  <h1>MotoScout</h1><small id="buildLabel">v2026.12.23.07</small>
+  <h1>MotoScout</h1><small id="buildLabel">v2026.12.23.08</small>
 </header>
 
 <main id="main">
@@ -289,12 +289,12 @@ details>:last-child{margin-bottom:12px}
     <p class="small soft"><b>Fits you</b> looks at riding position (20), ABS (15), budget (15), insurance, touring, reliability, and room and power for 6ft and 115kg (10 each), engine size and fun (5 each).</p>
     <p class="small soft"><b>Deal</b> starts at 65. It moves with the price against similar adverts, MOT history, mileage, write-offs, and anything worrying in the advert, the seller’s replies or your viewing.</p>
     <p class="small soft"><b>Overall</b> is half of each. No ABS or over budget caps it at 40. A bike that is broken, reserved or sold as spares can’t score above 25.</p>
-    <p class="small soft">Typical prices come from adverts the scanner has seen in the last 90 days. They are asking prices, so expect to pay a little less. With fewer than six similar adverts it falls back to a rough guide and says so.</p>
+    <p class="small soft">Typical prices come from adverts the scanner has seen in the last 90 days. Tried on real adverts, they are usually within about 12% of the asking price. Expect to pay a little less than that. With fewer than six similar adverts it falls back to a rough guide and says so.</p>
     <p class="small mute" style="margin:0">Insurance groups and ABS dates are from MCN, Bennetts, Visordown and Devitt reviews. MOT data contains public sector information licensed under the Open Government Licence v3.0. This is a guide, not financial advice: always see a bike in person before paying.</p>
   </div>
   <div class="card" id="appUpdates">
     <h2>App version</h2>
-    <p class="small soft">You have version <b id="buildVersion">2026.12.23.07</b>. <span id="updateStatus" aria-live="polite"></span></p>
+    <p class="small soft">You have version <b id="buildVersion">2026.12.23.08</b>. <span id="updateStatus" aria-live="polite"></span></p>
     <button class="btn" id="checkUpdates">Check for updates</button>
   </div>
   </div>
@@ -309,7 +309,7 @@ details>:last-child{margin-bottom:12px}
 </nav>
 
 <script type="module">
-const BUILD_VERSION = '2026.12.23.07';
+const BUILD_VERSION = '2026.12.23.08';
 const BUILD_NUMBER = Number(BUILD_VERSION.replaceAll('.', '')); // must match finder/build.json
 const A = await import(`./analyse.js?v=${BUILD_VERSION}`);
 
@@ -377,7 +377,8 @@ function merged(it) {
   if (b.price && !(it.prices?.at(-1)?.d > String(b.priceAt || ''))) l.price = b.price;
   if (rf.price) { l.advertPrice = l.price; l.price = rf.price; }
   if (b.miles ?? rf.mileage) { l.mileage = b.miles ?? rf.mileage; l.mileageFrom = b.miles ? 'you typed it in' : 'the seller’s reply'; }
-  if (b.wo || rf.writeOff) l.writeOff = b.wo || rf.writeOff;
+  if (b.hpi) l.writeOff = null; // you ran a history check and it came back clear
+  else if (b.wo || rf.writeOff) l.writeOff = b.wo || rf.writeOff;
   if (rf.motAd) l.motAd = rf.motAd;
   const reg = b.reg || rf.reg || null;
   if (reg) { l.reg = reg; l.regSource = b.reg ? 'you' : 'seller’s reply'; const c = A.checkPlate(reg, { year: l.year, model }); l.regAge = c.age?.text || null; l.regNote = c.ok ? null : `${c.why}. Check it with the seller.`; if (!l.year && c.sure) l.year = c.age.year; }
@@ -409,13 +410,13 @@ const isNew = l => !!(lastVisit && l.firstSeen && Date.parse(l.firstSeen) > Date
 const band = s => s >= 75 ? 'var(--green)' : s >= 62 ? '#9ccc3c' : s >= 48 ? 'var(--amber)' : 'var(--red)';
 const icon = lvl => ({ g: ['✓', 'g'], a: ['!', 'a'], r: ['✕', 'r'], n: ['○', 'n'] }[lvl]);
 const ic = lvl => { const [t, c] = icon(lvl); return `<span class="ic ${c}" aria-hidden="true">${t}</span>`; };
-const FLAG = { reserved: 'Deposit taken', spares: 'Spares or repair', nonrunner: 'Not running', project: 'Needs work', unproven: 'May not run', nokey: 'No key', nov5: 'No logbook', finance: 'Finance owing', crash: 'Crash damage', absfault: 'ABS fault', warnlight: 'Warning light', noise: 'Noise or smoke', leak: 'Leak', blow: 'Exhaust blowing', engineswap: 'Engine swapped', clockswap: 'Clocks replaced', rust: 'Rust', laidup: 'Been standing', lowered: 'Lowered', import: 'Import', deposit: 'Wants a deposit', newv5: 'New logbook' };
+const FLAG = { stolen: 'Recorded stolen', scrapped: 'Recorded scrapped', exported: 'Recorded exported', reserved: 'Deposit taken', spares: 'Spares or repair', nonrunner: 'Not running', project: 'Needs work', unproven: 'May not run', nokey: 'No key', nov5: 'No logbook', finance: 'Finance owing', crash: 'Crash damage', absfault: 'ABS fault', warnlight: 'Warning light', noise: 'Noise or smoke', leak: 'Leak', blow: 'Exhaust blowing', engineswap: 'Engine swapped', clockswap: 'Clocks replaced', rust: 'Rust', laidup: 'Been standing', lowered: 'Lowered', import: 'Import', deposit: 'Wants a deposit', newv5: 'New logbook' };
 const tag = (t, c = '') => `<span class="tag ${c}">${esc(t)}</span>`;
 function tagsFor({ l, rv, sc }, max = 9) {
   const t = [];
   for (const f of l.flags || []) if (f.lvl === 'stop' || f.lvl === 'bad') t.push(tag(FLAG[f.k] || f.t, 'r'));
-  if (l.writeOff) t.push(tag(l.writeOff === 'X' ? 'Write-off' : `Cat ${l.writeOff}`, 'r'));
-  t.push({ yes: tag('ABS', 'g'), standard: tag('ABS standard', 'g'), likely: tag('ABS likely', 'a'), no: tag('No ABS', 'r') }[l.abs] || tag('Ask about ABS', 'a'));
+  if (l.writeOff) t.push(tag(l.writeOff === 'X' ? 'Write-off' : A.writeOffLabel(l.writeOff), 'r'));
+  t.push({ yes: tag('ABS', 'g'), standard: tag('ABS standard', 'g'), likely: tag('ABS likely', 'a'), unlikely: tag('Probably no ABS', 'r'), no: tag('No ABS', 'r') }[l.abs] || tag('Ask about ABS', 'a'));
   if (rv && !A.motMismatch(l, l.mot)) t.push(rv.stats.motDaysLeft != null && rv.stats.motDaysLeft < 0 ? tag('MOT expired', 'r') : tag('MOT history checked', 'g'));
   else if (rv) t.push(tag('Wrong MOT history', 'r'));
   else if (l.motAd?.none) t.push(tag('No MOT', 'r')); else if (l.motAd?.until) t.push(tag(`MOT to ${day(l.motAd.until, { month: 'short', year: 'numeric' })}`, l.motAd.days < 60 ? 'a' : ''));
@@ -425,10 +426,10 @@ function tagsFor({ l, rv, sc }, max = 9) {
   if (sc.fit.modCost) t.push(tag(`+${gbp(sc.fit.modCost)} to fit you`));
   return t.length > max ? t.slice(0, max - 1).join('') + tag(`+${t.length - max + 1}`) : t.join('');
 }
-const tooCheap = ({ l, sc }) => !!(sc.value && l.price && l.price / sc.value.fair - 1 <= A.CHEAP && !l.writeOff && !(l.flags || []).some(f => f.lvl === 'stop' || f.lvl === 'bad'));
+const tooCheap = ({ l, sc }) => A.tooCheap(l, sc.value, reviewOf(l.mot));
 // "Strong", "Worth a look"… plus the one thing it depends on when ABS isn't confirmed
 const word = s => s >= 75 ? 'Strong' : s >= 62 ? 'Worth a look' : s >= 48 ? 'Caution' : 'Avoid';
-const verdictOf = ({ l, sc }) => !sc.stop && !sc.fit.dealbreakers.length && tooCheap({ l, sc }) ? { t: 'Suspiciously cheap', c: 'var(--warnT)' } : /^(?:Check|Verify) ABS$/.test(sc.verdict) ? (sc.score >= 62 ? { t: `${word(sc.score)} if it has ABS`, c: 'var(--warnT)' } : { t: word(sc.score), c: band(sc.score) }) : { t: sc.verdict, c: sc.stop || sc.fit.dealbreakers.length ? 'var(--badT)' : band(sc.score) };
+const verdictOf = ({ l, sc }) => !sc.stop && !sc.fit.dealbreakers.length && l.abs !== 'unlikely' && tooCheap({ l, sc }) ? { t: 'Suspiciously cheap', c: 'var(--warnT)' } : /^(?:Check|Verify) ABS$/.test(sc.verdict) ? (sc.score >= 62 ? { t: `${word(sc.score)} if it has ABS`, c: 'var(--warnT)' } : { t: word(sc.score), c: band(sc.score) }) : { t: sc.verdict, c: sc.stop || sc.fit.dealbreakers.length || l.abs === 'unlikely' ? 'var(--badT)' : band(sc.score) };
 function priceLine({ l, sc }) {
   const v = sc.value; if (!v || !l.price) return '';
   const d = l.price - v.fair, by = gbp(Math.abs(Math.round(d / 5) * 5)), near = Math.abs(d) < Math.max(40, v.fair * .04), as = v.cut < 1 ? ' for a write-off' : '';
@@ -550,7 +551,7 @@ function sidePanel(x) {
     <h2 class="title">${esc(nameOf(l))}</h2>
     <p class="small mute" style="margin-bottom:8px">${esc(l.seller === 'dealer' ? 'Dealer' : 'Private seller')} on ${esc(siteOf(l) === 'Added by you' ? 'an advert you added' : siteOf(l))}${l.location ? ` in ${esc(l.location)}` : ''}${listed}.${l.alsoOn?.length ? ` Also on ${l.alsoOn.filter(a => safe(a.url)).map(a => `<a href="${esc(safe(a.url))}" target="_blank" rel="noopener noreferrer">${esc(a.source === 'ebay' ? 'eBay' : cap(a.source))}</a>`).join(', ')}.` : ''}</p>
     ${plate(l.reg)}
-    <dl class="keyfx"><div><dt>Price${l.advertPrice ? ' (their offer)' : l.priceKind === 'auction' ? ' (bid so far)' : ''}</dt><dd>${l.price != null ? gbp(l.price) : 'Ask'}</dd></div><div><dt>Mileage</dt><dd>${l.mileage ? A.fmtMiles(l.mileage) : rv?.stats?.lastMiles ? A.fmtMiles(rv.stats.lastMiles) : 'Ask'}</dd></div><div><dt>ABS</dt><dd>${{ yes: 'Yes', standard: 'Standard', likely: 'Likely', no: 'No' }[l.abs] || 'Ask'}</dd></div><div><dt>Distance</dt><dd>${l.distance != null ? `${l.distance} mi` : 'Unknown'}</dd></div></dl>
+    <dl class="keyfx"><div><dt>Price${l.advertPrice ? ' (their offer)' : l.priceKind === 'auction' ? ' (bid so far)' : ''}</dt><dd>${l.price != null ? gbp(l.price) : 'Ask'}</dd></div><div><dt>Mileage</dt><dd>${l.mileage ? A.fmtMiles(l.mileage) : rv?.stats?.lastMiles ? A.fmtMiles(rv.stats.lastMiles) : 'Ask'}</dd></div><div><dt>ABS</dt><dd>${{ yes: 'Yes', standard: 'Standard', likely: 'Likely', unlikely: 'Unlikely', no: 'No' }[l.abs] || 'Ask'}</dd></div><div><dt>Distance</dt><dd>${l.distance != null ? `${l.distance} mi` : 'Unknown'}</dd></div></dl>
     <div class="verdict">${ring(sc.score)}<div><strong style="color:${verdictOf(x).c}">${esc(verdictOf(x).t)}</strong>${pair('Fits you', sc.fit.score)}${pair('Deal', sc.deal.score)}</div></div>
     ${st === 'sold' ? '<div class="note a">You marked this as gone, so it’s hidden from your lists.</div>' : st === 'rejected' ? '<div class="note a">You ruled this one out.</div>' : raw404(l)}
     ${stale && !l.gone ? `<p class="small mute">Last seen on ${esc(siteOf(l))} on ${day(l.lastSeen)}, so check it’s still for sale.</p>` : ''}
@@ -558,6 +559,12 @@ function sidePanel(x) {
 }
 const raw404 = l => l.gone ? '<div class="note a">This advert has dropped out of the scan, so it may have sold. Open the advert to check.</div>' : '';
 
+// a long time on sale is worth knowing: either there's room to haggle, or it has gone and nobody took the advert down
+function onSale(l) {
+  const n = l.listed ? daysAgo(l.listed) : 0; if (n < 45 || l.gone) return '';
+  const t = n < 60 ? `${Math.round(n / 7)} weeks` : `${Math.round(n / 30.4)} months`;
+  return l.seller !== 'dealer' && n > 90 ? `Advertised for ${t}, so it may already have sold. Ask that first` : `On sale for ${t}, so there should be room to haggle. Ask why it hasn’t sold`;
+}
 function overview(x) {
   const { l, sc, ev } = x, words = A.looksLikeCode(l.desc) ? '' : A.tidyText(l.desc).replace(/\n{2,}/g, '\n').trim();
   const good = sc.deal.reasons.filter(([p]) => p >= 2).slice(0, 5), bad = sc.deal.reasons.filter(([p]) => p <= -4).slice(0, 6), fitBad = sc.fit.items.filter(i => i.met === 'no' && i.label !== 'ABS').slice(0, 2);
@@ -567,10 +574,10 @@ function overview(x) {
   return `${sc.stop ? `<div class="note r"><b>${esc(sc.stop.t)}.</b> The advert says: “…${esc(sc.stop.q)}…”</div>` : ''}
     ${deal.length ? `<div class="note r"><b>${esc(deal.join(' and '))}.</b> ${deal.includes('No ABS') ? esc(l.absWhy || '') : `${gbp(sc.fit.totalPrice)}${sc.fit.modCost ? ` with ${gbp(sc.fit.modCost)} of parts to make it fit you` : ''}, against your ${gbp(REQ.budget)}.`}</div>` : ''}
     ${l.regNote ? `<div class="note a">${esc(l.regNote)}</div>` : ''}
-    <div class="card"><h2>In short</h2><ul class="rows">${good.map(r => row('g', r[1])).join('')}${bad.map(r => row(r[0] <= -10 ? 'r' : 'a', r[1])).join('')}${fitBad.map(i => row('a', `${i.label}: ${i.note}`)).join('')}${!good.length && !bad.length && !fitBad.length ? row('n', 'Nothing stands out yet. Fill in the facts below.') : ''}</ul></div>
+    <div class="card"><h2>In short</h2><ul class="rows">${good.map(r => row('g', r[1])).join('')}${bad.map(r => row(r[0] <= -10 ? 'r' : 'a', r[1])).join('')}${fitBad.map(i => row('a', `${i.label}: ${i.note}`)).join('')}${(l.flags || []).filter(f => f.lvl === 'info').map(f => row('n', f.t)).join('')}${onSale(l) ? row('n', onSale(l)) : ''}${!good.length && !bad.length && !fitBad.length ? row('n', 'Nothing stands out yet. Fill in the facts below.') : ''}</ul></div>
     <div class="card"><h2>${ev.got % 1 ? Math.floor(ev.got) + '½' : ev.got} of ${ev.of} facts confirmed</h2>
       <p class="small mute">Each one you confirm makes the score more reliable.</p>
-      <ul class="rows">${ev.facts.map(f => `<li>${ic(f.ok >= 1 ? 'g' : f.ok > 0 ? 'a' : 'n')}<span><b>${esc(f.label)}</b><span class="d">${esc(f.k === 'reg' && l.reg ? f.note.replace(l.reg, regText(l.reg)) : f.note)}</span>${fix(f)}</span><span></span></li>`).join('')}</ul></div>
+      <ul class="rows">${ev.facts.map(f => `<li>${ic(f.k === 'history' && l.writeOff ? 'a' : f.ok >= 1 ? 'g' : f.ok > 0 ? 'a' : 'n')}<span><b>${esc(f.label)}</b><span class="d">${esc(f.k === 'reg' && l.reg ? f.note.replace(l.reg, regText(l.reg)) : f.note)}</span>${fix(f)}</span><span></span></li>`).join('')}</ul></div>
     <div class="card" style="padding:4px 16px">
       <details style="border-top:0" data-d="fit"><summary><span>Why it scores ${sc.fit.score} for fit</span></summary><ul class="rows">${sc.fit.items.map(i => `<li>${ic(i.met === 'yes' ? 'g' : i.met === 'part' ? 'a' : 'r')}<span><b>${esc(i.label)}</b><span class="d">${esc(i.note)}</span></span><span class="p">${i.pts}/${i.max}</span></li>`).join('')}</ul></details>
       <details data-d="deal"><summary><span>Why it scores ${sc.deal.score} as a deal</span></summary><p class="small mute">Every bike starts at 65.</p><ul class="rows">${sc.deal.reasons.map(([p, t]) => `<li>${ic(p > 0 ? 'g' : p <= -10 ? 'r' : 'a')}<span>${esc(t)}</span><span class="p">${p > 0 ? '+' : '−'}${Math.abs(p)}</span></li>`).join('')}</ul></details>
@@ -597,7 +604,7 @@ function pricePane(x) {
   const { l, sc, rv } = x, v = sc.value, o = A.offerGuide(l, rv, COMPS), fy = A.firstYearCost(l, rv, REQ), hist = l.prices || [];
   const sumRows = rows => rows.map(([t, n]) => `<tr><td>${esc(t)}</td><td>${n < 0 ? '−' + gbp(-n) : gbp(n)}</td></tr>`).join('');
   return `<div class="card"><h2>${v && l.price ? priceLine(x) : 'No price to compare yet'}</h2>
-      ${v && l.price ? `${rangeChart(l, v)}<p class="small mute" style="margin:0">${v.src === 'market' ? `Based on ${v.n} similar adverts for ${v.years[0] === v.years[1] ? v.years[0] : `${v.years[0]} to ${v.years[1]}`} bikes. The band is the middle half of asking prices.` : 'There aren’t six similar adverts yet, so this is only a rough guide.'}${v.cut < 1 ? ` These are clean bikes. A write-off is worth about ${Math.round((1 - v.cut) * 100)}% less, so roughly ${gbp(v.fair)}.` : ''}</p>` : `<p class="soft small">${l.price ? 'MotoScout needs the year and model, and at least six similar adverts.' : 'Ask the seller for the price.'}</p>`}
+      ${v && l.price ? `${rangeChart(l, v)}<p class="small mute" style="margin:0">${v.src === 'market' ? `Based on ${v.n} similar adverts for ${v.years[0] === v.years[1] ? v.years[0] : `${v.years[0]} to ${v.years[1]}`} bikes, adjusted for age. The band is the middle half of asking prices.` : 'There aren’t six similar adverts yet, so this is only a rough guide.'}${v.cut < 1 ? ` These are clean bikes. A write-off is worth about ${Math.round((1 - v.cut) * 100)}% less, so roughly ${gbp(v.fair)}.` : ''}</p>` : `<p class="soft small">${l.price ? 'MotoScout needs the year and model, and at least six similar adverts.' : 'Ask the seller for the price.'}</p>`}
       ${hist.length > 1 || l.advertPrice ? `<h3>Price changes</h3><ul class="rows">${hist.map((h, i) => `<li><span></span><span>${day(h.d)}</span><span class="p">${gbp(h.p)}${i && h.p < hist[i - 1].p ? ` (down ${gbp(hist[i - 1].p - h.p)})` : ''}</span></li>`).join('')}${l.advertPrice ? `<li><span></span><span>The seller’s offer to you</span><span class="p">${gbp(l.price)}</span></li>` : ''}</ul>` : ''}</div>
     ${o ? `<div class="card"><h2>What to offer</h2><div class="offer"><div><span class="small mute">Start at</span><b>${gbp(o.open)}</b></div><div><span class="small mute">Don’t go over</span><b>${gbp(o.max)}</b></div></div>
       <p class="small soft">${esc(o.note)}${o.lines.length > 1 ? ' The figures below are your reasons when you haggle.' : ''}</p><table class="sum">${sumRows(o.lines)}<tr class="tot"><td>Worth about</td><td>${gbp(o.fair)}</td></tr></table>
@@ -642,10 +649,10 @@ const ASK = { engineswap: 'You mention a replacement engine. Do you have paperwo
 function questions(l, rv) {
   const q = [];
   if (!l.reg || /another vehicle/.test(l.regNote || '')) q.push('What’s the reg, so I can check the MOT history?');
-  if (l.abs === 'unknown' || l.abs === 'likely') q.push('Does it have ABS?');
+  if (['unknown', 'likely', 'unlikely'].includes(l.abs)) q.push('Does it have ABS?');
   if (l.mileage == null && rv?.stats?.lastMiles == null) q.push('What’s the mileage?');
   for (const f of l.flags || []) if (ASK[f.k] && f.lvl !== 'stop') q.push(ASK[f.k]);
-  if (l.writeOff) q.push(`${l.writeOff === 'X' ? 'It shows as a write-off.' : `It’s recorded as Cat ${l.writeOff}.`} What was the damage, and do you have photos or repair receipts?`);
+  if (l.writeOff) q.push(`${l.writeOff === 'X' ? 'It shows as a write-off.' : `It’s recorded as ${A.writeOffLabel(l.writeOff)}.`} What was the damage, and do you have photos or repair receipts?`);
   else if (!l.history && !l.hpi) q.push('Has it ever been dropped, crashed or written off?');
   if (rv) q.push(...rv.questions.filter(t => !/service history|write-off/.test(t)).slice(0, 2)); else if (!l.motAd) q.push('How long is left on the MOT?');
   if (!(l.flags || []).some(f => f.k === 'fsh')) q.push('When was it last serviced, and do you have any receipts?');
@@ -796,7 +803,7 @@ function compareTable(picks) {
     ${row('Overall', x => `${x.sc.score}<br><span class="mute">${esc(verdictOf(x).t)}</span>`, x => x.sc.score)}${row('Fits you', x => x.sc.fit.score, x => x.sc.fit.score)}${row('Deal', x => x.sc.deal.score, x => x.sc.deal.score)}
     ${row('Price', x => x.l.price ? gbp(x.l.price) : 'Ask', x => x.l.price, true)}${row('Against usual', x => priceLine(x) || 'Not known')}${row('Offer up to', x => of[at(x)] ? gbp(of[at(x)].max) : 'Not known')}
     ${row('First year', x => `${gbp(fy[at(x)].total)}${fy[at(x)].complete ? '' : ' so far'}`, x => fy[at(x)].complete ? fy[at(x)].total : null, true)}${row('Insurance', x => x.l.quote ? `${gbp(x.l.quote)} a year` : 'No quote', x => x.l.quote, true)}
-    ${row('Mileage', x => mi(x) != null ? A.fmtMiles(mi(x)) : 'Ask', mi, true)}${row('ABS', x => ({ yes: 'Yes', standard: 'Standard', likely: 'Likely', no: 'No' }[x.l.abs] || 'Ask'))}
+    ${row('Mileage', x => mi(x) != null ? A.fmtMiles(mi(x)) : 'Ask', mi, true)}${row('ABS', x => ({ yes: 'Yes', standard: 'Standard', likely: 'Likely', unlikely: 'Unlikely', no: 'No' }[x.l.abs] || 'Ask'))}
     ${row('MOT', x => x.rv ? (x.rv.expiry ? `To ${day(x.rv.expiry, { month: 'short', year: 'numeric' })}` : 'Expired') + (x.rv.checks.filter(c => c.level === 'bad' || c.level === 'warn').length ? `, ${plural(x.rv.checks.filter(c => c.level === 'bad' || c.level === 'warn').length, 'concern')}` : ', clean') : x.l.motAd?.none ? 'None' : x.l.motAd?.until ? `To ${day(x.l.motAd.until, { month: 'short', year: 'numeric' })}, not checked` : 'Ask')}
     ${row('Write-off', x => x.l.writeOff ? esc(A.writeOffLabel(x.l.writeOff)) : x.l.hpi ? 'Checked: clear' : 'Not checked')}${row('Distance', x => x.l.distance != null ? `${x.l.distance} mi` : 'Unknown', x => x.l.distance, true)}${row('Confirmed', x => `${Math.floor(x.ev.got)} of ${x.ev.of}`, x => Math.floor(x.ev.got))}
   </table></div><p class="small mute" style="margin:8px 0 0">Green marks the best in each row.</p></div>`;

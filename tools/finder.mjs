@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readAlerts } from './email-alerts.mjs';
 import { sweep, motHistories } from './apify.mjs';
-import { ENGINE, modelByKey, identify, isBikeAdvert, isWholeBikeListing, readYear, cleanText, looksLikeCode, enrich, fromMotApi, motMismatch, reviewMot, scoreListing, shortlistCheck, marketPrice, mergeDuplicates, readFlags, writeOffFrom, miles } from '../finder/analyse.js';
+import { ENGINE, modelByKey, identify, isBikeAdvert, isWholeBikeListing, readYear, cleanText, trimTemplate, looksLikeCode, enrich, fromMotApi, motMismatch, reviewMot, scoreListing, shortlistCheck, marketPrice, mergeDuplicates, readFlags, writeOffFrom, miles } from '../finder/analyse.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const DATA = process.env.MOTOSCOUT_DATA || path.join(ROOT, 'finder/data');
@@ -133,7 +133,7 @@ export function ebayItem(s, d, extra = {}) {
   const mileage = parseInt(String(asp(/mileage|odometer/i) || '').replace(/[^\d]/g, '')) || null;
   const mot = String(asp(/mot exp|mot until|mot due/i) || '').match(/^(20\d\d)-?(\d\d)/);
   const facts = aspects.filter(([k]) => !/brand|manufacturer part|custom bundle|unit quantity/i.test(k)).map(([k, v]) => `${k}: ${v}`).join('. ') + (mot ? `. MOT until ${mot[2]}/${mot[1]}` : '');
-  const desc = [cleanText(d?.description || d?.shortDescription || s.shortDescription || ''), d?.conditionDescription].filter(Boolean).join('\n').slice(0, 3200);
+  const desc = [trimTemplate(cleanText(d?.description || d?.shortDescription || s.shortDescription || '')), d?.conditionDescription].filter(Boolean).join('\n').slice(0, 3200);
   const imgs = [d?.image?.imageUrl || s.image?.imageUrl, ...((d?.additionalImages || s.additionalImages || []).map(x => x.imageUrl))].filter(Boolean);
   const given = Object.fromEntries(Object.entries({ year: year >= 1980 && year <= new Date().getUTCFullYear() + 1 ? year : null, mileage: mileage >= 100 ? mileage : null, model: asp(/^model$/i) }).filter(([, v]) => v));
   return { id: s.itemId, source: 'ebay', url: s.itemWebUrl || d?.itemWebUrl, title: s.title || d?.title, price: priceOf(s), priceKind: kindOf(s), image: imgs[0] || null, images: imgs.slice(0, 10),

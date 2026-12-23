@@ -84,7 +84,10 @@ test('ABS: UK model history fills the gap, and says so', () => {
   assert.equal(st('Suzuki DL650 all original', 2008), 'unknown', '“DL650 a…” is not a model code');
   assert.equal(st('Honda CBF1000 and spares', 2007), 'unknown');
   assert.equal(st('Honda NT 700 VA Deauville', 2008), 'yes');
-  assert.equal(st('2009 HONDA NT700V-8 DEAUVILLE', 2009), 'unknown');
+  // the makers' own codes: Honda adds an A for ABS; Kawasaki uses B, D and F for ABS, A, C and E without
+  assert.equal(st('2009 HONDA NT700V-8 DEAUVILLE', 2009), 'unlikely'); assert.equal(st('HONDA NT700VA-8 DEAUVILLE', 2009), 'yes');
+  assert.equal(st('HONDA CBF 1000 A-7 2007 RUNNING', 2007), 'yes'); assert.equal(st('Honda CBF1000 a 7 year old bike', 2008), 'unknown'); assert.equal(st('Honda CBF1000-7', 2007), 'unlikely');
+  assert.equal(st('Kawasaki ER-6F 2010', 2010, 'Model: EX 650 C9F'), 'unlikely'); assert.equal(st('Kawasaki ER-6F 2010', 2010, 'Model: EX650D9F'), 'yes'); assert.equal(st('Kawasaki KLE650 B8F Versys', 2008), 'yes'); assert.equal(st('Kawasaki EX650 C9F with ABS', 2010), 'yes', 'the advert still wins');
   assert.equal(st('Honda Deauville', 2002), 'no');
   assert.equal(st('Suzuki GSF1250S Bandit', 2008), 'standard');
   assert.equal(st('Suzuki Bandit 1250 naked', 2008), 'no');
@@ -155,6 +158,33 @@ test('warning signs in adverts', () => {
   each([
     ['never been crashed or dropped', 'crash'], ['accident free', 'crash'], ['comes with crash bungs', 'crash'], ['touring without breaking the bank', 'spares'], ['rattle-free clutch', 'noise'], ['Clutch has no rattle', 'noise'], ['no oil leaks', 'leak'], ['no rust', 'rust'], ['rust free', 'rust'], ['price lowered', 'lowered'], ['No ABS light on', 'absfault'], ['sold as seen', 'reserved'], ['sold with 12 months MOT', 'reserved'], ['important info', 'import'],
   ], (t, k) => assert.ok(!keys(t).includes(k), `${t} → ${keys(t)}`));
+});
+
+// eBay lists every check it makes. An explanation under a line means that check found something.
+const PANEL = (after = {}) => ['Vehicle history', ...['Not stolen', 'Not scrapped', 'Not exported', 'Not Cat A/B', 'Not Cat C/D', 'Not Cat S/N', 'Not imported', 'Original number plate', 'Original colour'].flatMap(x => [x, ...(after[x] || [])]), 'Our vehicle history check is provided for guidance only.', 'Visit our eBay Showroom', 'About us', 'We sell projects. Used bikes come with 3 months warranty. All bikes have ABS where fitted.'].join('\n');
+const SN = ['Category S', 'The vehicle is repairable but has been structurally damaged. Can re-appear on road.', 'Category N', 'The vehicle is repairable and has not been structurally damaged. Can re-appear on road.'];
+test('eBay dealers’ template: the history panel is understood and the small print is ignored', () => {
+  const head = 'Trade in bike, any inspection welcome.\nMake\nSuzuki\nModel\nV-Strom\nYear\n2011\nMileage\n65,432 Miles\nMonday\nClosed\nSunday\nClosed\n', facts = '\nYear: 2011. Mileage: 65432. Reg. Mark: **11 ***. Manufacturer: Suzuki', t = 'Suzuki V-Strom DL650 2011';
+  const clean = read({ title: t, desc: head + PANEL() + facts }), sn = read({ title: t, desc: head + PANEL({ 'Not Cat S/N': SN }) + facts });
+  assert.equal(clean.writeOff, null, 'the words “Category N” are eBay explaining itself'); assert.equal(clean.history.level, 'checked');
+  assert.equal(sn.writeOff, 'SN'); assert.equal(A.writeOffLabel('SN'), 'Cat S or N'); assert.equal(sn.history, null);
+  assert.equal(read({ title: t, desc: 'It is registered as a Cat N\n' + PANEL({ 'Not Cat S/N': SN }) }).writeOff, 'N', 'the seller says which');
+  assert.equal(read({ title: t, desc: 'It was a Cat C in 2016.\n' + PANEL({ 'Not Cat C/D': ['Category C', 'The vehicle is repairable but the costs exceed its value.', 'Category D', 'The vehicle is repairable.'] }) }).writeOff, 'C');
+  assert.ok(!clean.flags.some(f => ['project', 'warranty'].includes(f.k)), 'nothing is read from the small print'); assert.equal(clean.abs, 'likely');
+  assert.ok(read({ title: t, desc: PANEL({ 'Not stolen': ['This vehicle has been reported stolen.'] }) }).flags.some(f => f.k === 'stolen' && f.lvl === 'stop'));
+  assert.ok(read({ title: t, desc: PANEL({ 'Original number plate': ['Different number plates are commonplace.'] }) }).flags.some(f => f.k === 'replated'));
+  const shown = A.trimTemplate(head + PANEL() + facts); assert.ok(!/Monday|About us|Emission|Not scrapped/.test(shown)); assert.match(shown, /any inspection welcome/); assert.match(shown, /Reg\. Mark: \*\*11/);
+});
+test('eBay’s part-hidden plate settles whose plate is in the photo', () => {
+  const l = plates => A.enrich({ id: 't', source: 'ebay', title: 'Honda CBF1000 2009', desc: 'Year: 2009. Reg. Mark: **09 ***. Manufacturer: Honda', price: 2000 }, { now: NOW, plates });
+  assert.equal(l([{ reg: 'SH09BFJ', confidence: .99 }]).reg, 'SH09BFJ');
+  const other = l([{ reg: 'LM59XYZ', confidence: .99 }]); assert.equal(other.reg, null); assert.match(other.regNote, /“09” plate, not LM59XYZ/); assert.equal(other.regHint, '09');
+});
+test('sales patter is not a warning, and MOT dates are not the bike’s age', () => {
+  assert.ok(!read({ title: 'Yamaha FZ6 2007', desc: 'Whether you’re looking for a project or gearing up for the road, talk to us' }).flags.some(f => f.k === 'project'));
+  assert.ok(!read({ title: 'Yamaha FZ6 2007', desc: '£200 deposit will secure a bike for you', seller: 'dealer' }).flags.some(f => f.k === 'deposit'));
+  assert.ok(read({ title: 'Yamaha FZ6 2007', desc: '£200 deposit will secure it', seller: 'private' }).flags.some(f => f.k === 'deposit'));
+  each([['SUZUKI GSF650 BANDIT ** Ready To Go - Nov 2027 MOT', undefined], ['Honda CBF600 MOT until 2026', undefined], ['Honda CBF600 2008 MOT Nov 2026', 2008], ['2019 Honda CB500X', 2019]], (t, y) => assert.equal(A.readYear(t)?.year, y, t));
 });
 
 test('style sheets pasted into eBay adverts are removed', () => {

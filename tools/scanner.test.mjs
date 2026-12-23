@@ -26,7 +26,7 @@ test('a full scan: finds, reads, prices and scores', () => {
   // read from the real page, not the style sheet
   assert.equal(by.cbf1.mileage, 21350); assert.equal(by.cbf1.abs, 'yes'); assert.ok(by.cbf1.motAd.until); assert.match(by.cbf1.desc, /^Lovely bike/);
   // compared with six similar adverts from the whole country, itself and the outlier left out
-  assert.equal(by.cbf1.market.n >= 6, true); assert.ok(by.cbf1.market.mid >= 1800 && by.cbf1.market.mid <= 2100, JSON.stringify(by.cbf1.market));
+  assert.equal(by.cbf1.market.n >= 6, true); assert.ok(by.cbf1.market.mid >= 1800 && by.cbf1.market.mid <= 2300, JSON.stringify(by.cbf1.market));
   assert.equal(by.cbf1.sellerBikes, 2);
   assert.equal(by.dep.verdict, 'Deposit taken'); assert.equal(by.dep.shortlistEligible, false);
   assert.equal(by.nc1.mileage, undefined); assert.equal(by.nc1.abs, 'standard');

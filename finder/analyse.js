@@ -3,13 +3,14 @@
 // Every rule here is covered by tools/engine.test.mjs – run `node --test tools/engine.test.mjs` after changing anything.
 
 // Bump when the advert reader changes: the scanner then re-reads every saved advert.
-export const ENGINE = 3;
+export const ENGINE = 4;
 
 const RISERS = { comfort:4, cost:90, note:'bar risers with pull-back (~£60–£120)' };
 const PEGS = { tall:4, cost:120, note:'a peg-lowering kit (~£60–£150) or a reworked taller seat (~£120–£250)' };
 
 // ins   = MCN insurance group out of 17 (insApprox: MCN gives no figure, so it is an estimate)
 // abs   = UK history: never | opt (option from) | likely (usual from) | std (standard from)
+// absCode / plainCode = the maker's own code for the version with / without ABS (Honda adds an A; Kawasaki uses B, D, F for ABS and A, C, E without)
 // prices= fallback guide only [fromYear, toYear, low, high]; live adverts are used when there are enough
 export const MODELS = [
   { key:'vstrom650', make:'Suzuki', from:2004, to:2030, name:'Suzuki V-Strom 650', re:/v[\s-]?strom(?:\s*|.{0,12}\b)650|\bdl\s*-?650/i, fit:10,
@@ -18,11 +19,11 @@ export const MODELS = [
     prices:[[2004,2006,1200,1800],[2007,2011,1600,2600],[2012,2016,2600,3800],[2017,2030,3800,5500]] },
   { key:'versys650', make:'Kawasaki', from:2006, to:2030, name:'Kawasaki Versys 650', re:/versys(?:\s*|.{0,12}\b)650|\bkle\s*-?650|\b650\s*versys/i, fit:9,
     cc:649, hp:64, ins:9, comfort:4, touring:4, reliable:5, tall:4, fun:4,
-    abs:{ opt:2007, likely:2015 },
+    abs:{ opt:2007, likely:2015 }, absCode:/\bkle\s?-?650\s?[bdf][0-9a-l]f/i, plainCode:/\bkle\s?-?650\s?[ace][0-9a-l]f/i,
     prices:[[2006,2009,1500,2300],[2010,2014,2000,3100],[2015,2021,3200,4800],[2022,2030,5000,6800]] },
   { key:'deauville', make:'Honda', family:'deauville', code:/\bnt\s*-?7?00|\b700\b|\b680\s*cc/i, from:2006, to:2013, name:'Honda Deauville NT700V', re:/deauville|\bnt\s*-?700/i, fit:8,
     cc:680, hp:65, ins:10, comfort:5, touring:5, reliable:5, tall:4, fun:2,
-    abs:{ opt:2006 }, absCode:/\bnt\s?-?700\s?va\d?\b/i,
+    abs:{ opt:2006 }, absCode:/\bnt\s?-?700\s?va(?:-?\d{1,2})?\b/i, plainCode:/\bnt\s?-?700\s?v-?\d{1,2}\b/i,
     prices:[[2006,2013,1800,3200]] },
   { key:'nt650v', make:'Honda', family:'deauville', code:/\bnt\s*-?650|\b650\b|\b647\s*cc/i, from:1998, to:2005, name:'Honda Deauville NT650V (old shape)', re:/\bnt\s*-?650\s*v?|deauville/i, fit:5,
     cc:647, hp:55, ins:10, insApprox:true, comfort:5, touring:5, reliable:5, tall:4, fun:2,
@@ -44,7 +45,7 @@ export const MODELS = [
     prices:[[1999,2007,1200,2300]] },
   { key:'transalp700', make:'Honda', family:'transalp', code:/\bxl\s*-?700|\b700\b|\b680\s*cc/i, from:2008, to:2013, name:'Honda Transalp XL700V', re:/transalp|\bxl\s*-?700\s*v/i, fit:8,
     cc:680, hp:59, ins:11, comfort:5, touring:4, reliable:5, tall:4, fun:2,
-    abs:{ opt:2008 }, absCode:/\bxl\s?-?700\s?va\d?\b/i,
+    abs:{ opt:2008 }, absCode:/\bxl\s?-?700\s?va(?:-?\d{1,2})?\b/i, plainCode:/\bxl\s?-?700\s?v-?\d{1,2}\b/i,
     prices:[[2008,2013,2200,3300]] },
   { key:'transalp650', make:'Honda', family:'transalp', code:/\bxl\s*-?6[05]0|\b6[05]0\b|\b647\s*cc/i, from:1987, to:2007, name:'Honda Transalp 600 / 650 (old shape)', re:/\bxl\s*-?6[05]0\s*v|transalp/i, fit:5,
     cc:647, hp:53, ins:10, insApprox:true, comfort:5, touring:4, reliable:5, tall:4, fun:2,
@@ -53,7 +54,7 @@ export const MODELS = [
   { key:'cbf1000', make:'Honda', from:2006, to:2018, name:'Honda CBF1000', re:/\bcbf\s*-?1000/i, fit:7,
     cc:998, hp:97, ins:14, comfort:4, touring:4, reliable:5, tall:4, fun:4,
     gens:[{ code:/cbf\s*-?1000\s?f/i, from:2010, hp:106, name:'Honda CBF1000F' }],
-    abs:{ opt:2006, likely:2010 }, absCode:/\bcbf\s?-?1000f?a\d?\b/i, absNote:'It was a £300 option on the 2006–09 bikes, and standard on the Deluxe Touring version.',
+    abs:{ opt:2006, likely:2010 }, absCode:/\bcbf\s?-?1000f?a\d?\b|\bcbf\s?-?1000\s?f?a-\d{1,2}\b/i, plainCode:/\bcbf\s?-?1000-\d{1,2}\b/i, absNote:'It was a £300 option on the 2006–09 bikes, and standard on the Deluxe Touring version.',
     prices:[[2006,2009,1800,2800],[2010,2018,2600,4200]] },
   { key:'bandit1250', make:'Suzuki', from:2007, to:2016, name:'Suzuki Bandit 1250', re:/bandit(?:\s*|.{0,10}\b)1250|gsf\s*-?1250/i, fit:6, mod:RISERS, leg:PEGS,
     cc:1255, hp:97, ins:13, comfort:3, touring:3, reliable:5, tall:4, fun:4,
@@ -79,7 +80,7 @@ export const MODELS = [
     prices:[[2005,2006,1000,1700],[2007,2010,1300,2200],[2011,2016,1800,2900]] },
   { key:'cbf600', make:'Honda', from:2004, to:2013, name:'Honda CBF600', re:/\bcbf\s*-?600/i, fit:6, mod:{ ...RISERS, note:'bar risers (~£60–£120)' }, leg:PEGS,
     cc:600, hp:76, ins:11, comfort:3, touring:3, reliable:5, tall:3, fun:3,
-    abs:{ opt:2004 }, absCode:/\bcbf\s?-?600[sn]?a\d?\b/i,
+    abs:{ opt:2004 }, absCode:/\bcbf\s?-?600[sn]?a\d?\b|\bcbf\s?-?600\s?[sn]a-\d{1,2}\b/i, plainCode:/\bcbf\s?-?600\s?[sn]-\d{1,2}\b/i,
     prices:[[2004,2013,1000,2200]] },
   { key:'xj6', make:'Yamaha', from:2009, to:2016, name:'Yamaha XJ6 / Diversion', re:/\bxj\s*-?6(?!\d)|\bdiversion.{0,8}\bxj6/i, fit:6, mod:RISERS, leg:PEGS,
     cc:600, hp:77, ins:12, comfort:3, touring:3, reliable:5, tall:3, fun:3,
@@ -95,7 +96,7 @@ export const MODELS = [
     prices:[[2004,2010,1300,2600]] },
   { key:'er6', make:'Kawasaki', from:2005, to:2017, name:'Kawasaki ER-6n / ER-6f', re:/\ber\s*-?6\s*-?[nf]?\b|\bex\s*-?650|\ber\s*-?650|\bninja\s*650\s*r\b/i, fit:7, mod:RISERS, leg:PEGS,
     cc:649, hp:71, ins:10, comfort:3, touring:3, reliable:5, tall:3, fun:4,
-    abs:{ opt:2006 }, watch:'Bennetts: check for sticking brake calipers, worn bearings and suspension leaks.',
+    abs:{ opt:2006 }, absCode:/\be[xr]\s?-?650\s?[bdf][0-9a-l]f/i, plainCode:/\be[xr]\s?-?650\s?[ace][0-9a-l]f/i, watch:'Bennetts: check for sticking brake calipers, worn bearings and suspension leaks.',
     prices:[[2005,2011,1500,2500],[2012,2017,2300,3700]] },
   { key:'cbf500', make:'Honda', from:2004, to:2008, name:'Honda CBF500', re:/\bcbf\s*-?500/i, fit:6,
     cc:499, hp:57, ins:8, insApprox:true, comfort:4, touring:3, reliable:5, tall:4, fun:2,
@@ -443,9 +444,26 @@ export function cleanText(html){
     .replace(/&nbsp;|&#160;/gi, ' ').replace(/&amp;/gi, '&').replace(/&pound;/gi, '£').replace(/&(?:rsquo|lsquo|#39|apos);/gi, '’').replace(/&(?:quot|ldquo|rdquo);/gi, '"').replace(/&ndash;|&mdash;/gi, '–').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&#?\w{2,8};/g, ' ')
     .replace(/[ \t\r\f\v]+/g, ' ').replace(/ *\n\s*/g, '\n').trim();
 }
+// Dealers' eBay adverts sit inside eBay's template: a specification table, opening hours, a vehicle-history panel and small print.
+// Keep the seller's words and boil the panel down to a line or two. The panel lists every check ("Not Cat S/N"),
+// and adds an explanation under a line only when that check has found something.
+const PANEL = { 'not stolen': 'recorded as stolen', 'not scrapped': 'recorded as scrapped', 'not exported': 'recorded as exported', 'not cat a/b': 'recorded as Cat A or Cat B', 'not cat c/d': 'recorded as Cat C or Cat D', 'not cat s/n': 'recorded as Cat S or Cat N', 'not imported': 'recorded as imported', 'original number plate': 'it has had a different number plate', 'original colour': 'it has been a different colour' };
+export function trimTemplate(text){
+  let t = String(text || ''); const at = t.search(/(?:^|\n)\s*Vehicle history\s*\n\s*Not stolen/i);
+  if (at >= 0) {
+    const rest = t.slice(at), stop = rest.search(/Our vehicle history check|Please check all details with the seller|Visit our eBay Showroom|\n(?:Year|Mileage|Reg\. Mark|Manufacturer): /i), found = []; let line = null;
+    for (const s of (stop < 0 ? rest : rest.slice(0, stop)).split('\n').map(x => x.trim().toLowerCase()).filter(Boolean).slice(1)) { if (PANEL[s]) line = s; else if (line && !found.includes(line)) found.push(line); }
+    const facts = (rest.match(/\n((?:Year|Mileage|Reg\. Mark|Manufacturer|Colour|Engine Size|Capacity \(cc\)): [^\n]*)\s*$/) || [])[1] || '';
+    const complete = /not cat s\/n/i.test(rest), off = found.some(x => /cat|scrapped/.test(x));
+    t = [t.slice(0, at), ...found.map(x => `eBay vehicle check: ${PANEL[x]}.`), complete && !off ? 'eBay vehicle check: no write-off recorded.' : '', facts].filter(Boolean).join('\n');
+  }
+  return t.replace(/(^|\n)Make\n[^\n]{1,40}\nModel\n[^\n]{1,60}\n(?:(?:Year|Engine Size|Mileage|Emission class|Colour|Type|Power|Registration|Fuel type|Body type)\n[^\n]{1,60}\n)*/i, '$1')
+    .replace(/\nMonday\n[\s\S]{0,420}?\nSunday\n[^\n]*/i, '').replace(/\n(?:Email|Visit our Website|Visit us for a test drive|Call us[^\n]{0,60})(?=\n|$)/gi, '')
+    .replace(/(?:\n\[phone number: see the advert\]){2,}/g, '\n[phone number: see the advert]').replace(/\n{2,}/g, '\n').trim();
+}
 // Adverts often arrive with their line breaks lost: "MOT exp 05/27Engine damage - non runner52,000 milesNew tyres"
 export function tidyText(s){
-  let t = plain(s);
+  let t = trimTemplate(plain(s));
   if ((t.match(/\+/g) || []).length > 15 && (t.match(/\+/g) || []).length > (t.match(/ /g) || []).length) t = t.replace(/\+/g, ' ');
   return t.replace(/undefined: undefined/g, ' ').replace(/(\d)([A-Z][a-z]{2,})/g, '$1. $2').replace(/([a-z]{2})([A-Z][a-z]{2,})/g, '$1. $2').replace(/([a-z]{4,})(\d{1,3},\d{3}|\d{4,})/g, '$1 $2').replace(/[ \t]+/g, ' ');
 }
@@ -453,9 +471,9 @@ export const looksLikeCode = s => /[\w.#,\s-]{3,}\{[^}]{0,200}:[^}]*[;}]/.test(S
 
 export function readYear(title, desc = ''){
   const t = String(title || ''), d = String(desc || '');
-  const ok = y => y >= 1980 && y <= new Date().getUTCFullYear() + 1;
+  const now = new Date().getUTCFullYear(), ok = y => y >= 1980 && y <= now;
   let m, re = /(£\s?)?\b(19[89]\d|20[0-3]\d)\b(?!\s*(?:miles?|mi\b|cc|ono|£))/gi;
-  while ((m = re.exec(t))) if (!m[1] && ok(+m[2])) return { year: +m[2], from: 'title' };
+  while ((m = re.exec(t))) if (!m[1] && ok(+m[2]) && !(+m[2] === now && /^\s*mot\b/i.test(t.slice(re.lastIndex))) && !/\b(?:mot|test(?:ed)?|until|till|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*)\W{0,3}(?:to|until|till|exp\w*|due)?\W{0,3}$/i.test(t.slice(0, m.index))) return { year: +m[2], from: 'title' };
   // Suzuki model codes: K7 = 2007, L1 = 2011, M0 = 2020
   if ((m = (t + ' ' + d.slice(0, 400)).match(/\b(?:dl|sv|gsf|sfv|gsx)\s?-?\d{3,4}\s?[a-z]{0,3}\s?-?a?([klm])(\d)\b/i))) { const y = { k:2000, l:2010, m:2020 }[m[1].toLowerCase()] + +m[2]; if (ok(y) && y >= 2001) return { year: y, from: 'model code' }; }
   if ((m = d.match(/\b(19[89]\d|20[0-2]\d)\s+(?:[\w-]+\s+){0,2}?(?:honda|suzuki|yamaha|kawasaki|bmw|cfmoto|model|reg\b|plate)/i)) && ok(+m[1])) return { year: +m[1], from: 'advert text' };
@@ -533,6 +551,8 @@ export function absInfo(text, model, year){
   if (a?.never) return { state: 'no', why: `The ${model.name} was never sold with ABS` + (said === 'yes' ? ' (the advert mentions ABS, so check which model it is)' : '') };
   if (said === 'yes') return { state: 'yes', why: 'The advert says it has ABS' + (year && first && year < first ? `, although it wasn’t offered on this model until ${first}: check it` : '') };
   if (model?.absCode?.test(String(text || ''))) return { state: 'yes', why: 'The advert gives the model code of the ABS version' };
+  const plainAt = model?.plainCode?.exec(String(text || ''));
+  if (plainAt) return { state: 'unlikely', why: `The model code in the advert (${plainAt[0].toUpperCase().replace(/\s+/g, ' ')}) is the version without ABS, so ask` };
   const special = model?.absIf?.find(x => x.re.test(String(text || '')));
   if (special) return { state: special.state, why: special.why };
   if (year && year >= 2017) return { state: 'standard', why: 'New bikes this size have had to have ABS since 2017' };
@@ -549,7 +569,7 @@ export const hasAbs = s => s === 'yes' || s === 'standard';
 // --- write-off category ---
 const WO_NEG = /\b(?:no|not|never|non|isn['’]?t|hasn['’]?t|wasn['’]?t|without|nor|neither|free (?:of|from)|clear of)(?:[\s,/]+(?:been|be|an?|any|is|was|were|it|has|have|had|got|ever|recorded|registered|as|or|nor|and|of|the|on|in|insurance|write[- ]?offs?|written[- ]?off|cat(?:egory)?\.?|[abcdnsx]|marker|markers|damaged?|accident|hpi))*[\s,/]*$/i;
 export function writeOffFrom(text){
-  const t = String(text || '');
+  const panel = String(text || '').match(/eBay vehicle check: recorded as Cat ([A-Z]) or Cat ([A-Z])/), t = String(text || '').replace(/eBay vehicle check:[^\n]*/g, ' ');
   const official = t.match(/MIAFTR\s+Damage:\s*([ABCDNS])\b/i); // Gumtree's own vehicle-history check
   if (official) return official[1].toUpperCase();
   const re = /\bcat(?:egory)?\.?\s*[-:'"“(]?\s*([abcdns])\b(?!['’])/gi; let m;
@@ -560,13 +580,15 @@ export function writeOffFrom(text){
   }
   if (/Not written-off:\s*false/i.test(t)) return 'X';
   const w = /\b(?:insurance write[- ]?off|written[- ]off|insurance loss|total loss)\b(?!:)/i.exec(t);
+  if (panel) return panel[1] + panel[2]; // "SN" = eBay says S or N, but not which
   if (w && !WO_NEG.test(t.slice(Math.max(0, w.index - 70), w.index)) && !/\bnot\s*$/i.test(t.slice(0, w.index))) return 'X';
   return null;
 }
-export const writeOffLabel = w => !w ? '' : w === 'X' ? 'Write-off (category not given)' : `Cat ${w}`;
+export const writeOffLabel = w => !w ? '' : w === 'X' ? 'Write-off (category not given)' : `Cat ${w.split('').join(' or ')}`;
 // Did Gumtree's history check, or the seller, say it is clear?
 export function historyClaim(text){
   const t = String(text || '');
+  if (/eBay vehicle check: no write-off recorded/.test(t)) return { level: 'checked', text: 'eBay’s vehicle check shows no write-off' };
   if (/Vehicle history checked:\s*true/i.test(t) && /Not written-off:\s*true/i.test(t)) return { level: 'checked', text: 'Gumtree’s history check shows no write-off or theft record' };
   if (/\bhpi\s*(?:is\s*)?clear\b|\bclear\s*hpi\b|\bnever (?:been )?(?:written|crashed)/i.test(t)) return { level: 'said', text: 'The seller says it is HPI clear' };
   return null;
@@ -667,10 +689,15 @@ export function readMot(text, listed, now = new Date()){
 // --- things the advert gives away ---
 // level: stop (don't bother) | bad | warn | info | good. pts goes on the deal score, cost on the offer.
 const FLAGS = [
+  { k:'stolen', lvl:'stop', t:'eBay’s vehicle check has it recorded as stolen', re:/eBay vehicle check: recorded as stolen/i },
+  { k:'scrapped', lvl:'stop', t:'eBay’s vehicle check has it recorded as scrapped', re:/eBay vehicle check: recorded as scrapped/i },
+  { k:'exported', lvl:'bad', pts:-10, t:'eBay’s vehicle check has it recorded as exported: the logbook may be a problem', re:/eBay vehicle check: recorded as exported/i },
+  { k:'replated', lvl:'info', t:'It has had a different number plate. Check its MOT history under the one on the V5C', re:/eBay vehicle check: it has had a different number plate/i },
+  { k:'recoloured', lvl:'info', t:'It has been a different colour, so ask why it was resprayed', re:/eBay vehicle check: it has been a different colour/i },
   { k:'reserved', lvl:'stop', t:'Deposit already taken or sale agreed', re:/\bdeposit\s+(?:has\s+|have\s+)?(?:now\s+|already\s+|been\s+)*(?:taken|paid|received|placed)\b|\bsale agreed\b|\b(?:now|already|has been)\s+sold\b|^\s*\**\s*sold\b(?!\s+(?:as|with|by|on|via|for))|\bpending (?:delivery|collection|sale)\b/i },
   { k:'spares', lvl:'stop', t:'Being sold as spares or repair', re:/\bspares?\s*(?:or|\/|&|and)\s*repairs?\b|\b(?:sold|selling|sale)\s+(?:as|for)\s+(?:spares|parts)\b|\bfor (?:spares|parts)\b|\bdonor bike\b|\bbreaking\b(?!\s+(?:the bank|in\b|down))/i, neg:true },
   { k:'nonrunner', lvl:'stop', t:'Not running', re:/\bnon[- ]?(?:runner|starter|running)\b|\bnot running\b|\b(?:won['’]?t|doesn['’]?t|does not|will not|wouldn['’]?t)\s+(?:start|run|turn over|fire)\b|\bengine\s+(?:is\s+|has\s+)?(?:damaged?|seized|blown|gone|knock(?:s|ing)?|failure|failed)\b|\bseized\b|\bneeds?\s+(?:a\s+)?(?:new\s+|replacement\s+)?engine\b/i, neg:true },
-  { k:'project', lvl:'bad', pts:-14, t:'Described as a project or needing work', re:/\b(?:project|barn find|restoration)\b(?!\s+(?:bike\s+)?(?:last|when i))|\bneeds?\s+(?:some\s+|a bit of\s+|a little\s+)?(?:work|tlc|attention|recommissioning)\b/i, neg:true, skip:/\bas a (?:bit of a )?project (?:as|last|when)\b/i },
+  { k:'project', lvl:'bad', pts:-14, t:'Described as a project or needing work', re:/\b(?:project|barn find|restoration)\b(?!\s+(?:bike\s+)?(?:last|when i))|\bneeds?\s+(?:some\s+|a bit of\s+|a little\s+)?(?:work|tlc|attention|recommissioning)\b/i, neg:true, skip:/\bas a (?:bit of a )?project (?:as|last|when)\b|\blooking for a project\b/i },
   { k:'unproven', lvl:'bad', pts:-12, t:'Seller isn’t sure it runs', re:/\b(?:believe|think|assume|should|sure)\b[^.!?\n]{0,18}\b(?:will|would|it['’]?ll|should)?\s*(?:run|start)\b|\b(?:run|start)\s+with a (?:service|battery|new battery)\b/i },
   { k:'nokey', lvl:'bad', pts:-12, cost:250, t:'Key missing: it needs a new key coded', re:/\b(?:no|lost|missing|without)\s+(?:the\s+|any\s+)?keys?\b|\bnew key\b[^.!?\n]{0,30}\b(?:cut|coded?|programmed)\b|\bkeys? (?:cut and |cut & )?(?:needs?|coded)\b|\bauto (?:electrician|locksmith)\b/i },
   { k:'nov5', lvl:'bad', pts:-14, t:'No V5C logbook', re:/\b(?:no|lost|without|missing)\s+(?:the\s+)?(?:v5c?|log ?book)\b|\b(?:v5c?|log ?book)\s+(?:is\s+|has been\s+)?(?:lost|missing|applied for|on its way)\b|\bv5c?(?: registration)?(?: document)?:?\s*not present\b/i },
@@ -724,7 +751,9 @@ export function enrich(l, { now = new Date(), plates = null } = {}){
   const ctx = () => ({ year: o.year || cap, model, text });
   const cands = [...(g.reg ? [{ reg: g.reg, src: 'advert details' }] : []), ...findRegs(text).map(reg => ({ reg, src: 'advert text' })), ...(plates || l.plates || []).map(p => ({ reg: p.reg, src: 'photo', conf: p.confidence, n: p.n })), ...(l.reg && !g.reg ? [{ reg: l.reg, src: /photo/i.test(l.regSource || '') ? 'photo' : l.regSource || 'advert text', conf: +((l.regSource || '').match(/(\d+)%/) || [])[1] / 100 || undefined }] : [])];
   o.reg = null; o.regSource = null; o.regNote = null; o.regAge = null; let rejected = null;
+  const hint = (text.match(/Reg\.? Mark:\s*\*\*(\d{2})\s*\*{3}/i) || [])[1]; if (hint) o.regHint = hint; else delete o.regHint;
   for (const c of cands) {
+    if (hint && c.src === 'photo' && !(/^[A-Z]{2}\d{2}/.test(c.reg) && c.reg.slice(2, 4) === hint)) { rejected ||= { why: `eBay shows this bike has a “${hint}” plate, not ${c.reg}`, src: c.src }; continue; }
     const chk = checkPlate(c.reg, ctx());
     if (c.src === 'advert text' && /^[A-Y]\d/.test(c.reg) && chk.age && o.year && chk.age.year < o.year - 2) continue; // "Givi V47 box" is not a plate
     if (!chk.ok) { rejected ||= { ...chk, src: c.src }; if (c.src === 'photo') continue; if (c.src !== 'photo') { o.reg = c.reg; o.regSource = c.src; o.regNote = chk.why + '. Ask the seller which is right.'; o.regAge = chk.age?.text || null; break; } }
@@ -740,9 +769,10 @@ export function enrich(l, { now = new Date(), plates = null } = {}){
   if (gm != null && rm != null && rm > gm * 1.5 && tm.how === 'mileage stated') { o.mileage = rm; o.mileageFrom = tm.how; }
   const abs = absInfo(text + ' ' + (g.model || ''), model, o.year || cap); o.abs = abs.state; o.absWhy = abs.why;
   o.writeOff = writeOffFrom(text); o.history = historyClaim(text);
-  const keepers = +(desc.match(/Previous Keepers:\s*(\d+)/i) || [])[1]; if (keepers >= 0) o.keepers = keepers;
+  const keepers = +(desc.match(/Previous (?:Keepers|owners \(excl\. current\)):\s*(\d+)/i) || [])[1]; if (keepers >= 0) o.keepers = keepers;
   o.motAd = readMot(text, l.listed || l.firstSeen, now); o.flags = readFlags(text);
   if (o.writeOff) o.flags = o.flags.filter(f => f.k !== 'crash'); // already counted as a write-off
+  if (l.seller === 'dealer') o.flags = o.flags.filter(f => f.k !== 'deposit'); // a holding deposit is normal at a dealer
   o.extras = extrasFrom(text); o.ev = ENGINE;
   return o;
 }
@@ -767,6 +797,9 @@ export function priceGuide(model, year){
 }
 // comps: [{ k:model key, y:year, m:miles, p:price, id, t:1 if that site was only searched up to the budget }]
 // – sound bikes only (no auctions, write-offs or non-runners)
+// Bikes a few years older or newer count too, moved to this bike's age at 6% a year: the rate in our own adverts.
+// Tried on 185 real adverts from 2004–2016, this lands within about 12% of the asking price (13% without the age step).
+const PER_YEAR = 1.06;
 export function marketPrice(l, comps){
   if (!l?.modelKey || !comps?.length) return null;
   const pool = [], seen = new Set();
@@ -774,16 +807,17 @@ export function marketPrice(l, comps){
     if (c.k !== l.modelKey || !(c.p >= 300) || (l.id && c.id === l.id)) continue;
     const key = `${c.p}|${c.y}|${c.m}`; if (c.m && seen.has(key)) continue; seen.add(key); pool.push(c);
   }
-  const clean = list => { const m = median(list.map(c => c.p)); return list.filter(c => c.p >= m * 0.4 && c.p <= m * 2.2); };
-  const make = (list, a, b) => { const p = clean(list).map(c => c.p); return { n: p.length, mid: near(median(p), 5), low: near(pct(p, .25), 5), high: near(pct(p, .75), 5), years: [a, b] }; };
-  if (!l.year) { const all = clean(pool), ys = all.map(c => c.y).filter(Boolean); return all.length >= MIN_COMPS + 2 && ys.length && Math.max(...ys) - Math.min(...ys) <= 8 ? make(pool, Math.min(...ys), Math.max(...ys)) : null; }
-  // Gumtree and Facebook are only searched up to the budget (t), so they read low: use the sites searched in full when there are enough
-  const full = list => { const f = list.filter(c => !c.t); return f.length >= MIN_COMPS ? f : list; };
-  for (const w of [1, 2, 3]) { const list = full(pool.filter(c => c.y && Math.abs(c.y - l.year) <= w)); if (list.length >= MIN_COMPS && clean(list).length >= MIN_COMPS) return make(list, l.year - w, l.year + w); }
+  const make = list => { // drop the wild ones, then take the middle
+    const adj = list.map(c => ({ y: c.y, p: l.year ? c.p * PER_YEAR ** (l.year - c.y) : c.p })), m = median(adj.map(c => c.p)), ok = adj.filter(c => c.p >= m * 0.4 && c.p <= m * 2.2), p = ok.map(c => c.p), ys = ok.map(c => c.y).filter(Boolean);
+    return { n: p.length, mid: near(median(p), 5), low: near(pct(p, .25), 5), high: near(pct(p, .75), 5), years: [Math.min(...ys), Math.max(...ys)] };
+  };
+  if (!l.year) { const ys = pool.map(c => c.y).filter(Boolean); return pool.length >= MIN_COMPS + 2 && ys.length && Math.max(...ys) - Math.min(...ys) <= 8 ? make(pool) : null; }
+  // Gumtree and Facebook are only searched up to the budget (t), so they read low: use them only when the other sites aren't enough
+  for (const all of [false, true]) for (const w of [2, 3, 4]) { const out = pool.filter(c => (all || !c.t) && c.y && Math.abs(c.y - l.year) <= w); if (out.length >= MIN_COMPS) { const r = make(out); if (r.n >= MIN_COMPS) return r; } }
   return null;
 }
 // What a recorded write-off is worth next to a clean one
-export const writeOffCut = w => !w ? 1 : /[SC]/.test(w) ? 0.7 : 0.8;
+export const writeOffCut = w => !w ? 1 : { S: .7, C: .7, SN: .75, CD: .75 }[w] ?? .8;
 // One answer for "what do these usually go for?" and how good that answer is.
 // mid/low/high are for clean bikes; fair is the same thing for this one, allowing for a write-off record.
 export function valueOf(l, comps){
@@ -794,15 +828,17 @@ export function valueOf(l, comps){
 
 // ---------- 6. Deal & condition score ----------
 export const CHEAP = -0.3; // this far under the usual price is a warning, not a bargain
+// …unless something we already know explains it
+const explained = (l, miles) => !!(l.writeOff || miles > 45000 || (l.flags || []).some(f => f.lvl === 'stop' || f.lvl === 'bad'));
+export const tooCheap = (l, v, review) => !!(v && l.price && l.price / v.fair - 1 <= CHEAP && !explained(l, l.mileage ?? review?.stats?.lastMiles));
 export function dealScore(l, review, cfg = {}){
   const reasons = [], r = (p, t) => reasons.push([p, t]), gbp = n => '£' + Math.round(n).toLocaleString('en-GB');
   let s = 65;
   const model = l.modelKey ? modelByKey(l.modelKey) : identify((l.title || '') + ' ' + (l.makeModel || ''), l.year);
   const v = l.price ? valueOf({ ...l, modelKey: l.modelKey || model?.key }, cfg.comps) : null;
   if (v) {
-    const d = (l.price - v.fair) / v.fair, by = gbp(near(Math.abs(l.price - v.fair), 5)), of = (v.src === 'market' ? `${gbp(v.fair)} typical asking price` : `rough guide price of ${gbp(v.fair)} for a ${l.year}`) + (v.cut < 1 ? ` for a ${l.writeOff === 'X' ? 'write-off' : `Cat ${l.writeOff}`}` : '') + (v.src === 'market' ? ` (${v.text})` : '');
-    const known = l.writeOff || (l.flags || []).some(f => f.lvl === 'stop' || f.lvl === 'bad');
-    if (d <= CHEAP) known ? r(2, `${by} under the ${of}, and the advert says why`) : r(v.src === 'guide' ? -4 : -6, `${by} under the ${of}. That is suspiciously cheap, so find out why`);
+    const d = (l.price - v.fair) / v.fair, by = gbp(near(Math.abs(l.price - v.fair), 5)), of = (v.src === 'market' ? `${gbp(v.fair)} typical asking price` : `rough guide price of ${gbp(v.fair)} for a ${l.year}`) + (v.cut < 1 ? ` for a ${l.writeOff === 'X' ? 'write-off' : writeOffLabel(l.writeOff)}` : '') + (v.src === 'market' ? ` (${v.text})` : '');
+    if (d <= CHEAP) !tooCheap(l, v, review) ? r(2, `${by} under the ${of}, and what’s wrong with it explains some of that`) : r(v.src === 'guide' ? -4 : -6, `${by} under the ${of}. That is suspiciously cheap, so find out why`);
     else if (d <= -0.12) r(10, `${by} under the ${of}`);
     else if (d <= -0.04) r(6, `A little under the ${of}`);
     else if (d <= 0.06) r(2, `About the ${of}`);
@@ -820,10 +856,10 @@ export function dealScore(l, review, cfg = {}){
   } else r(-3, 'Mileage not stated');
   if (l.mileage && review?.stats?.lastMiles && l.mileage + 200 < review.stats.lastMiles) r(-15, `Advert says ${fmtMiles(l.mileage)} but the last MOT recorded ${fmtMiles(review.stats.lastMiles)}`);
   const wo = l.writeOff;
-  if (wo === 'A' || wo === 'B') r(-60, `Cat ${wo}: should never be on the road`);
+  if (wo === 'A' || wo === 'B' || wo === 'AB') r(-60, `${writeOffLabel(wo)}: should never be on the road`);
   else if (wo === 'S' || wo === 'C') r(-13, `Cat ${wo} write-off (${wo === 'S' ? 'structural damage' : 'expensive repair'}): harder to insure and to sell on`);
   else if (wo === 'N' || wo === 'D') r(-6, `Cat ${wo} write-off: harder to sell on, and you must tell the insurer`);
-  else if (wo) r(-8, 'Recorded as a write-off, category not given: ask');
+  else if (wo) r(-9, wo === 'X' ? 'Recorded as a write-off, category not given: ask' : `eBay’s vehicle check has it as ${writeOffLabel(wo)}: ask which, and what was damaged`);
   else if (l.history?.level === 'checked') r(3, l.history.text);
   for (const f of l.flags || []) if (f.pts) r(f.pts, f.t);
   if (l.distance != null) { if (l.distance > 100) r(-10, `${Math.round(l.distance)} miles away`); else if (l.distance > 50) r(-4, `${Math.round(l.distance)} miles away`); else if (l.distance <= 25) r(3, `Local (${Math.round(l.distance)} miles)`); }
@@ -839,7 +875,7 @@ export function dealScore(l, review, cfg = {}){
     else if (m && m.days < 60) r(-3, `MOT runs out soon (${fmtD(m.until)})`);
   }
   if (l.viewing) { const v2 = viewingResult(l.viewing); if (v2.bad.length) r(-Math.min(30, v2.pts), `You found ${v2.bad.length} problem${v2.bad.length > 1 ? 's' : ''} when viewing it`); else if (v2.done >= VIEW_ITEMS.length * 0.8) r(6, 'Your viewing found no problems'); }
-  if (l.seller === 'dealer') r(3, 'Dealer: 30-day right to reject & 6 months’ cover under the Consumer Rights Act');
+  if (l.seller === 'dealer') r(3, 'Dealer: 30-day right to reject and 6 months’ cover under the Consumer Rights Act');
   else if (l.sellerBikes > 1) r(-4, `This “private” seller has ${l.sellerBikes} bikes listed: ask if they are a trader`);
   if (l.replyReview?.scoreAdj) r(l.replyReview.scoreAdj, `Seller replies: ${l.replyReview.verdictText}`);
   for (const [p] of reasons) s += p;
@@ -900,8 +936,8 @@ export function fitScore(l, req = {}){
   if (rmod) add('Upright, back-friendly riding position', 20, 20, `Upright once you add ${rmod.note}. That cost is added to the price (as standard: ${POS[m.comfort].toLowerCase()})`);
   else add('Upright, back-friendly riding position', 20, m.comfort / 5 * 20, unknownModel ? 'Unknown model, so sit on it first' : POS[m.comfort] + (model?.mod && !R.allowRisers ? ' (bar risers would help, but they’re switched off in Your wants)' : ''));
   const abs = l.abs || 'unknown';
-  add('ABS', 15, { yes: 15, standard: 15, likely: 12, unknown: 6, no: 0 }[abs] ?? 6,
-    { yes: 'The advert says it has ABS. Check the warning light goes out', standard: `${l.absWhy || 'Standard on this model'}. Check the warning light goes out`, likely: l.absWhy || 'Likely for this model and year, so ask the seller', no: (l.absWhy || 'Not fitted') + (R.absRequired ? ', and it’s your must-have' : ''), unknown: l.absWhy || 'Not stated, so ask the seller' }[abs]);
+  add('ABS', 15, { yes: 15, standard: 15, likely: 12, unknown: 6, unlikely: 2, no: 0 }[abs] ?? 6,
+    { yes: 'The advert says it has ABS. Check the warning light goes out', standard: `${l.absWhy || 'Standard on this model'}. Check the warning light goes out`, likely: l.absWhy || 'Likely for this model and year, so ask the seller', unlikely: l.absWhy || 'Probably not fitted', no: (l.absWhy || 'Not fitted') + (R.absRequired ? ', and it’s your must-have' : ''), unknown: l.absWhy || 'Not stated, so ask the seller' }[abs]);
   const price = l.price == null ? null : l.price + modCost; // bike + any parts needed to make it fit you
   const priceTxt = modCost && l.price != null ? ` (£${l.price.toLocaleString('en-GB')} + £${modCost} for ${modParts.map(x => x.what).join(' and ')})` : '';
   add(`Within £${R.budget.toLocaleString('en-GB')} budget`, 15, price == null ? 8 : price <= R.budget ? 15 : price <= R.budget * 1.1 ? 8 : price <= R.budget * 1.25 ? 3 : 0,
@@ -935,9 +971,10 @@ export function scoreListing(l, review, req = {}, comps = null){
   const fit = fitScore(l, req), deal = dealScore(l, review, { ...req, comps }), stop = stopFlag(l);
   let overall = Math.round(fit.score * 0.5 + deal.score * 0.5);
   if (fit.dealbreakers.length) overall = Math.min(overall, 40);
+  if (l.abs === 'unlikely' && ({ ...DEFAULTS, ...req }).absRequired) overall = Math.min(overall, 55);
   if (stop) overall = Math.min(overall, 25);
   const verdict = stop ? { reserved: 'Deposit taken', spares: 'Spares or repair', nonrunner: 'Not running' }[stop.k] || 'Avoid'
-    : fit.dealbreakers.includes('No ABS') ? 'No ABS' : fit.dealbreakers.includes('Over budget') ? 'Over budget' : (l.abs || 'unknown') === 'unknown' ? 'Check ABS' : l.abs === 'likely' ? 'Verify ABS' : overall >= 75 ? 'Strong' : overall >= 62 ? 'Worth a look' : overall >= 48 ? 'Caution' : 'Avoid';
+    : fit.dealbreakers.includes('No ABS') ? 'No ABS' : fit.dealbreakers.includes('Over budget') ? 'Over budget' : l.abs === 'unlikely' ? 'Probably no ABS' : (l.abs || 'unknown') === 'unknown' ? 'Check ABS' : l.abs === 'likely' ? 'Verify ABS' : overall >= 75 ? 'Strong' : overall >= 62 ? 'Worth a look' : overall >= 48 ? 'Caution' : 'Avoid';
   return { score: overall, verdict, fit, deal, reasons: deal.reasons, model: fit.model, value: deal.value, stop };
 }
 // Can the app pick this one for the shortlist by itself? If not, say why (used by the scanner and the app).
@@ -948,6 +985,7 @@ export function shortlistCheck(l, sc, req = {}){
   else if (l.price > Math.min(R.budget, 2500)) no.push(`Over your £${Math.min(R.budget, 2500).toLocaleString('en-GB')} budget`);
   else if (sc.fit.dealbreakers.includes('Over budget')) no.push('Over budget once it’s made to fit you');
   if (R.absRequired && l.abs === 'no') no.push('No ABS');
+  else if (R.absRequired && l.abs === 'unlikely') no.push('Probably no ABS');
   else if (R.absRequired && l.abs === 'likely') ask.push('ABS likely: verify before buying');
   else if (R.absRequired && !hasAbs(l.abs)) ask.push('ABS not stated: ask the seller');
   if (sc.fit.score < R.minFit) no.push('Below your minimum fit score');
@@ -960,10 +998,10 @@ export function evidence(l, review){
   const wrong = review && l.mot ? motMismatch(l, l.mot) : null;
   const f = [
     { k: 'abs', label: 'ABS', ok: hasAbs(l.abs) || l.abs === 'no' ? 1 : l.abs === 'likely' ? .5 : 0, note: l.absWhy || '', ask: 'Ask if it has ABS' },
-    { k: 'reg', label: 'Registration', ok: l.reg ? (l.regNote ? .5 : 1) : 0, note: l.reg ? `${l.reg}${l.regSource ? `, from the ${l.regSource}` : ''}${l.regAge ? `. Issued ${l.regAge}` : ''}${l.regNote ? `. ${l.regNote}` : ''}` : l.regNote || 'Not in the advert', ask: 'Ask for the reg' },
+    { k: 'reg', label: 'Registration', ok: l.reg ? (l.regNote ? .5 : 1) : 0, note: l.reg ? `${l.reg}${l.regSource ? `, from the ${l.regSource}` : ''}${l.regAge ? `. Issued ${l.regAge}` : ''}${l.regNote ? `. ${l.regNote}` : ''}` : l.regNote || `Not in the advert${l.regHint ? `, but eBay shows it has a “${l.regHint}” plate` : ''}`, ask: 'Ask for the reg' },
     { k: 'mot', label: 'MOT history', ok: review && !wrong ? 1 : l.motAd?.until && !l.motAd.none ? .5 : 0, note: wrong || (review ? `${review.stats.tests} tests checked${review.expiry ? `, valid until ${fmtD(review.expiry)}` : ''}` : l.motAd?.none ? 'Advert says it has no MOT' : l.motAd?.until ? `Advert says until ${fmtD(l.motAd.until)}, history not checked` : 'Not checked'), ask: 'Add the MOT history' },
     { k: 'miles', label: 'Mileage', ok: l.mileage != null && review?.stats?.lastMiles != null && !wrong ? (l.mileage + 200 >= review.stats.lastMiles ? 1 : 0) : (l.mileage ?? review?.stats?.lastMiles) != null ? .5 : 0, note: l.mileage != null ? `${fmtMiles(l.mileage)}${review?.stats?.lastMiles != null && !wrong ? (l.mileage + 200 >= review.stats.lastMiles ? ', agrees with the MOT history' : `, but the MOT history says ${fmtMiles(review.stats.lastMiles)}`) : ', the seller’s figure'}` : review?.stats?.lastMiles != null ? `${fmtMiles(review.stats.lastMiles)} at the last MOT` : 'Not stated', ask: 'Ask for the mileage' },
-    { k: 'history', label: 'Write-off check', ok: l.writeOff || l.history?.level === 'checked' || l.hpi ? 1 : l.history ? .5 : 0, note: l.hpi ? 'You checked it: clear' : l.writeOff ? writeOffLabel(l.writeOff) : l.history?.text || 'Not checked', ask: 'Do a history check before paying' },
+    { k: 'history', label: 'Write-off check', ok: l.writeOff ? (l.writeOff.length > 1 || l.writeOff === 'X' ? .5 : 1) : l.history?.level === 'checked' || l.hpi ? 1 : l.history ? .5 : 0, note: l.hpi ? 'You checked it: clear' : l.writeOff ? `Recorded as a ${l.writeOff === 'X' ? 'write-off, category not given' : writeOffLabel(l.writeOff)}. Ask for photos or receipts of the repair` : l.history?.text || 'Not checked', ask: 'Do a history check before paying' },
     { k: 'quote', label: 'Insurance', ok: l.quote ? 1 : 0, note: l.quote ? `Your quote: £${Math.round(l.quote).toLocaleString('en-GB')} a year` : 'No quote yet', ask: 'Get a quote' },
   ];
   const got = f.reduce((a, x) => a + x.ok, 0);
