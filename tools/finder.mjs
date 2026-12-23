@@ -168,6 +168,20 @@ async function ebaySearch() {
   }
   const prev = readJSON(path.join(DATA, 'listings.json'), { items: [] });
   const prevById = Object.fromEntries((prev.items || []).filter(i => i.source === 'ebay').map(i => [i.id, i]));
+  // Prioritise summary-only bikes deferred by the per-scan detail cap. This
+  // prevents busy searches from permanently pushing them out of page one.
+  const pending = Object.values(prevById)
+    .filter(i => i.detailComplete === false && !found.has(i.id))
+    .map(i => [i.id, {
+      itemId: i.id, title: i.title, itemWebUrl: i.url,
+      price: i.price == null ? undefined : { value: String(i.price), currency: 'GBP' },
+      image: i.image ? { imageUrl: i.image } : undefined,
+      itemCreationDate: i.listed,
+      itemLocation: { city: i.location, postalCode: i.outcode },
+      seller: { username: i.sellerName },
+      buyingOptions: i.priceKind === 'auction' ? ['AUCTION'] : ['FIXED_PRICE'],
+    }]);
+  if (pending.length) found = new Map([...pending, ...found]);
   const items = [], photos = [];
   let detailCalls = 0, reused = 0, deferredDetails = 0;
   const maxNewDetails = Math.max(1, Number(CFG.ebayMaxNewDetailsPerScan || 250));
