@@ -124,7 +124,7 @@ table.cmp th{color:var(--mute);font-weight:600}
 <body>
 <header class="top">
   <div class="logo" aria-label="MotoScout"><img src="../icons/motoscout.svg" alt="" width="34" height="34"></div>
-  <div><h1>MotoScout</h1><small id="sub">UK motorbike marketplace intelligence · <span id="buildLabel">v2026.12.23.02</span></small></div>
+  <div><h1>MotoScout</h1><small id="sub">UK motorbike marketplace intelligence · <span id="buildLabel">v2026.12.23.03</span></small></div>
 </header>
 
 <main>
@@ -235,7 +235,7 @@ table.cmp th{color:var(--mute);font-weight:600}
   <div class="card" id="alertsGuide"></div>
   <div class="card" id="appUpdates">
     <h2>App version & updates</h2>
-    <p class="small mute" style="margin:0 0 8px">Installed version: <b id="buildVersion">2026.12.23.02</b></p>
+    <p class="small mute" style="margin:0 0 8px">Installed version: <b id="buildVersion">2026.12.23.03</b></p>
     <p class="small" id="updateStatus" aria-live="polite">Check whether a newer version is available.</p>
     <button class="btn pri wide" id="checkUpdates">Check for updates</button>
   </div>
@@ -255,7 +255,7 @@ table.cmp th{color:var(--mute);font-weight:600}
 </nav>
 
 <script type="module">
-const BUILD_VERSION = '2026.12.23.02';
+const BUILD_VERSION = '2026.12.23.03';
 const A = await import(`./analyse.js?v=${BUILD_VERSION}`);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -482,7 +482,42 @@ async function loadFinds(force){
   renderFinds();
 }
 function mergedListing(it){ const b = getBikes()[it.id]; if(!b) return it;
-  return { ...it, mot: b.mot || it.mot || null, abs: b.abs || it.abs, quote: b.quote || it.quote || null, reg: it.reg || b.reg || b.mot?.reg || null }; }
+  const rf = b.replyFacts || {};
+  return { ...it, mot: b.mot || it.mot || null, abs: b.abs || rf.abs || it.abs, quote: b.quote || it.quote || null,
+    reg: rf.reg || it.reg || b.reg || b.mot?.reg || null,
+    mileage: rf.mileage ?? it.mileage, writeOff: rf.writeOff || it.writeOff,
+    price: rf.price ?? it.price, advertPrice: rf.price ? it.price : undefined,
+    extras: rf.extras ? [...(it.extras||[]), ...rf.extras.filter(k=>!(it.extras||[]).some(e=>e.key===k)).map(k=>({key:k,label:k==='tyres'?'New tyres':k}))] : it.extras,
+    replyReview: b.replyReview || null, replies: b.replies || [] }; }
+// ---------- seller replies ----------
+const VERDICT_COL = { good:'var(--green)', caution:'var(--amber)', walk:'var(--red)', sold:'var(--mute)' };
+function analyseConversation(id, listing){
+  const b = getBikes()[id] || {}, replies = b.replies || [];
+  if(!replies.length){ setBike(id, { replyFacts:null, replyReview:null }); return null; }
+  const base = { ...listing, mileage: listing.mileage, abs: listing.abs, seller: listing.seller };
+  const r = A.analyseReply(replies.map(x=>x.text).join('\n'), base);
+  setBike(id, { replyFacts: r.facts, replyReview: { verdict:r.verdict, verdictText:r.verdictText, scoreAdj:r.scoreAdj }, listing: b.listing || listing });
+  return r;
+}
+function repliesCard(l){
+  const b = getBikes()[l.id] || {}, replies = b.replies || [];
+  const r = replies.length ? A.analyseReply(replies.map(x=>x.text).join('\n'), l) : null;
+  const li = (arr, ic, colr) => arr.map(x=>`<li><span class="ic" style="background:${colr}">${ic}</span><div class="t" style="font-weight:500">${esc(x)}</div><span></span></li>`).join('');
+  return `<div class="card" id="repliesCard"><h2>Seller replies</h2>
+    <p class="small mute" style="margin-top:0">Paste what the seller sends back. MotoScout pulls out the facts, flags anything worrying, updates the scores and drafts your next message.</p>
+    ${replies.map((x,i)=>`<div class="td" style="grid-template-columns:1fr auto;margin-bottom:6px"><div><div class="small mute">${new Date(x.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div><div class="small" style="white-space:pre-wrap">${esc(x.text)}</div></div><button class="btn" style="padding:6px 10px" data-delreply="${i}" title="Remove">✕</button></div>`).join('')}
+    <textarea id="replyText" rows="4" style="width:100%;box-sizing:border-box" placeholder="Paste the seller's reply here"></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn pri" data-addreply>Analyse reply</button></div>
+    ${r ? `<div class="banner" style="margin:12px 0 0;border-color:${VERDICT_COL[r.verdict]};background:transparent"><b style="color:${VERDICT_COL[r.verdict]}">${esc(r.verdictText)}</b>${r.scoreAdj?` <span class="small mute">(${r.scoreAdj>0?'+':''}${r.scoreAdj} to the deal score)</span>`:''}</div>
+      ${r.facts.sold?`<button class="btn wide" style="margin-top:8px" data-act="sold">Mark as sold / gone</button>`:''}
+      ${r.red.length?`<h3>Red flags</h3><ul class="list">${li(r.red,'✕','var(--red)')}</ul>`:''}
+      ${r.warn.length?`<h3>Things to check</h3><ul class="list">${li(r.warn,'!','var(--amber)')}</ul>`:''}
+      ${r.good.length?`<h3>Good signs</h3><ul class="list">${li(r.good,'✓','var(--green)')}</ul>`:''}
+      ${Object.keys(r.facts).filter(k=>['reg','abs','mileage','writeOff','price'].includes(k)).length?`<p class="small mute">Updated on this bike: ${[r.facts.reg&&'reg '+r.facts.reg, r.facts.abs&&'ABS '+r.facts.abs, r.facts.mileage&&A.fmtMiles(r.facts.mileage), r.facts.writeOff&&'Cat '+r.facts.writeOff, r.facts.price&&'price £'+r.facts.price.toLocaleString('en-GB')+' (their offer)'].filter(Boolean).join(' · ')}</p>`:''}
+      ${r.unanswered.length?`<h3>Not answered yet</h3><ul class="small" style="margin:0;padding-left:18px">${r.unanswered.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:''}
+      ${r.followUp?`<h3>Your next message</h3><textarea id="followUp" rows="6" style="width:100%;box-sizing:border-box">${esc(r.followUp)}</textarea><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn blue" data-copyfollow>Copy message</button>${l.url?`<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">Open advert to send</a>`:''}</div>`:''}` : ''}
+  </div>`;
+}
 function renderFinds(){
   const B = $('#findsBanner'), L = $('#finds');
   const scanned = FINDS?.items||[];
@@ -515,6 +550,7 @@ function renderFinds(){
         <div class="meta"><b style="color:var(--ink)">${esc(l.sourceName||'eBay')}</b> · ${l.price!=null?'£'+l.price.toLocaleString('en-GB'):'Price not stated'}${l.priceKind==='auction'?' (bid)':''} · ${l.year||'?'} · ${l.mileage?A.fmtMiles(l.mileage):'? mi'} · ${l.distance!=null?l.distance+' mi away':(esc(l.location||'Location unknown')+' · distance unknown')}</div>
         <div class="minis"><span class="mini" style="color:${col(sc.score)}">${sc.score} ${sc.verdict}</span><span class="mini">Fit ${sc.fit.score}</span><span class="mini">Deal ${sc.deal.score}</span>
           ${l.abs==='yes'?'<span class="chip g">ABS stated</span>':l.abs==='no'?'<span class="chip r">No ABS</span>':l.abs==='likely'?'<span class="chip a">ABS likely – check</span>':'<span class="chip a">ABS unknown – ask</span>'}
+          ${l.replyReview?`<span class="chip ${l.replyReview.verdict==='good'?'g':l.replyReview.verdict==='walk'?'r':'a'}">💬 ${esc(l.replyReview.verdict==='good'?'Reply: good':l.replyReview.verdict==='walk'?'Reply: red flags':l.replyReview.verdict==='sold'?'Reply: sold':'Reply: check')}</span>`:''}
           ${l.mot?'<span class="chip g">MOT ✓</span>':l.reg?'<span class="chip a">Reg found</span>':''}${l.writeOff?`<span class="chip r">Cat ${l.writeOff}</span>`:''}</div></div></div></button>`).join('')
     : `<div class="card mute">Nothing matches right now. Try untoggling the filters.</div>`;
   if(soldList.length) L.innerHTML += `<details class="card"><summary>Sold / no longer available (${soldList.length})</summary>${soldList.map(it=>`<div class="toggle"><span class="small">${esc(it.title)} <span class="mute">· ${esc(it.sourceName||'eBay')}${it.price!=null?' · £'+it.price.toLocaleString('en-GB'):''}</span></span><button class="btn" data-unsold="${esc(it.id)}">Undo</button></div>`).join('')}</details>`;
@@ -548,6 +584,7 @@ function openSheet(l){
       ${l.reg?`<div class="small mute" style="margin-bottom:8px">Reg ${esc(l.reg)} found in the ${esc(l.regSource||'')}</div>`:'<div class="small mute" style="margin-bottom:8px">No reg found – ask the seller for it</div>'}
       ${!l.mot?`<button class="btn blue wide" style="margin-bottom:12px" data-attach>Add MOT history PDF for this bike</button>`:''}
       <div class="card"><h2>Message seller</h2><p class="small mute">Draft generated from this advert. Review it, copy it, then open the advert and send it yourself.</p><textarea id="sellerMessage" rows="9" style="width:100%;box-sizing:border-box">${esc(sellerMessageDraft(l))}</textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn blue" data-copy-message>Copy message</button>${l.url?`<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">Open advert to send</a>`:''}</div></div>
+      <div class="rep">${repliesCard(l)}</div>
       <div class="res">${renderResult(l)}</div>
       ${l.desc?`<div class="card"><h2>Advert text</h2><p class="small mute" style="white-space:pre-wrap">${esc(l.desc)}</p></div>`:''}
     </div>`;
@@ -559,6 +596,18 @@ function openSheet(l){
     catch { box.focus(); box.select(); toast('Message selected. Copy it, then open the advert to send it.'); }
   });
   s.querySelector('[data-attach]')?.addEventListener('click', () => { s.remove(); document.body.style.overflow=''; attachTo(l); });
+  const rep = s.querySelector('.rep');
+  // the advert as scanned (never the merged view, so nothing links back to itself when saved)
+  const raw = (({ _raw, replyReview, replies, advertPrice, ...rest }) => rest)((FINDS?.items||[]).find(i=>i.id===l.id) || getBikes()[l.id]?.listing || l);
+  const refresh = () => { const fresh = mergedListing(raw); rep.innerHTML = repliesCard(fresh); s.querySelector('.res').innerHTML = renderResult(fresh); bindResult(s.querySelector('.res'), fresh); };
+  rep.addEventListener('click', async e => {
+    if(e.target.closest('[data-addreply]')){ const txt = rep.querySelector('#replyText').value.trim(); if(!txt){ toast('Paste the seller’s reply first'); return; }
+      const b = getBikes()[l.id] || {}; setBike(l.id, { replies: [...(b.replies||[]), { at:new Date().toISOString(), text:txt }], listing: b.listing || raw });
+      const r = analyseConversation(l.id, raw); toast(r ? r.verdictText : 'Saved'); refresh(); if(!$('#v-finds').hidden) renderFinds(); return; }
+    const del = e.target.closest('[data-delreply]'); if(del){ const b = getBikes()[l.id] || {}; const arr = [...(b.replies||[])]; arr.splice(+del.dataset.delreply,1); setBike(l.id, { replies: arr }); analyseConversation(l.id, raw); refresh(); return; }
+    if(e.target.closest('[data-copyfollow]')){ const box = rep.querySelector('#followUp'); try{ await navigator.clipboard.writeText(box.value); toast('Copied – open the advert to send it'); }catch{ box.focus(); box.select(); } return; }
+    if(e.target.closest('[data-act="sold"]')){ setBike(l.id, { status:'sold', soldAt:new Date().toISOString(), listing: raw }); toast('Marked as sold'); s.remove(); document.body.style.overflow=''; if(!$('#v-finds').hidden) renderFinds(); if(!$('#v-short').hidden) renderShort(); }
+  });
   bindResult(s.querySelector('.res'), l);
 }
 function attachTo(l){

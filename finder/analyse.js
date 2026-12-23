@@ -352,6 +352,7 @@ export function dealScore(l, review, cfg={}){
   if(review){ r(review.motScore, review.motScore>=4 ? 'MOT history looks good' : review.motScore>=-5 ? 'MOT history: a few things to check' : 'MOT history has red flags'); }
   else r(-3, 'No MOT history checked yet');
   if(l.seller==='dealer') r(3, 'Dealer – 30-day right to reject & 6 months’ cover under the Consumer Rights Act');
+  if(l.replyReview){ const rr = l.replyReview; if(rr.scoreAdj) r(rr.scoreAdj, `Seller replies: ${rr.verdictText}`); }
   for(const [p] of reasons) s += p;
   s = Math.max(0, Math.min(100, Math.round(s)));
   const verdict = s>=75 ? 'Strong' : s>=60 ? 'Worth a look' : s>=45 ? 'Caution' : 'Avoid';
@@ -486,4 +487,105 @@ export function plausibleMileage(m, year, now = new Date()){
   const age = year ? now.getUTCFullYear() - year : null;
   if(age != null && age >= 4 && m < 1000) return null;
   return Math.round(m);
+}
+
+// ---------- 6. Seller replies: pull facts out of what the seller wrote, flag risks, re-judge the bike ----------
+const Q_TOPICS = [
+  { key:'reg',      q:'What is the registration, so I can check the MOT history?', re:/\b[A-Z]{2}\d{2}\s?[A-Z]{3}\b|\breg(?:istration)?\b/i },
+  { key:'abs',      q:'Does it have ABS (does the ABS light come on and go out)?', re:/\babs\b|anti[- ]?lock/i },
+  { key:'mileage',  q:'What is the exact mileage?', re:/\b\d{1,3}(?:,\d{3})+\b|\b\d{1,3}k\b|\bmiles?\b|\bmileage\b|\bclock\b/i },
+  { key:'damage',   q:'Has it been dropped, crashed or had any damage?', re:/\bdrop(?:ped)?\b|\bcrash|\bdamage|\bscratch|\bscuff|\bdent|\bdown\b|\boff\b.*\b(?:road|bike)\b|\btipped|\bfell/i },
+  { key:'writeoff', q:'Has it ever been an insurance write-off (Cat N/S/C/D)?', re:/\bcat(?:egory)?\s*[abcdns]\b|write[- ]?off|written off|insurance (?:loss|claim)|\bhpi\b/i },
+  { key:'service',  q:'Is there service history, and when was it last serviced?', re:/servic|\bfsh\b|history|stamp|receipts?|oil change/i },
+  { key:'mot',      q:'How long is left on the MOT?', re:/\bmot\b/i },
+  { key:'tyres',    q:'How old are the tyres, and when were the chain and sprockets done?', re:/tyres?|tires?|chain|sprocket/i },
+  { key:'faults',   q:'Any warning lights, leaks or starting problems?', re:/warning|light|leak|start(?:s|ing)?|runs?|faults?|issues?|problems?|perfect/i },
+  { key:'v5',       q:'Is the V5C (logbook) in your name?', re:/\bv5c?\b|log ?book|in my name|registered keeper/i },
+  { key:'keys',     q:'How many keys come with it?', re:/\bkeys?\b/i },
+];
+const num2 = s => { const k = String(s).match(/^(\d{1,3}(?:\.\d)?)k$/i); return k ? Math.round(parseFloat(k[1])*1000) : parseInt(String(s).replace(/[^\d]/g,''),10); };
+
+export function analyseReply(text, l = {}){
+  const t = String(text||'').replace(/\s+/g,' ').trim();
+  const lo = t.toLowerCase();
+  const facts = {}, good = [], warn = [], red = [];
+  const has = re => re.test(t);
+  // --- availability
+  if (has(/\b(?:sold|sale agreed|gone now|no longer (?:available|for sale)|been sold|has gone|deposit taken|it'?s gone)\b/i) && !has(/\bnot sold\b|\bstill (?:available|for sale)\b/i)) facts.sold = true;
+  if (has(/\bstill (?:available|for sale|got it)\b|\byes,? (?:it'?s )?(?:still )?available\b/i)) facts.available = true;
+  // --- reg
+  const reg = findRegs(t)[0]; if (reg) { facts.reg = reg; good.push(`Gave the reg (${reg}) – check the MOT history`); }
+  // --- ABS
+  if (has(/\b(?:no|not|without|doesn'?t have|hasn'?t got|isn'?t)\b[^.]{0,20}\babs\b|\bnon[- ]?abs\b/i)) { facts.abs = 'no'; red.push('No ABS – fails your must-have'); }
+  else if (has(/\babs\b/i)) { facts.abs = 'yes'; good.push('Confirmed ABS'); }
+  // --- mileage
+  let mmVal = null;
+  { const re = /(\d{1,3}(?:,\d{3})+|\d{1,3}(?:\.\d)?k|\d{4,6})\s*(?:miles|mi\b|on the clock)?/gi; let m;
+    while ((m = re.exec(t))) {
+      const before = t.slice(Math.max(0, m.index - 30), m.index), after = t.slice(m.index + m[0].length, m.index + m[0].length + 12);
+      if (/\b(?:at|every|each|per|since|in|by|interval|valves?|service[ds]?|oil|£)\W*$/i.test(before)) continue; // "valves done at 32k", "serviced every 3000 miles"
+      const strong = /miles|mi\b|on the clock/i.test(m[0]) || /(?:mileage|clock(?:ed)?|clock shows|shows|showing|reads|covered|odometer|odo)\W*(?:is|of|=|:)?\W*$/i.test(before);
+      if (!strong) continue;
+      const n = num2(m[1]); if (n >= 100 && n < 200000 && !/^\s*(?:a year|per year|pa\b)/i.test(after)) { mmVal = n; break; }
+    } }
+  if (mmVal) { const n = mmVal; facts.mileage = n;
+    if (l.mileage && Math.abs(n - l.mileage) > Math.max(1500, l.mileage*0.1)) red.push(`Mileage doesn't match the advert (advert ${l.mileage.toLocaleString('en-GB')}, reply ${n.toLocaleString('en-GB')})`); }
+  // --- write-off
+  const cat = t.match(/\bcat(?:egory)?\.?\s*([abcdns])\b/i);
+  if (cat && !has(/\b(?:not|never|no)\b[^.]{0,25}\bcat/i)) { facts.writeOff = cat[1].toUpperCase(); (/[SCAB]/.test(facts.writeOff) ? red : warn).push(`Cat ${facts.writeOff} write-off – price should reflect it, and some insurers won't cover it`); }
+  else if (has(/\b(?:not|never|no)\b[^.]{0,25}\b(?:cat|write[- ]?off|written off|insurance claim)|\bclear hpi\b|hpi clear/i)) good.push('Says it has never been written off / HPI clear');
+  // --- damage
+  if (has(/\b(?:never|not been|no)\b[^.]{0,20}\b(?:dropped|crashed|damage|accident|down)\b/i)) good.push('Says it has never been dropped or crashed');
+  else if (has(/\b(?:drop|dropped|crashed|crash|accident|tipped over|fell over|went down|low[- ]?side|slid|damage[d]?|bent|cracked|knocked over)\b/i)) warn.push('Mentions a drop, crash or damage – ask exactly what was damaged and what was replaced');
+  if (has(/\bscratch|\bscuff|\bmarks?\b|\bchips?\b|\bcosmetic/i) && !has(/\bno (?:scratches|scuffs|marks)\b/i)) warn.push('Cosmetic marks mentioned – fine if priced in');
+  // --- service / MOT / consumables
+  if (has(/full service history|\bfsh\b|service book|stamped|all (?:the )?receipts|dealer serviced|main dealer/i)) { facts.history = true; good.push('Service history with paperwork'); }
+  else if (has(/\b(?:no|not much|don'?t have|lost the|without)\b[^.]{0,20}\b(?:history|receipts|service book|paperwork)\b/i)) warn.push('Little or no service history – budget for a full service (£150–£250)');
+  else if (has(/\bserviced|\bnew oil|oil (?:and filter )?change/i)) good.push('Recently serviced (ask for the receipt)');
+  if (has(/\bvalve(?:s| clearances?)\b[^.]{0,30}\b(?:done|checked|adjusted|shimmed)\b/i)) good.push('Valve clearances done');
+  const motM = t.match(/(\d{1,2})\s*months?\s*(?:mot|left|of mot)|mot\D{0,15}(?:till|until|to|expires?|runs? out)\s*([a-z]{3,9}(?:\s*\d{2,4})?)/i);
+  if (motM) good.push(`MOT: ${motM[0].trim()}`);
+  if (has(/\b(?:no|without|expired|out of)\s*(?:an\s*)?mot\b|\bmot (?:has )?(?:expired|ran out|run out)/i)) warn.push('No current MOT – price as "needs MOT + whatever it fails on"');
+  if (has(/\bnew (?:front |rear )?tyres?\b|tyres? (?:are|were) (?:new|fitted|replaced)|fresh tyres/i)) { good.push('New tyres'); facts.extras = [...(facts.extras||[]), 'tyres']; }
+  if (has(/\btyres?\b[^.]{0,30}\b(?:need|due|old|worn|cracking|perished)/i)) warn.push('Tyres need replacing soon (£250–£320 a pair)');
+  if (has(/\bnew chain|chain (?:and|&) sprockets? (?:done|replaced|new)|new sprockets/i)) good.push('Chain and sprockets done');
+  if (has(/\bchain\b[^.]{0,30}\b(?:need|due|worn|stretched|tight spot)/i)) warn.push('Chain and sprockets due (£120–£220)');
+  // --- faults
+  if (has(/\b(?:no|never any|zero)\b[^.]{0,15}\b(?:issues|problems|faults|warning lights|leaks)\b|runs? (?:perfect(?:ly)?|great|well|lovely|fine)|starts? (?:first time|every time|on the button)|faultless/i)) good.push('Says it runs well with no faults');
+  if (has(/\b(?:warning light|engine light|eml|abs light (?:on|stays|comes)|fi light|leak(?:s|ing)?|misfire|rough idle|won'?t start|hard to start|smok|knock|rattle|clunk|slips|overheat)/i) && !has(/\bno (?:warning light|leaks?)/i)) red.push('Mentions a fault (warning light, leak, starting or engine noise) – get it diagnosed or walk away');
+  // --- paperwork, ownership, finance
+  if (has(/\b(?:no|lost|without|don'?t have|waiting for|applied for)\b[^.]{0,15}\b(?:v5c?|log ?book)\b|\bnew v5\b.*\b(?:on its way|applied)/i)) red.push('No V5C in hand – don’t pay until you’ve seen it and it matches the seller and the bike');
+  else if (has(/\bv5c?\b|\blog ?book\b|in my name|registered keeper/i)) good.push('V5C/logbook confirmed');
+  if (has(/\b(?:only|just)\s*(?:bought|had)\b[^.]{0,25}\b(?:weeks?|month|recently)|\bbought it (?:recently|last month|a few weeks)/i)) warn.push('Seller has only owned it a short time – ask why it’s being sold on (common with traders posing as private sellers)');
+  if (has(/\boutstanding finance|still on finance|finance (?:on it|left|to clear|outstanding)/i)) red.push('Outstanding finance – the lender owns it until it’s settled');
+  else if (has(/\bno (?:outstanding )?finance\b|finance (?:free|clear|paid off)/i)) good.push('No outstanding finance');
+  const keys = t.match(/\b(one|1|two|2|both)\s*keys?\b|\b(?:only|just)\s*(?:the\s*)?one\s*key\b/i);
+  if (keys) { if (/one|1|only/i.test(keys[0])) warn.push('Only one key – a spare costs £100–£200'); else good.push('Two keys'); }
+  // --- price
+  const priceM = t.match(/(?:take|accept|do it for|lowest(?: i'?(?:d|ll) go)?(?: is)?|knock (?:it )?(?:down )?to|£)\s*£?\s*(\d{3,5})/i);
+  if (priceM && has(/take|accept|lowest|do it for|knock/i)) { const p = +priceM[1]; if (p >= 300 && (!l.price || p < l.price)) { facts.price = p; good.push(`Would take £${p.toLocaleString('en-GB')}${l.price?` (£${(l.price-p).toLocaleString('en-GB')} off)`:''}`); } }
+  else if (has(/\bno offers\b|\bprice is firm\b|\bfirm price\b|\bnot negotiable\b|\bno silly offers\b/i)) warn.push('Price is firm');
+  else if (has(/\bopen to (?:sensible )?offers\b|\bono\b|\bnegotiable\b|\bcan do a deal\b/i)) good.push('Open to offers');
+  // --- scam / pressure signals
+  if (has(/\bdeposit\b[^.]{0,30}\b(?:hold|secure|reserve)|\bsend (?:a )?deposit|\bpay(?:ment)? (?:up ?front|before (?:viewing|collection))/i)) red.push('Wants a deposit before you’ve seen the bike – a classic scam sign');
+  if (has(/\bcourier\b|\bshipping\b|\bdelivery (?:company|agent|service)\b|\bpaypal\b[^.]{0,20}\bfriends|\bgift card|\bcrypto|\bwestern union|\bbank transfer only\b/i)) red.push('Courier / unusual payment method – only pay when you’re with the bike and the V5C');
+  if (has(/\b(?:abroad|overseas|working away|offshore|deployed|military|army|in storage)\b/i)) red.push('Seller says they’re away and can’t meet – very common scam story');
+  if (has(/\bmeet (?:you )?(?:half ?way|somewhere|at a|in a car park)|\bbring it to you\b|\bcan'?t view (?:at|from) (?:home|my address)/i)) warn.push('Wants to meet away from their home – insist on seeing it where the V5C is registered');
+  if (has(/\bcash only\b/i)) warn.push('Cash only – fine, but get a written receipt with both names, the reg and the VIN');
+  if (has(/\b(?:other|lots of|loads of|someone)\b[^.]{0,20}\b(?:interest|viewing|coming|people)\b|\bfirst to see\b|\bfirst come\b/i)) warn.push('Pressure to be quick – don’t skip the checks because of it');
+  if (has(/\bsold as seen\b/i) && l.seller==='dealer') warn.push('“Sold as seen” from a dealer – that doesn’t remove your Consumer Rights Act protection');
+  if (has(/\b(?:spares|repair|project|non[- ]?runner)\b/i)) red.push('Described as spares/repair or a project');
+  // --- unanswered questions
+  const asked = (l.askedTopics && l.askedTopics.length) ? l.askedTopics : ['reg','abs','damage','writeoff','service','mot','faults','v5'];
+  let unanswered = Q_TOPICS.filter(q => asked.includes(q.key) && !q.re.test(t) && !(q.key==='reg' && (facts.reg||l.reg)) && !(q.key==='abs' && l.abs==='yes') && !(q.key==='mileage' && l.mileage));
+  if (facts.sold) unanswered.length = 0;
+  if (unanswered.length >= 4 && t.length > 20) warn.push(`Didn’t answer ${unanswered.length} of your questions`);
+  // --- verdict
+  const scoreAdj = Math.max(-40, Math.min(12, good.length*2 - warn.length*4 - red.length*14));
+  const verdict = facts.sold ? 'sold' : red.length ? 'walk' : (warn.length >= 3 || unanswered.length >= 4) ? 'caution' : 'good';
+  const verdictText = { sold:'Sold / no longer available', walk:'Walk away unless the red flags are cleared up', caution:'Go with caution – get answers first', good:'Still looks a good buy' }[verdict];
+  const followUp = verdict==='sold' ? '' : unanswered.length || red.length || warn.length
+    ? `Thanks for getting back to me. ${unanswered.length?'A couple more questions:\n' + unanswered.map((q,i)=>`${i+1}. ${q.q}`).join('\n'):''}${red.some(x=>/deposit|courier|away/.test(x))?'\n\nI’d like to see the bike in person at the address on the V5C before paying anything – is that ok?':''}\n\nThanks`
+    : `Thanks, that all sounds good. When could I come and see it? I’d like to see it started from cold, and check the V5C and the frame number.`;
+  return { facts, good, warn, red, unanswered: unanswered.map(q=>q.q), verdict, verdictText, scoreAdj, followUp: followUp.trim() };
 }
