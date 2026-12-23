@@ -102,12 +102,12 @@ async function fetchPhase() {
 
 async function ebaySearch() {
   const token = await ebayToken();
-  // Diagnostic only: inspect eBay's application-level Browse API quota before searching.
-  // This makes one Analytics API call per scan and does not consume Browse API quota.
+  // Read application-level Browse API quota before searching.
+  // getRateLimits uses the client-credentials application token.
   try {
-    const rateUrl = new URL('https://api.ebay.com/developer/analytics/v1/rate_limit');
-    rateUrl.searchParams.set('api_name', 'buy');
-    rateUrl.searchParams.set('api_context', 'browse');
+    const rateUrl = new URL('https://api.ebay.com/developer/analytics/v1_beta/rate_limit/');
+    rateUrl.searchParams.set('api_context', 'buy');
+    rateUrl.searchParams.set('api_name', 'browse');
     const rr = await fetch(rateUrl, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } });
     const rateText = await rr.text();
     if (rr.ok) {
