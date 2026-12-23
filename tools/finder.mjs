@@ -134,7 +134,7 @@ async function ebaySearch() {
   const H = { Authorization: `Bearer ${token}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_GB', 'Accept-Language': 'en-GB' };
   const home = await locate(CFG.home);
   const filter = `price:[${CFG.minPrice}..${CFG.maxPrice}],priceCurrency:GBP,itemLocationCountry:GB`;
-  const found = new Map();
+  let found = new Map();
   // Search across all eBay categories: genuine motorcycles are sometimes miscategorised.
   // Page through each query so we do not silently stop at the first 100 results.
   const pageSize = Math.min(200, Math.max(50, Number(CFG.ebayPageSize || 100)));
