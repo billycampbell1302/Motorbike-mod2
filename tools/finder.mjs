@@ -102,6 +102,24 @@ async function fetchPhase() {
 
 async function ebaySearch() {
   const token = await ebayToken();
+  // Diagnostic only: inspect eBay's application-level Browse API quota before searching.
+  // This makes one Analytics API call per scan and does not consume Browse API quota.
+  try {
+    const rateUrl = new URL('https://api.ebay.com/developer/analytics/v1/rate_limit');
+    rateUrl.searchParams.set('api_name', 'buy');
+    rateUrl.searchParams.set('api_context', 'browse');
+    const rr = await fetch(rateUrl, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } });
+    const rateText = await rr.text();
+    if (rr.ok) {
+      let rateData = null;
+      try { rateData = rateText ? JSON.parse(rateText) : null; } catch { rateData = rateText; }
+      console.log('eBay Browse API rate limits:', JSON.stringify(rateData).slice(0, 6000) || '(empty response)');
+    } else {
+      console.log(`eBay rate-limit diagnostic unavailable: ${rr.status} ${rateText.slice(0, 1000)}`);
+    }
+  } catch (e) {
+    console.log('eBay rate-limit diagnostic failed:', e.message);
+  }
   const H = { Authorization: `Bearer ${token}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_GB', 'Accept-Language': 'en-GB' };
   const home = await locate(CFG.home);
   const filter = `price:[${CFG.minPrice}..${CFG.maxPrice}],priceCurrency:GBP,itemLocationCountry:GB`;
