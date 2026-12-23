@@ -181,12 +181,14 @@ async function ebaySearch(state) {
   if (failed && failed === CFG.searches.length) throw new Error('every eBay search failed');
 
   // how many bikes each seller has up, UK-wide ("private" sellers with several are usually traders)
+  const kinds = { dealer: 0, private: 0, unknown: 0 }; for (const s of found.values()) kinds[{ BUSINESS: 'dealer', INDIVIDUAL: 'private' }[s.seller?.sellerAccountType] || 'unknown']++;
+  console.log(`eBay sellers: ${kinds.dealer} dealers, ${kinds.private} private, ${kinds.unknown} not stated`);
   const bySeller = {}; for (const s of found.values()) if (s.seller?.username) bySeller[s.seller.username] = (bySeller[s.seller.username] || 0) + 1;
   // every sound advert, near or far, is a price point
   for (const s of found.values()) {
     const p = priceOf(s), title = s.title || '', y = readYear(title)?.year || null, m = identify(title, y);
     if (!p || !m || kindOf(s) === 'auction' || writeOffFrom(title) || readFlags(title).some(f => f.lvl === 'stop' || f.lvl === 'bad')) continue;
-    const old = state.market[s.itemId]; state.market[s.itemId] = { ...old, k: m.key, y: y || old?.y || null, m: old?.m || null, p, d: nowISO().slice(0, 10) };
+    const old = state.market[s.itemId]; state.market[s.itemId] = { ...old, s: { BUSINESS: 1, INDIVIDUAL: 2 }[s.seller?.sellerAccountType] || old?.s || 0, k: m.key, y: y || old?.y || null, m: old?.m || null, p, d: nowISO().slice(0, 10) };
   }
 
   const prevById = Object.fromEntries((readJSON(path.join(DATA, 'listings.json'), { items: [] }).items || []).filter(i => i.source === 'ebay').map(i => [i.id, i]));
@@ -320,7 +322,7 @@ async function buildPhase() {
 
   // 5. what these bikes go for: every sound advert seen in the last 90 days
   const sound = it => it.price && it.modelKey && it.priceKind !== 'auction' && !it.writeOff && !(it.flags || []).some(f => f.lvl === 'stop' || f.lvl === 'bad') && !(it.mileage > 75000);
-  for (const it of raw.filter(isBikeAdvert)) { const e = it.ev === ENGINE && it.modelKey ? it : enrich(it); if (sound(e)) state.market[it.id] = { k: e.modelKey, y: e.year, m: e.mileage, p: e.price, d: (it.lastSeen || nowISO()).slice(0, 10), ...(it.source === 'ebay' ? {} : { t: 1 }) }; else delete state.market[it.id]; }
+  for (const it of raw.filter(isBikeAdvert)) { const e = it.ev === ENGINE && it.modelKey ? it : enrich(it); if (sound(e)) state.market[it.id] = { k: e.modelKey, y: e.year, m: e.mileage, p: e.price, d: (it.lastSeen || nowISO()).slice(0, 10), s: e.seller === 'dealer' ? 1 : 2, ...(it.source === 'ebay' ? {} : { t: 1 }) }; else delete state.market[it.id]; }
   for (const [id, c] of Object.entries(state.market)) if (Date.now() - Date.parse(c.d) > 90 * DAY) delete state.market[id];
   const comps = Object.entries(state.market).map(([id, c]) => ({ id, ...c }));
   for (const it of items) { it.market = marketPrice({ ...it, market: null }, comps) || undefined; }
@@ -344,8 +346,8 @@ async function buildPhase() {
   const old = (prev.items || []).length;
   if (old >= 10 && items.length < old * .3) console.log(`::warning::Only ${items.length} bikes this time, down from ${old}. Check the source messages above.`);
   writeJSON(path.join(DATA, 'listings.json'), { ...status, updated: nowISO(), engine: ENGINE, motApi: !!env.MOT_API_KEY, dvla: !!env.DVLA_API_KEY, count: items.length, items: items.map(publicListing) });
-  // price points only: model, year, mileage, price (and 1 if that site was only searched up to the budget). No links, places or sellers.
-  const rows = comps.map(c => [c.k, c.y || 0, c.m || 0, c.p, c.t || 0]).sort((a, b) => a[0].localeCompare(b[0]) || a[1] - b[1] || a[3] - b[3] || a[2] - b[2]);
+  // price points only: model, year, mileage, price, 1 if that site was only searched up to the budget, and 1 for a dealer or 2 for a private seller. No links, places or names.
+  const rows = comps.map(c => [c.k, c.y || 0, c.m || 0, c.p, c.t || 0, c.s || 0]).sort((a, b) => a[0].localeCompare(b[0]) || a[1] - b[1] || a[3] - b[3] || a[2] - b[2]);
   fs.writeFileSync(path.join(DATA, 'market.json'), `{"updated":"${nowISO()}","days":90,"rows":[\n${rows.map(r => JSON.stringify(r)).join(',\n')}\n]}\n`);
   writeJSON(path.join(DATA, 'state.json'), state);
   console.log(`Wrote ${items.length} listings (${items.filter(i => i.reg).length} with regs, ${items.filter(i => i.mot).length} with MOT history, ${items.filter(i => i.market).length} with a market price from ${comps.length} price points)`);
