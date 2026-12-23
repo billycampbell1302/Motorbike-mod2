@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-23T09:26:46.867Z",
+ "updated": "2026-12-23T09:42:37.975Z",
  "status": "ok",
- "message": "Email alerts skipped: ALERTS_EMAIL / ALERTS_APP_PASSWORD not configured · 74 on eBay · 50 from AutoTrader/Gumtree/Facebook (Apify paused: allowance used ($5.01 of $5) – resumes 2027-01-20; Apify sweep not due yet (every 24h); Radius 100mi: 50 kept (40 outside excluded, 0 distance unknown))",
+ "message": "Email alerts skipped: ALERTS_EMAIL / ALERTS_APP_PASSWORD not configured · 73 on eBay · 50 from AutoTrader/Gumtree/Facebook (Apify paused: allowance used ($5.01 of $5) – resumes 2027-01-20; Apify sweep not due yet (every 24h); Radius 100mi: 50 kept (40 outside excluded, 0 distance unknown))",
  "apifyUsage": {
   "used": 5.01,
   "limit": 5,
@@ -11,7 +11,7 @@
   {
    "name": "eBay",
    "state": "ok",
-   "text": "74 bikes"
+   "text": "73 bikes"
   },
   {
    "name": "Gumtree",
@@ -60,7 +60,7 @@
    "sellerName": "pinsup",
    "listed": "2026-12-22T17:56:12.000Z",
    "firstSeen": "2026-12-23T09:22:44.424Z",
-   "lastSeen": "2026-12-23T09:25:32.707Z",
+   "lastSeen": "2026-12-23T09:41:04.565Z",
    "reg": null,
    "regSource": null,
    "desc": " Good overall condition Rides, pulls well, breaks and suspensions are decent as well MOT expires in December 2027, no advisory or even a bad comment on MOT Recent chain and sprocket changed Tyres in good condition Rebuilt front suspension less than 2000 miles ago 2 keys V5 on my name MOT till December 2027. no advisory on the last one Doesnt need anything apart from a new owner as it has made less than 100 miles in the last 5 months ",
@@ -105,7 +105,7 @@
    "sellerName": "ac-motoz",
    "listed": "2026-12-22T16:33:20.000Z",
    "firstSeen": "2026-12-23T09:23:07.676Z",
-   "lastSeen": "2026-12-23T09:25:50.067Z",
+   "lastSeen": "2026-12-23T09:41:21.512Z",
    "reg": "SV10LEF",
    "regSource": "photo (96% sure)",
    "desc": " Honda CBF 600, ABS, 2010. Mechanicalls- The bike starts, runs and rides well. Engages gears well and clutch feels good. Engine sounds healthy. I highly recommend viewing. Cosmeticalls- the bike is used, so comes with marks and paint blemishes, consistent with age and mileage. Good overall condition. Viewing highly recommended. V5 present. HPI CLEAR. 38360 miles on clock. MOT till 11th December, 2027. Fuel Injection. 2 keys Extras- Rear top box and tank bag ( givi ). 3 previous owners. Will be serviced before sale. New front tire. Viewing highly recommended. VIEWINGS VIA APPOINTMENTS ONLY. Delivery available. Message for a quote. Cash or Bank Transfer on collection/ delivery ",
@@ -176,7 +176,7 @@
    "deal": 54,
    "shortlistEligible": true,
    "shortlistReasons": [],
-   "lastSeen": "2026-12-23T09:25:28.084Z"
+   "lastSeen": "2026-12-23T09:41:00.357Z"
   },
   {
    "id": "ap-4afe8ce1d573",
@@ -520,7 +520,7 @@
    "shortlistReasons": [
     "ABS not stated – ask seller"
    ],
-   "lastSeen": "2026-12-23T09:25:32.268Z"
+   "lastSeen": "2026-12-23T09:41:04.184Z"
   },
   {
    "id": "v1|257900412924|0",
@@ -552,7 +552,7 @@
    "sellerName": "jandax95",
    "listed": "2026-12-16T11:44:31.000Z",
    "firstSeen": "2026-12-23T09:22:48.384Z",
-   "lastSeen": "2026-12-23T09:25:34.900Z",
+   "lastSeen": "2026-12-23T09:41:06.745Z",
    "reg": null,
    "regSource": null,
    "desc": "Here is my much loved 2010 registered Honda CBF 1000 Regrettably selling due to saving up for a house, this is a brilliant bike and i'm very sad to see it go Bike has around 36,700 miles on it and i've done a lot to it in my ownership to make sure it keeps on going! Has a fresh MOT until 3rd December 2027 Bike includes Genuine Honda luggage, so top box and panniers In my ownership i have done the following: -Multiple oil services every 3000 miles or so -Chain and sprockets replaced -New set of tyres - maybe 2500 miles done on them -New generator from West county windings - seen as the best company for these bikes and it was a future proofing cause they are known to fail, also new reg/rec -New spark plugs, air filter, brake fluid and coolant all fairly recently -New battery maybe a year ago -Black widow End cans which sound lovely Bike also has oxford heated grips and usb socket Currently has a private number plate ending in CBF and can be left on if reasonable deal on the bike is made I've used this bike to get to work on for the most part, and also this year, it took me up to the lake district for a short trip and it didn't miss a beat and was super comfortable, really was the per",
@@ -606,7 +606,7 @@
    "sellerName": "hondacr4",
    "listed": "2026-12-16T09:57:32.000Z",
    "firstSeen": "2026-12-23T09:22:39.440Z",
-   "lastSeen": "2026-12-23T09:25:28.084Z",
+   "lastSeen": "2026-12-23T09:41:00.357Z",
    "reg": "WJ59MPE",
    "regSource": "photo (100% sure)",
    "desc": " LISTED FOR SALE IS THIS NICE CLEAN HONDA NT700 IN BLACK THE BIKE FEATURES OXFORD HEATED GRIPS HAS A NEW REAR TYRE ALSO HAS HAD NEW HONDA FRONT AND REAR BRAKE PADS THE BIKE IS IN NICE CONDITION AND HAS COVERED 27,467 MILES THE BIKE WILL COME WITH A NEW 12 MONTH MOT AND ALSO 3 MONTHS WARRANTY WHICH IS EXTENDABLE AND CAN BE ARRANGED WITH A BLUE CHIP WARRANTY AT BUYER COST ANY ENQUIRIES PLEASE DO NOT HESITATE TO MESSAGE OR CALL 0208 648 5395 ",
@@ -656,7 +656,7 @@
    "sellerName": "ac-motoz",
    "listed": "2026-12-15T12:54:56.000Z",
    "firstSeen": "2026-12-23T09:22:48.873Z",
-   "lastSeen": "2026-12-23T09:25:34.900Z",
+   "lastSeen": "2026-12-23T09:41:06.745Z",
    "reg": "PX07EDK",
    "regSource": "photo (99% sure)",
    "desc": " Honda CBF 1000, ABS, 2007. DEPOSIT NOW TAKEN AND PENDING DELIVERY. Mechanicalls- The bike starts, runs and rides well. Engages gears well and clutch feels good. Engine sounds healthy. I highly recommend viewing. Cosmeticalls- the bike is used, so comes with marks and blemishes, consistent with age and mileage. Presentable good overall condition. Viewing highly recommended. V5 present. HPI CLEAR. miles on clock. MOT till 26th April, 2027. Will come with 12 Months MOT before sale. 2 keys. Extras- genuine honda rear top box and side boxes. 8 previous owners. Good amount of service history. Will be serviced before sale. Viewing highly recommended. VIEWINGS VIA APPOINTMENTS ONLY. Delivery available. Message for a quote. Cash or Bank Transfer on collection/ delivery ",
@@ -708,7 +708,7 @@
    "sellerName": "eestiguy",
    "listed": "2026-12-14T13:54:37.000Z",
    "firstSeen": "2026-12-23T09:23:08.105Z",
-   "lastSeen": "2026-12-23T09:25:50.067Z",
+   "lastSeen": "2026-12-23T09:41:21.512Z",
    "reg": null,
    "regSource": null,
    "desc": " Selling my 2004 Honda CBF600. The Swiss army knife of motorcycles. Simple and reliable and dead easy to service yourself. No wasted money taking it to a dealer like newer bikes to fix computer malfunctions that require special diagnostic tools and leave you dead on the side of the road. And it only has one ride mode - YOU! You ride the motorcycle, it doesn't ride you. The way it should be. I completed a 400-mile trip to Wales on this bike in August and it didn’t miss a beat. The boring stuff: ● MOT until July 2027 ● Fresh oil and filter service ● New chain and sprockets ● Six MOTs in a row with no advisories ● Two keys ● Colour-matched Honda top box ● USB and USB-C charging sockets ● 35,000 miles - nothing for a Honda A great all-rounder for commuting, touring or getting into biking without spending silly money. Viewing in Fleet, Hampshire. Test rides with a refundable cash security deposit equal to the asking price. ",
@@ -1776,7 +1776,7 @@
    "sellerName": "pettieboo",
    "listed": "2026-12-20T18:25:07.000Z",
    "firstSeen": "2026-12-23T09:22:45.380Z",
-   "lastSeen": "2026-12-23T09:25:32.707Z",
+   "lastSeen": "2026-12-23T09:41:04.565Z",
    "reg": "VN16UBM",
    "regSource": "photo (100% sure)",
    "desc": "nc750x for sale 25545 miles New front tyre Oxford Heated grips just had a oil and filter change New MOT Black widow exhaust all in great condition ready for the road",
@@ -1841,7 +1841,7 @@
     "ABS not stated – ask seller",
     "Write-off history flagged"
    ],
-   "lastSeen": "2026-12-23T09:25:43.710Z"
+   "lastSeen": "2026-12-23T09:41:15.483Z"
   },
   {
    "id": "v1|267876340612|0",
@@ -1873,7 +1873,7 @@
    "sellerName": "ridedmcmotorbikes",
    "listed": "2026-12-19T00:20:44.000Z",
    "firstSeen": "2026-12-23T09:22:33.573Z",
-   "lastSeen": "2026-12-23T09:25:22.726Z",
+   "lastSeen": "2026-12-23T09:40:55.041Z",
    "reg": "AM69QFB",
    "regSource": "advert text",
    "desc": " a,abbr,acronym,address,applet,article,aside,audio,b,big,blockquote,body,canvas,caption,center,cite,code,dd,del,details,dfn,div,dl,dt,em,embed,fieldset,figcaption,figure,footer,form,h1,h2,h3,h4,h5,h6,header,html,i,iframe,img,ins,kbd,label,legend,li,mark,menu,nav,object,ol,output,p,pre,q,ruby,s,samp,section,small,span,strike,strong,sub,summary,sup,table,tbody,td,tfoot,th,thead,time,tr,tt,u,ul,var,video{font:inherit;margin:0;padding:0;vertical-align:baseline;border:0}article,aside,details,figcaption,figure,footer,header,menu,nav,section{display:block}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:after,blockquote:before,q:after,q:before{content:'';content:none}table{border-spacing:0;border-collapse:collapse}.clearfix:after{content:'';display:block;clear:both;height:0}html{-webkit-text-size-adjust:100%}a{text-decoration:none;color:#0654ba}a:active,a:focus,a:hover,a:link,a:visited{color:#0654ba}.emp--jsRequired,.emp--nonAndroidAppOnly{display:none}table .emp__ad .emp--androidAppOnly{display:none}table .emp__ad .emp--jsRequired,table .emp__ad .emp--nonAndroidAppOnly{display:block}.x-item-description-child .emp__ad .emp--androidAppOnly{display:none}.x-item-d",
@@ -1960,6 +1960,50 @@
     {
      "source": "ebay",
      "url": "https://www.ebay.co.uk/itm/267660746605?_skw=honda+cbf600&hash=item3e51d2df6d:g:CLsAAeSwEXBrIvck"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/198651003759?_skw=suzuki+v-strom+650&hash=item2e4085c36f:g:RGUAAeSwbN1rEISA"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/267854244998?_skw=kawasaki+versys+650&hash=item3e5d5b6c86:g:uTwAAeSwPP9rJ8NP"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/237197171825?_skw=honda+cbf1000&hash=item373a0d9c71:g:J~sAAeSwPWlrIr8K"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/267818816580?_skw=honda+cbf1000&hash=item3e5b3ed444:g:0KIAAeSwtpBrGW9Z"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/267815552313?_skw=honda+cbf1000&hash=item3e5b0d0539:g:bjoAAeSwxKJrGqu-"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/168555367933?_skw=honda+cbf1000&hash=item273eaecdfd:g:JJAAAeSw9k9rEW26"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/940173745305?_skw=suzuki+sv650&hash=itemdae6b8dc99:g:E2EAAeSwPWlrIrcY"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/940164648781?_skw=suzuki+sv650&hash=itemdae62e0f4d:g:z~8AAeSwB~trKYVd"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/168855324449?_skw=suzuki+bandit+650&hash=item27508fc721:g:UB4AAeSwpSVrEW-D"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/327382978410?_skw=suzuki+bandit+650&hash=item4c398bcf6a:g:VTwAAeSwRLBrD~pI"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/227486648470?_skw=suzuki+gsf650&hash=item34f742c896:g:nEYAAeSw--hrDWVH"
     },
     {
      "source": "ebay",
