@@ -3,7 +3,7 @@
 // Every rule here is covered by tools/engine.test.mjs – run `node --test tools/engine.test.mjs` after changing anything.
 
 // Bump when the advert reader changes: the scanner then re-reads every saved advert.
-export const ENGINE = 4;
+export const ENGINE = 5;
 
 const RISERS = { comfort:4, cost:90, note:'bar risers with pull-back (~£60–£120)' };
 const PEGS = { tall:4, cost:120, note:'a peg-lowering kit (~£60–£150) or a reworked taller seat (~£120–£250)' };
@@ -538,7 +538,8 @@ const ABS_FILL = '(?:[\\s-]+(?:have|has|had|got|the|an?|any|come|came|with|fitte
 const ABS_NO = new RegExp(`\\bnon[\\s-]*abs\\b|\\b(?:no|not|without|hasn['’]?t|haven['’]?t|doesn['’]?t|didn['’]?t|isn['’]?t|wasn['’]?t|lacks?|minus)${ABS_FILL}[\\s-]+abs\\b(?!\\s*(?:fault|issue|problem|light|warning|error))|\\babs\\b\\s*(?:brakes?)?\\s*[:=–-]?\\s*(?:no\\b(?!\\s*(?:issue|problem|fault|warning))|n\\/a\\b|none\\b|not\\s+(?:fitted|present|available|equipped|included|on this))`, 'i');
 const ABS_UNSURE = /\b(?:not sure|unsure|don['’]?t know|do not know|no idea|unknown|check whether|optional|as an option|available with)\b[^.!?\n]{0,30}\babs\b|\babs\b\s*(?:\(?optional\)?|was an option)/gi;
 export function readAbs(text){
-  const t = String(text || '').replace(/\banti[\s-]?lock(?:ing)?(?:\s+brak\w+)?(?:\s+system)?\b/gi, 'ABS').replace(ABS_UNSURE, ' ');
+  const t = String(text || '').replace(/\banti[\s-]?lock(?:ing)?(?:\s+brak\w+)?(?:\s+system)?\b/gi, 'ABS').replace(ABS_UNSURE, ' ')
+    .replace(/\babs\b\s*[:–-]?\s*(?:is\s+)?(?:available|optional|an option|where fitted|if fitted|depend\w+)\b[^\n]*/gi, ' ').replace(/\b(?:wet|dry|kerb|curb)?\s*weight\b[^\n]{0,60}\babs\b[^\n]*/gi, ' ');
   const qa = t.match(/\babs\b\s*\?\W*(yes|yep|yeah|no|nope)\b/i); if (qa) return /^y/i.test(qa[1]) ? 'yes' : 'no';
   if (ABS_NO.test(t)) return 'no';
   if (/\babs\b(?!\s*(?:\?|plastics?|fairings?|material|panels?|sheet))/i.test(t)) return 'yes';
@@ -647,6 +648,7 @@ const LINK = '(?:\\W+(?:till?|until|untill|to|expir\\w*|exp|ends?|ending|runs?|o
 const iso = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10);
 const endOf = (y, m) => new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
 const yr = s => s.length === 2 ? 2000 + +s : +s;
+const PASSED = /\bMOT\b[^\n.]{0,14}\bpassed\b|\bpassed\b[^\n.]{0,18}\bMOT\b/i;
 export function readMot(text, listed, now = new Date()){
   const t = String(text || '').replace(/m\s?\.\s?o\s?\.\s?t\b\.?/gi, 'MOT').replace(/\bmot['’]?d?\b/gi, 'MOT');
   const base = listed && !isNaN(Date.parse(listed)) ? new Date(listed) : now, max = new Date(+base + 410 * 864e5);
@@ -656,8 +658,11 @@ export function readMot(text, listed, now = new Date()){
     [`(\\d{1,2})(?:st|nd|rd|th)?(?:\\s+of)?\\s+${MON}\\.?,?\\s*['’]?(\\d{4}|\\d{2})\\b`, m => iso(yr(m[3]), mi(m[2]), +m[1])],
     [`${MON}\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})\\b`, m => iso(+m[3], mi(m[1]), +m[2])],
     [`${MON}\\.?,?\\s*['’]?(\\d{4}|\\d{2})\\b(?!\\s*(?:st|nd|rd|th)\\b)`, m => endOf(yr(m[2]), mi(m[1]))],
-    [`(\\d{1,2})[./-](\\d{4}|\\d{2})(?![\\d./-])`, m => +m[1] <= 12 ? endOf(yr(m[2]), +m[1]) : null],
+    [`(\\d{1,2})[./-](\\d{4}|\\d{2})(?![\\d/-]|\\.\\d)`, m => +m[1] <= 12 ? endOf(yr(m[2]), +m[1]) : null],
   ];
+  // "MOT passed all OK 21/12/2026": good for a year from that day
+  const DATE = '(\\d{1,2})[./-](\\d{1,2})[./-](\\d{4}|\\d{2})\\b', pass = t.match(new RegExp(`\\bMOT\\b[^\\n]{0,14}\\bpass(?:ed)?\\b[^\\n\\d]{0,18}${DATE}`, 'i')) || t.match(new RegExp(`\\bpassed\\b[^\\n\\d]{0,18}\\bMOT\\b[^\\n\\d]{0,12}${DATE}`, 'i'));
+  if (pass) { const on = iso(yr(pass[3]), +pass[2], +pass[1]); if (on && new Date(on) <= new Date(+now + 2 * 864e5) && +now - +new Date(on) < 366 * 864e5) { const until = addMonths(on, 12); return { until, passed: on, days: Math.round((new Date(until) - now) / 864e5) }; } }
   let best = null;
   for (const mm of t.matchAll(/\bMOT\b/g)) {
     const rest = t.slice(mm.index + 3, mm.index + 75), before = t.slice(Math.max(0, mm.index - 14), mm.index);
@@ -676,12 +681,17 @@ export function readMot(text, listed, now = new Date()){
     const only = rest.match(new RegExp(`^${LINK}(?:till?|until|to|expires?(?: in)?|exp|ends?|runs? out|due|through)\\W+(?:the\\W+)?(?:end\\W+)?(?:of\\W+)?${MON}\\b`, 'i'));
     if (only) { const mo = mi(only[1]); let y = base.getUTCFullYear(); if (mo - 1 < base.getUTCMonth()) y++; best = { until: endOf(y, mo) }; break; }
   }
+  if (!best && /\bMOT\b[^\n.]{0,16}\b(?:passed|done|completed|just done)\b[^\n.]{0,10}\b(?:just|today|yesterday|(?:this|last) (?:week|month)|(?:a|one|two|1|2) weeks? ago)\b|\bMOT\s+(?:is |was |has )?(?:just|recently)\s+(?:been\s+)?(?:done|passed|completed)\b|\b(?:just|recently|freshly)\s+(?:been\s+)?(?:MOT(?:['’]?d)?|(?:had|passed) (?:a |an |its |the )?(?:new |fresh )?MOT)\b/i.test(t)) best = { until: addMonths(base.toISOString(), 12), months: 12 };
   if (!best) {
     const n = t.match(/(\d{1,2})\s*\+?\s*months?['’]?\s*(?:of\s*|new\s*|full\s*|fresh\s*|worth of\s*)*MOT\b/i) || t.match(/\bMOT\b\s*(?:for\s*|of\s*|[-:]\s*|has\s*|with\s*)?(\d{1,2})\s*months?\b/i);
     if (n && +n[1] >= 1 && +n[1] <= 13) best = { until: addMonths(base.toISOString(), Math.min(12, +n[1])), months: +n[1] };
     else if (/\b(?:(?:full|1|one|a|new|fresh)\s*)?years?['’]?s?\s*(?:of\s*|new\s*|full\s*)?MOT\b|\b(?:new|fresh|full)\s+MOT\b(?!\s*(?:needed|required))|\bMOT\s+(?:for\s+)?(?:a|one|1|full)\s+year\b/i.test(t) && !/\b(?:needs?|requires?|will need)\s+(?:a\s+)?(?:new|fresh|full)\s+MOT\b/i.test(t)) best = { until: addMonths(base.toISOString(), 12), months: 12 };
   }
-  if (best) { best.days = Math.round((new Date(best.until) - now) / 864e5); best.promised = /\b(?:will (?:come|be sold|have|get)|comes? with|supplied with|before sale|on sale)\b[^.!?\n]{0,30}\bMOT\b/i.test(t) || undefined; if (best.days < 0) return { ...best, none: true }; return best; }
+  if (best) {
+    best.promised = /\b(?:will (?:come|be sold|have|get)|comes? (?:fully serviced (?:and|with)|with)|supplied with|sold with|before sale|on sale)\b[^.!?\n]{0,40}\bMOT\b/i.test(t) && !PASSED.test(t) || undefined;
+    if (best.promised && best.months) best.until = addMonths(now.toISOString(), 12);
+    best.days = Math.round((new Date(best.until) - now) / 864e5); return best.days < 0 ? { ...best, none: true } : best;
+  }
   const none = /\b(?:no|without|needs?(?:\s+an?)?|out of|expired|requires?(?:\s+an?)?|hasn['’]?t got(?:\s+an)?|not got(?:\s+an)?|will need(?:\s+an?)?)\s+(?:current\s+|valid\s+|new\s+|fresh\s+)?MOT\b(?!\s*(?:issues?|advisor\w*|problems?|worr\w+|fail\w*|history))|\bMOT\s+(?:has\s+|is\s+|just\s+)?(?:expired|ran out|run out|lapsed|needed|required)\b|\b(?:on|currently)\s+sorn\b|\bsorn(?:ed|'d)?\b/i;
   return none.test(t) ? { none: true } : null;
 }
@@ -703,8 +713,18 @@ const FLAGS = [
   { k:'nov5', lvl:'bad', pts:-14, t:'No V5C logbook', re:/\b(?:no|lost|without|missing)\s+(?:the\s+)?(?:v5c?|log ?book)\b|\b(?:v5c?|log ?book)\s+(?:is\s+|has been\s+)?(?:lost|missing|applied for|on its way)\b|\bv5c?(?: registration)?(?: document)?:?\s*not present\b/i },
   { k:'finance', lvl:'bad', pts:-15, t:'Outstanding finance mentioned', re:/\boutstanding finance\b|\bstill on finance\b|\bfinance (?:owing|outstanding|to clear)\b/i, neg:true },
   { k:'crash', lvl:'bad', pts:-10, t:'Mentions a crash or being knocked over', re:/\bcrashed\b|\bcrash damage\b|\baccident\b(?!\s*(?:-|\s)?(?:damage\s*)?free)|\bknocked over\b|\bbeen dropped\b|\b(?:front|rear) end (?:is\s+)?damaged?\b|\bbent (?:forks?|frame|bars?|yoke)\b|\bwent down\b/i, neg:true },
-  { k:'absfault', lvl:'bad', pts:-10, cost:200, t:'ABS fault or warning light mentioned', re:/\babs\b[^.!?\n]{0,22}\b(?:light (?:is |stays |comes |keeps )?(?:on\b|coming on)|fault\w*|not working|doesn['’]?t work|disconnected|disabled|removed)|\babs (?:warning )?light (?:is |stays )?on\b/i, neg:true },
-  { k:'warnlight', lvl:'bad', pts:-8, cost:150, t:'Warning light on', re:/\b(?:engine|eml|fi|management|oil|warning)\s+(?:warning\s+)?light\s+(?:is\s+|stays\s+|comes\s+)?(?:on\b|coming on)/i, neg:true },
+  { k:'absfault', lvl:'bad', pts:-10, cost:200, t:'ABS fault or warning light mentioned', re:/\babs\b[^.!?\n]{0,22}\b(?:fault\w*|not working|(?:is|does)n['’]?t work\w*|disconnected|disabled|removed|playing up|intermittent)\b|\babs\s+(?:warning\s+|dash(?:board)?\s+)?(?:light|lamp)\s+(?:(?:is|are|was|stays?|comes?|keeps? coming|has come|has been)\s+)?(?:(?:currently|now|still|permanently|always|constantly|intermittently|sometimes|just)\s+)*on\b(?!\s*,?\s*(?:with|when|at|then|start|ignition|and (?:then )?(?:goes|off)))|\babs\s+(?:warning\s+)?(?:light|lamp)\s+(?:is\s+)?(?:lit|illuminated|flashing|coming on)\b/i, neg:true },
+  { k:'warnlight', lvl:'bad', pts:-8, cost:150, t:'Warning light on', re:/\b(?:engine(?: management)?|eml|fi|management|oil|warning|traction control)\s+(?:warning\s+)?(?:light|lamp)\s+(?:(?:(?:is|are|was|stays?|comes?|keeps? coming|has come|has been)\s+)?(?:(?:currently|now|still|permanently|always|constantly|intermittently|sometimes|just)\s+)*on\b(?!\s*,?\s*(?:with|when|at|then|start|ignition|and (?:then )?(?:goes|off)))|(?:is\s+)?(?:lit|illuminated|flashing|coming on)\b)/i, neg:true },
+  { k:'motfail', lvl:'warn', pts:-4, t:'It failed a recent MOT: make sure it has passed before you pay', re:/\bfailed\s+(?:the|its|it['’]?s|an|on|for|mot)\b|\bmot\s+fail(?:ed|ure)\b/i, neg:true },
+  { k:'broken', lvl:'warn', pts:-4, cost:60, t:'Something isn’t working', re:/\b(?:indicators?|horn|(?:head|brake|tail|rear|front)?\s?lights?|speedo(?:meter)?|clocks?|dash(?:board)?|display|rev counter|fuel gauge|starter(?: button| motor)?|heated grips?|electrics?|switch(?:gear|es)?|immobiliser|alarm)\b[^.!?\n]{0,20}\b(?:(?:not|(?:is|are|do|does|did|has|have)n['’]?t)\s+(?:currently\s+|always\s+|been\s+)?(?:work\w*|function\w*)|faulty|broken|intermittent|playing up|stopped working)\b|\bbroken\s+(?:indicators?|mirrors?|levers?|foot ?pegs?|fairings?|clips?|screen|speedo\w*|lights?|switch|mounts?)\b/i },
+  { k:'needstyres', lvl:'warn', pts:-6, cost:280, t:'Needs new tyres', re:/\bt[yi]res\b[^.!?\n,]{0,20}\b(?:needs?|needing|require|will need|due|could do with|bald|worn out|past their best|perished)\b|\bneeds?\s+(?:(?:two|2|both|new|a|set|pair|of)\s+)+t[yi]res\b/i, neg:true },
+  { k:'needstyre', lvl:'warn', pts:-3, cost:140, t:'A tyre needs replacing', re:/\b(?:front|rear|back)\s+t[yi]re\b[^.!?\n,]{0,20}\b(?:needs?|needing|requires?|will need|due|could do with|bald|worn|perished|on (?:its|the) limit)\b|\bneeds?\s+(?:a\s+)?(?:new\s+)?(?:front|rear|back)\s+t[yi]re\b/i, neg:true },
+  { k:'forks', lvl:'warn', pts:-4, cost:180, t:'Fork seals may need doing', re:/\bfork\s+seals?\b[^.!?\n,]{0,20}\b(?:needs?|needing|requires?|leak\w*|weep\w*|misting|attention|gone|due)\b|\b(?:needs?|requires?)\s+(?:new\s+)?fork\s+seals?\b/i, neg:true },
+  { k:'needschain', lvl:'warn', pts:-3, cost:170, t:'Needs a chain and sprockets', re:/\bchain\b(?:\s*(?:and|&|\+)\s*sprockets?)?[^.!?\n,]{0,16}\b(?:needs?|needing|will need|due|worn|stretched|tight spots?)\b|\bneeds?\s+(?:a\s+)?(?:new\s+)?chain\b/i, neg:true },
+  { k:'needsbrakes', lvl:'warn', pts:-3, cost:100, t:'Brakes need attention', re:/\b(?:pads|discs|brakes|callipers?|calipers?)\b[^.!?\n,]{0,16}\b(?:needs?|needing|will need|due|worn|binding|sticking|seized)\b|\bneeds?\s+(?:new\s+)?(?:(?:front|rear|brake)\s+)*(?:pads|discs)\b/i, neg:true },
+  { k:'battery', lvl:'warn', pts:-2, cost:60, t:'Needs a battery', re:/\bbattery\b[^.!?\n,]{0,16}\b(?:needs?|needing|will need|dead|flat|weak|won['’]?t hold)\b|\bneeds?\s+(?:a\s+)?(?:new\s+)?battery\b/i, neg:true },
+  { k:'dent', lvl:'warn', pts:-2, t:'Has a dent: look closely at the photos', re:/\bdent(?:s|ed)?\b/i, neg:true },
+  { k:'noride', lvl:'info', t:'No test ride on the road, so take someone who knows bikes', re:/\bno\s+(?:public\s+)?(?:road\s+)?(?:test\s+(?:rides?|drives?)|road\s+tests?)\b(?!\s+(?:unless|without|until|if)\b)/i },
   { k:'noise', lvl:'bad', pts:-8, t:'Mentions a noise, smoke or overheating', re:/\b(?:misfir\w+|overheat\w*|smok(?:es|ing)|rattl(?:e|es|ing)|clunk\w*|jumps? out of gear|slipping clutch|clutch slip\w*)\b(?!\s*-?\s*free)/i, neg:true },
   { k:'leak', lvl:'warn', pts:-5, cost:150, t:'Mentions a leak', re:/\bleak(?:s|ing|y)?\b(?!\s*-?\s*free)|\bweep(?:s|ing)\b/i, neg:true },
   { k:'blow', lvl:'warn', pts:-4, cost:100, t:'Exhaust is blowing', re:/\bblow(?:ing|s)?\b[^.!?\n]{0,14}\bexhaust\b|\bexhaust\b[^.!?\n]{0,14}\bblow(?:ing|s)?\b/i, neg:true },
@@ -734,8 +754,8 @@ export function readFlags(text){
       hit = m; break; }
     if (hit) out.push({ k: f.k, lvl: f.lvl, t: f.t, ...(f.pts ? { pts: f.pts } : {}), ...(f.cost ? { cost: f.cost } : {}), q: t.slice(Math.max(0, hit.index - 22), hit.index + hit[0].length + 26).replace(/\s+/g, ' ').trim() });
   }
-  if (out.some(f => f.k === 'fsh')) return out.filter(f => f.k !== 'serviced');
-  return out;
+  const has = k => out.some(f => f.k === k), drop = new Set([has('fsh') && 'serviced', PASSED.test(t) && 'motfail', has('needstyres') && 'needstyre', (has('needstyres') || has('needstyre')) && 'newtyres', has('needschain') && 'chain', out.some(f => f.k === 'warnlight' && /\babs\b/i.test(f.q)) && has('absfault') && 'warnlight', out.some(f => f.k === 'leak' && /fork/i.test(f.q)) && has('forks') && 'leak']);
+  return out.filter(f => !drop.has(f.k));
 }
 export const stopFlag = l => (l?.flags || []).find(f => f.lvl === 'stop') || null;
 
@@ -875,6 +895,7 @@ export function dealScore(l, review, cfg = {}){
     r(-3, 'MOT history not checked yet');
     const m = l.motAd;
     if (m?.none) r(-9, 'No MOT: you can’t test ride it on the road, and it may need work to pass');
+    else if (m && m.promised) r(1, 'A new MOT is promised with the sale: see the pass before you pay');
     else if (m && m.days >= 240) r(4, `Advert says MOT until ${fmtD(m.until)}`);
     else if (m && m.days >= 90) r(2, `Advert says MOT until ${fmtD(m.until)}`);
     else if (m && m.days < 60) r(-3, `MOT runs out soon (${fmtD(m.until)})`);
@@ -983,6 +1004,7 @@ export function scoreListing(l, review, req = {}, comps = null){
   return { score: overall, verdict, fit, deal, reasons: deal.reasons, model: fit.model, value: deal.value, stop };
 }
 // Can the app pick this one for the shortlist by itself? If not, say why (used by the scanner and the app).
+export const absFault = l => (l?.flags || []).some(f => f.k === 'absfault');
 export function shortlistCheck(l, sc, req = {}){
   const R = { ...DEFAULTS, ...req }, no = [], ask = [];
   if (sc.stop) no.push(sc.stop.t);
@@ -993,6 +1015,7 @@ export function shortlistCheck(l, sc, req = {}){
   else if (R.absRequired && l.abs === 'unlikely') no.push('Probably no ABS');
   else if (R.absRequired && l.abs === 'likely') ask.push('ABS likely: verify before buying');
   else if (R.absRequired && !hasAbs(l.abs)) ask.push('ABS not stated: ask the seller');
+  if (R.absRequired && absFault(l)) no.push('ABS fault');
   if (sc.fit.score < R.minFit) no.push('Below your minimum fit score');
   if (l.writeOff) no.push(writeOffLabel(l.writeOff));
   return { ok: !no.length, no, ask };
@@ -1002,9 +1025,9 @@ export function shortlistCheck(l, sc, req = {}){
 export function evidence(l, review){
   const wrong = review && l.mot ? motMismatch(l, l.mot) : null;
   const f = [
-    { k: 'abs', label: 'ABS', ok: hasAbs(l.abs) || l.abs === 'no' ? 1 : l.abs === 'likely' ? .5 : 0, note: l.absWhy || '', ask: 'Ask if it has ABS' },
+    { k: 'abs', label: 'ABS', ok: absFault(l) ? .5 : hasAbs(l.abs) || l.abs === 'no' ? 1 : l.abs === 'likely' ? .5 : 0, note: absFault(l) ? 'It has ABS, but the advert mentions a fault or a warning light. Ask for it to be fixed first, or allow for the repair' : l.absWhy || '', ask: absFault(l) ? 'Ask about the ABS fault' : 'Ask if it has ABS' },
     { k: 'reg', label: 'Registration', ok: l.reg ? (l.regNote ? .5 : 1) : 0, note: l.reg ? `${l.reg}${l.regSource ? `, from the ${l.regSource}` : ''}${l.regAge ? `. Issued ${l.regAge}` : ''}${l.regNote ? `. ${l.regNote}` : ''}` : l.regNote || `Not in the advert${l.regHint ? `, but eBay shows it has a “${l.regHint}” plate` : ''}`, ask: 'Ask for the reg' },
-    { k: 'mot', label: 'MOT history', ok: review && !wrong ? 1 : l.motAd?.until && !l.motAd.none ? .5 : 0, note: wrong || (review ? `${review.stats.tests} tests checked${review.expiry ? `, valid until ${fmtD(review.expiry)}` : ''}` : l.motAd?.none ? 'Advert says it has no MOT' : l.motAd?.until ? `Advert says until ${fmtD(l.motAd.until)}, history not checked` : 'Not checked'), ask: 'Add the MOT history' },
+    { k: 'mot', label: 'MOT history', ok: review && !wrong ? 1 : l.motAd?.until && !l.motAd.none ? .5 : 0, note: wrong || (review ? `${review.stats.tests} tests checked${review.expiry ? `, valid until ${fmtD(review.expiry)}` : ''}` : l.motAd?.none ? 'Advert says it has no MOT' : l.motAd?.promised ? 'A new MOT is promised with the sale, so see the pass before you pay' : l.motAd?.until ? `Advert says until ${fmtD(l.motAd.until)}, history not checked` : 'Not checked'), ask: 'Add the MOT history' },
     { k: 'miles', label: 'Mileage', ok: l.mileage != null && review?.stats?.lastMiles != null && !wrong ? (l.mileage + 200 >= review.stats.lastMiles ? 1 : 0) : (l.mileage ?? review?.stats?.lastMiles) != null ? .5 : 0, note: l.mileage != null ? `${fmtMiles(l.mileage)}${review?.stats?.lastMiles != null && !wrong ? (l.mileage + 200 >= review.stats.lastMiles ? ', agrees with the MOT history' : `, but the MOT history says ${fmtMiles(review.stats.lastMiles)}`) : ', the seller’s figure'}` : review?.stats?.lastMiles != null ? `${fmtMiles(review.stats.lastMiles)} at the last MOT` : 'Not stated', ask: 'Ask for the mileage' },
     { k: 'history', label: 'Write-off check', ok: l.writeOff ? (l.writeOff.length > 1 || l.writeOff === 'X' ? .5 : 1) : l.history?.level === 'checked' || l.hpi ? 1 : l.history ? .5 : 0, note: l.hpi ? 'You checked it: clear' : l.writeOff ? `Recorded as a ${l.writeOff === 'X' ? 'write-off, category not given' : writeOffLabel(l.writeOff)}. Ask for photos or receipts of the repair` : l.history?.text || 'Not checked', ask: 'Do a history check before paying' },
     { k: 'quote', label: 'Insurance', ok: l.quote ? 1 : 0, note: l.quote ? `Your quote: £${Math.round(l.quote).toLocaleString('en-GB')} a year` : 'No quote yet', ask: 'Get a quote' },

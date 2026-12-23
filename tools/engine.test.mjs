@@ -180,6 +180,38 @@ test('eBay’s part-hidden plate settles whose plate is in the photo', () => {
   assert.equal(l([{ reg: 'SH09BFJ', confidence: .99 }]).reg, 'SH09BFJ');
   const other = l([{ reg: 'LM59XYZ', confidence: .99 }]); assert.equal(other.reg, null); assert.match(other.regNote, /“09” plate, not LM59XYZ/); assert.equal(other.regHint, '09');
 });
+test('specification sheets do not count as saying it has ABS', () => {
+  const l = (d, year) => read({ title: 'Suzuki SV650', desc: d, given: { year } });
+  assert.equal(l('ABS: Available depending on model\nWet weight: Approximately 197kg (ABS version)', 2012).abs, 'likely'); assert.equal(l('ABS: Available depending on model\nWet weight: Approximately 197kg (ABS version)', 2017).abs, 'standard');
+  assert.equal(l('ABS optional on this model', 2008).abs, 'unknown'); assert.equal(l('This is the ABS version', 2008).abs, 'yes');
+});
+test('an MOT that failed and then passed', () => {
+  const l = read({ title: 'Honda NT700VA Deauville 2008', desc: 'I took it for an MOT last week, and she only failed on the brake light switch. So the bike will come with a full years MOT.\nUpdate: MOT Passed all Ok. 21/12/2026' });
+  assert.equal(l.motAd.until, '2027-12-21'); assert.equal(l.motAd.promised, undefined); assert.ok(!l.flags.some(f => f.k === 'motfail'));
+  assert.equal(read({ title: 'Honda CBF600', desc: 'will come with a full years MOT' }).motAd.promised, true);
+  // an old advert that promises a year's MOT means a year from the sale
+  const old = read({ title: 'Suzuki GSF 650', desc: 'It will come fully serviced and 1 years mot', listed: '2025-09-22T10:00:00Z' }); assert.equal(old.motAd.promised, true); assert.equal(old.motAd.none, undefined); assert.equal(old.motAd.until, '2027-12-23');
+  assert.equal(read({ title: 'Suzuki Gladius', desc: 'MOT exp 05/27Engine damage - non runner52,000 miles' }).motAd.until, '2027-05-31');
+  assert.equal(read({ title: 'Honda CBF600', desc: '- MOT passed just one week ago', listed: '2026-11-20T10:00:00Z' }).motAd.until, '2027-11-20');
+  assert.equal(read({ title: 'Honda CBF600', desc: 'MOT just done', listed: '2026-12-01T10:00:00Z' }).motAd.until, '2027-12-01');
+});
+test('problems sellers own up to, in their own words', () => {
+  const kinds = d => read({ title: 'Honda NC700X 2012', desc: d }).flags.map(f => f.k);
+  each([
+    ['For full transparency, the ABS warning light is currently on.', 'absfault'], ['abs light stays on', 'absfault'], ['ABS light is flashing', 'absfault'], ['engine management light has come on', 'warnlight'],
+    ['I took it for an MOT yesterday, and she only failed on the brake light switch.', 'motfail'], ['* Indicators currently not working', 'broken'], ['heated grips don’t work', 'broken'], ['has a broken mirror', 'broken'],
+    ['the rear tyre will need replacing and the fork seals may need attention', 'needstyre'], ['the rear tyre will need replacing and the fork seals may need attention', 'forks'], ['Needs new tyres', 'needstyres'], ['chain and sprockets need replacing', 'needschain'],
+    ['Battery has gone flat', 'battery'], ['minor tank dent', 'dent'], ['no public road test at this stage', 'noride'],
+  ], (d, k) => assert.ok(kinds(d).includes(k), `${k}: ${d} -> ${kinds(d)}`));
+  // and the same words when there is nothing wrong
+  each(['ABS light comes on with the ignition and goes off as it should', 'no warning lights on the dash', 'No dents or scratches', 'never failed an MOT', 'all lights working, heated grips work well', 'new front tyre, new fork seals', 'brand new battery', 'chain and sprockets replaced', 'new rear tyre fitted', 'No test rides unless I have the full amount in my hand', 'fork seals replaced last year'],
+    d => assert.deepEqual(kinds(d).filter(k => ['absfault', 'warnlight', 'motfail', 'broken', 'needstyre', 'needstyres', 'forks', 'needschain', 'needsbrakes', 'battery', 'dent', 'noride'].includes(k)), [], d));
+  assert.ok(!kinds('Needs new tyres').includes('newtyres'), 'needing tyres is not a good point'); assert.deepEqual(kinds('the ABS warning light is on').filter(k => k === 'warnlight'), [], 'one light, one warning');
+  // a bike whose ABS isn’t working is not put forward
+  const l = read({ title: 'Honda NC700X 2012 ABS', desc: 'the ABS warning light is currently on', price: 2350 }), sc = A.scoreListing(l, null, {}, null);
+  assert.ok(A.shortlistCheck(l, sc, {}).no.includes('ABS fault')); assert.match(A.evidence(l, null).facts[0].note, /fault or a warning light/);
+});
+
 test('sales patter is not a warning, and MOT dates are not the bike’s age', () => {
   assert.ok(!read({ title: 'Yamaha FZ6 2007', desc: 'Whether you’re looking for a project or gearing up for the road, talk to us' }).flags.some(f => f.k === 'project'));
   assert.ok(!read({ title: 'Yamaha FZ6 2007', desc: '£200 deposit will secure a bike for you', seller: 'dealer' }).flags.some(f => f.k === 'deposit'));

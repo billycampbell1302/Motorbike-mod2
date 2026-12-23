@@ -196,7 +196,7 @@ details>:last-child{margin-bottom:12px}
 <div id="notice"></div>
 <header class="top">
   <img src="../icons/motoscout.svg" alt="" width="36" height="36">
-  <h1>MotoScout</h1><small id="buildLabel">v2026.12.23.09</small>
+  <h1>MotoScout</h1><small id="buildLabel">v2026.12.23.10</small>
 </header>
 
 <main id="main">
@@ -294,7 +294,7 @@ details>:last-child{margin-bottom:12px}
   </div>
   <div class="card" id="appUpdates">
     <h2>App version</h2>
-    <p class="small soft">You have version <b id="buildVersion">2026.12.23.09</b>. <span id="updateStatus" aria-live="polite"></span></p>
+    <p class="small soft">You have version <b id="buildVersion">2026.12.23.10</b>. <span id="updateStatus" aria-live="polite"></span></p>
     <button class="btn" id="checkUpdates">Check for updates</button>
   </div>
   </div>
@@ -309,7 +309,7 @@ details>:last-child{margin-bottom:12px}
 </nav>
 
 <script type="module">
-const BUILD_VERSION = '2026.12.23.09';
+const BUILD_VERSION = '2026.12.23.10';
 const BUILD_NUMBER = Number(BUILD_VERSION.replaceAll('.', '')); // must match finder/build.json
 const A = await import(`./analyse.js?v=${BUILD_VERSION}`);
 
@@ -410,16 +410,16 @@ const isNew = l => !!(lastVisit && l.firstSeen && Date.parse(l.firstSeen) > Date
 const band = s => s >= 75 ? 'var(--green)' : s >= 62 ? '#9ccc3c' : s >= 48 ? 'var(--amber)' : 'var(--red)';
 const icon = lvl => ({ g: ['✓', 'g'], a: ['!', 'a'], r: ['✕', 'r'], n: ['○', 'n'] }[lvl]);
 const ic = lvl => { const [t, c] = icon(lvl); return `<span class="ic ${c}" aria-hidden="true">${t}</span>`; };
-const FLAG = { stolen: 'Recorded stolen', scrapped: 'Recorded scrapped', exported: 'Recorded exported', reserved: 'Deposit taken', spares: 'Spares or repair', nonrunner: 'Not running', project: 'Needs work', unproven: 'May not run', nokey: 'No key', nov5: 'No logbook', finance: 'Finance owing', crash: 'Crash damage', absfault: 'ABS fault', warnlight: 'Warning light', noise: 'Noise or smoke', leak: 'Leak', blow: 'Exhaust blowing', engineswap: 'Engine swapped', clockswap: 'Clocks replaced', rust: 'Rust', laidup: 'Been standing', lowered: 'Lowered', import: 'Import', deposit: 'Wants a deposit', newv5: 'New logbook' };
+const FLAG = { stolen: 'Recorded stolen', scrapped: 'Recorded scrapped', exported: 'Recorded exported', reserved: 'Deposit taken', spares: 'Spares or repair', nonrunner: 'Not running', project: 'Needs work', unproven: 'May not run', nokey: 'No key', nov5: 'No logbook', finance: 'Finance owing', crash: 'Crash damage', absfault: 'ABS fault', warnlight: 'Warning light', motfail: 'Failed its MOT', broken: 'Something broken', needstyres: 'Needs tyres', needstyre: 'Needs a tyre', forks: 'Fork seals', needschain: 'Needs a chain', needsbrakes: 'Needs brakes', battery: 'Needs a battery', dent: 'Dented', noise: 'Noise or smoke', leak: 'Leak', blow: 'Exhaust blowing', engineswap: 'Engine swapped', clockswap: 'Clocks replaced', rust: 'Rust', laidup: 'Been standing', lowered: 'Lowered', import: 'Import', deposit: 'Wants a deposit', newv5: 'New logbook' };
 const tag = (t, c = '') => `<span class="tag ${c}">${esc(t)}</span>`;
 function tagsFor({ l, rv, sc }, max = 9) {
   const t = [];
   for (const f of l.flags || []) if (f.lvl === 'stop' || f.lvl === 'bad') t.push(tag(FLAG[f.k] || f.t, 'r'));
   if (l.writeOff) t.push(tag(l.writeOff === 'X' ? 'Write-off' : A.writeOffLabel(l.writeOff), 'r'));
-  t.push({ yes: tag('ABS', 'g'), standard: tag('ABS standard', 'g'), likely: tag('ABS likely', 'a'), unlikely: tag('Probably no ABS', 'r'), no: tag('No ABS', 'r') }[l.abs] || tag('Ask about ABS', 'a'));
+  if (!A.absFault(l)) t.push({ yes: tag('ABS', 'g'), standard: tag('ABS standard', 'g'), likely: tag('ABS likely', 'a'), unlikely: tag('Probably no ABS', 'r'), no: tag('No ABS', 'r') }[l.abs] || tag('Ask about ABS', 'a'));
   if (rv && !A.motMismatch(l, l.mot)) t.push(rv.stats.motDaysLeft != null && rv.stats.motDaysLeft < 0 ? tag('MOT expired', 'r') : tag('MOT history checked', 'g'));
   else if (rv) t.push(tag('Wrong MOT history', 'r'));
-  else if (l.motAd?.none) t.push(tag('No MOT', 'r')); else if (l.motAd?.until) t.push(tag(`MOT to ${day(l.motAd.until, { month: 'short', year: 'numeric' })}`, l.motAd.days < 60 ? 'a' : ''));
+  else if (l.motAd?.none) t.push(tag('No MOT', 'r')); else if (l.motAd?.promised) t.push(tag('New MOT promised', 'a')); else if (l.motAd?.until) t.push(tag(`MOT to ${day(l.motAd.until, { month: 'short', year: 'numeric' })}`, l.motAd.days < 60 ? 'a' : ''));
   if (l.priceDrop) t.push(tag(`Down ${gbp(l.priceDrop)}`, 'g'));
   if (l.replyReview) t.push(tag({ good: 'Reply looks good', walk: 'Reply: red flags', sold: 'Seller says sold', caution: 'Reply: check' }[l.replyReview.verdict] || 'Reply', { good: 'g', walk: 'r' }[l.replyReview.verdict] || 'a'));
   for (const f of l.flags || []) if (f.lvl === 'warn') t.push(tag(FLAG[f.k] || f.t, 'a'));
@@ -453,7 +453,7 @@ function whyHidden(x) { // the first reason a bike isn't in the list, in plain w
   if (F.budget && l.price != null && l.price > Math.min(REQ.budget, 2500)) return 'over budget';
   if (F.problems && sc.stop) return 'broken, reserved or for spares';
   if (F.problems && REQ.absRequired && l.abs === 'no') return 'without ABS';
-  if (F.abs && !A.hasAbs(l.abs)) return 'without confirmed ABS';
+  if (F.abs && (!A.hasAbs(l.abs) || A.absFault(l))) return 'without confirmed, working ABS';
   return null;
 }
 const SORT = { score: (a, b) => b.sc.score - a.sc.score || b.ev.got - a.ev.got, fit: (a, b) => b.sc.fit.score - a.sc.fit.score, deal: (a, b) => b.sc.deal.score - a.sc.deal.score, price: (a, b) => (a.l.price ?? 1e9) - (b.l.price ?? 1e9), distance: (a, b) => (a.l.distance ?? 1e9) - (b.l.distance ?? 1e9), new: (a, b) => Date.parse(b.l.listed || b.l.firstSeen || 0) - Date.parse(a.l.listed || a.l.firstSeen || 0), sure: (a, b) => b.ev.got - a.ev.got || b.sc.score - a.sc.score };
@@ -551,7 +551,7 @@ function sidePanel(x) {
     <h2 class="title">${esc(nameOf(l))}</h2>
     <p class="small mute" style="margin-bottom:8px">${esc(l.seller === 'dealer' ? 'Dealer' : 'Private seller')} on ${esc(siteOf(l) === 'Added by you' ? 'an advert you added' : siteOf(l))}${l.location ? ` in ${esc(l.location)}` : ''}${listed}.${l.alsoOn?.length ? ` Also on ${l.alsoOn.filter(a => safe(a.url)).map(a => `<a href="${esc(safe(a.url))}" target="_blank" rel="noopener noreferrer">${esc(a.source === 'ebay' ? 'eBay' : cap(a.source))}</a>`).join(', ')}.` : ''}</p>
     ${plate(l.reg)}
-    <dl class="keyfx"><div><dt>Price${l.advertPrice ? ' (their offer)' : l.priceKind === 'auction' ? ' (bid so far)' : ''}</dt><dd>${l.price != null ? gbp(l.price) : 'Ask'}</dd></div><div><dt>Mileage</dt><dd>${l.mileage ? A.fmtMiles(l.mileage) : rv?.stats?.lastMiles ? A.fmtMiles(rv.stats.lastMiles) : 'Ask'}</dd></div><div><dt>ABS</dt><dd>${{ yes: 'Yes', standard: 'Standard', likely: 'Likely', unlikely: 'Unlikely', no: 'No' }[l.abs] || 'Ask'}</dd></div><div><dt>Distance</dt><dd>${l.distance != null ? `${l.distance} mi` : 'Unknown'}</dd></div></dl>
+    <dl class="keyfx"><div><dt>Price${l.advertPrice ? ' (their offer)' : l.priceKind === 'auction' ? ' (bid so far)' : ''}</dt><dd>${l.price != null ? gbp(l.price) : 'Ask'}</dd></div><div><dt>Mileage</dt><dd>${l.mileage ? A.fmtMiles(l.mileage) : rv?.stats?.lastMiles ? A.fmtMiles(rv.stats.lastMiles) : 'Ask'}</dd></div><div><dt>ABS</dt><dd>${A.absFault(l) ? 'Fault' : { yes: 'Yes', standard: 'Standard', likely: 'Likely', unlikely: 'Unlikely', no: 'No' }[l.abs] || 'Ask'}</dd></div><div><dt>Distance</dt><dd>${l.distance != null ? `${l.distance} mi` : 'Unknown'}</dd></div></dl>
     <div class="verdict">${ring(sc.score)}<div><strong style="color:${verdictOf(x).c}">${esc(verdictOf(x).t)}</strong>${pair('Fits you', sc.fit.score)}${pair('Deal', sc.deal.score)}</div></div>
     ${st === 'sold' ? '<div class="note a">You marked this as gone, so it’s hidden from your lists.</div>' : st === 'rejected' ? '<div class="note a">You ruled this one out.</div>' : raw404(l)}
     ${stale && !l.gone ? `<p class="small mute">Last seen on ${esc(siteOf(l))} on ${day(l.lastSeen)}, so check it’s still for sale.</p>` : ''}
@@ -632,7 +632,7 @@ const uploader = l => `<label class="drop"><b>Choose the MOT history PDF</b><spa
 function motPane(x) {
   const { l, rv } = x, wrong = rv && A.motMismatch(l, l.mot);
   if (!rv) return `<div class="card"><h2>MOT history not added yet</h2>
-      ${l.motAd?.until ? `<p>${l.motAd.official ? `DVLA shows the MOT ${l.motAd.none ? 'ran out on' : 'is valid until'} <b>${day(l.motAd.until, { day: 'numeric', month: 'long', year: 'numeric' })}</b>.` : `The advert says the MOT ${l.motAd.none ? 'was due to run out in' : 'lasts until'} <b>${day(l.motAd.until, { month: 'long', year: 'numeric' })}</b>. The history shows real mileage, fails and what needs fixing.`}</p>` : l.motAd?.none ? '<p>The advert says it has <b>no MOT</b>, so you can’t test ride it on the road.</p>' : ''}
+      ${l.motAd?.promised ? '<p>A new MOT is <b>promised with the sale</b>. See the pass certificate, or check the reg on gov.uk, before you pay.</p>' : l.motAd?.until ? `<p>${l.motAd.official ? `DVLA shows the MOT ${l.motAd.none ? 'ran out on' : 'is valid until'} <b>${day(l.motAd.until, { day: 'numeric', month: 'long', year: 'numeric' })}</b>.` : `The advert says the MOT ${l.motAd.none ? 'was due to run out in' : 'lasts until'} <b>${day(l.motAd.until, { month: 'long', year: 'numeric' })}</b>. The history shows real mileage, fails and what needs fixing.`}</p>` : l.motAd?.none ? '<p>The advert says it has <b>no MOT</b>, so you can’t test ride it on the road.</p>' : ''}
       ${l.regNote ? `<div class="note a">${esc(l.regNote)}</div>` : ''}
       <ol class="qs"><li>${l.reg ? `Open the free check for ${plate(l.reg)}` : 'Get the reg from the seller, then open the free check'}<div class="btns" style="margin-top:7px"><a class="btn sm pri" href="${esc(motUrl(l.reg))}" target="_blank" rel="noopener noreferrer">Open gov.uk MOT check</a></div></li><li>On that page tap <b>Show all sections</b>, then <b>Share</b>, <b>Options</b>, <b>PDF</b>, <b>Save to Files</b>.</li><li>Come back and choose the file.</li></ol>${uploader(l)}</div>`;
   const lvl = { good: 'g', info: 'n', warn: 'a', bad: 'r' };
@@ -645,7 +645,7 @@ function motPane(x) {
     <details data-d="motagain"><summary><span>Add a different MOT history</span></summary>${uploader(l)}</details></div>`;
 }
 
-const ASK = { engineswap: 'You mention a replacement engine. Do you have paperwork showing its mileage?', clockswap: 'The speedo has been changed. What was the mileage when it was swapped?', lowered: 'It’s been lowered. Do the original links or springs come with it?', crash: 'What was damaged when it was knocked or crashed, and what was replaced?', leak: 'Where is the leak coming from, and has it been fixed?', blow: 'Is the exhaust still blowing, and will it pass an MOT like that?', laidup: 'It’s been standing. Has it been run and serviced since?', absfault: 'What is wrong with the ABS?', warnlight: 'Which warning light is on, and has it been diagnosed?', noise: 'Can you tell me more about the noise or smoke?', rust: 'Could you send a photo of the rust?', newv5: 'The logbook looks recent. How long have you had it?', nov5: 'Do you have the V5C logbook in your name?', project: 'What work does it need?', unproven: 'When did it last run?', nokey: 'How many keys does it have?', import: 'Is it a UK bike or an import?' };
+const ASK = { motfail: 'You mention it failed an MOT. Has it passed since, and what was done?', broken: 'What isn’t working, and do you know why?', needstyres: 'How old are the tyres and how much tread is left?', needstyre: 'Would you fit a new tyre, or take the cost off?', forks: 'Are the fork seals leaking?', needschain: 'How worn are the chain and sprockets?', needsbrakes: 'What do the brakes need?', dent: 'Could you send a close-up of the dent?', engineswap: 'You mention a replacement engine. Do you have paperwork showing its mileage?', clockswap: 'The speedo has been changed. What was the mileage when it was swapped?', lowered: 'It’s been lowered. Do the original links or springs come with it?', crash: 'What was damaged when it was knocked or crashed, and what was replaced?', leak: 'Where is the leak coming from, and has it been fixed?', blow: 'Is the exhaust still blowing, and will it pass an MOT like that?', laidup: 'It’s been standing. Has it been run and serviced since?', absfault: 'What is wrong with the ABS?', warnlight: 'Which warning light is on, and has it been diagnosed?', noise: 'Can you tell me more about the noise or smoke?', rust: 'Could you send a photo of the rust?', newv5: 'The logbook looks recent. How long have you had it?', nov5: 'Do you have the V5C logbook in your name?', project: 'What work does it need?', unproven: 'When did it last run?', nokey: 'How many keys does it have?', import: 'Is it a UK bike or an import?' };
 function questions(l, rv) {
   const q = [];
   if (!l.reg || /another vehicle/.test(l.regNote || '')) q.push('What’s the reg, so I can check the MOT history?');
@@ -803,8 +803,8 @@ function compareTable(picks) {
     ${row('Overall', x => `${x.sc.score}<br><span class="mute">${esc(verdictOf(x).t)}</span>`, x => x.sc.score)}${row('Fits you', x => x.sc.fit.score, x => x.sc.fit.score)}${row('Deal', x => x.sc.deal.score, x => x.sc.deal.score)}
     ${row('Price', x => x.l.price ? gbp(x.l.price) : 'Ask', x => x.l.price, true)}${row('Against usual', x => priceLine(x) || 'Not known')}${row('Offer up to', x => of[at(x)] ? gbp(of[at(x)].max) : 'Not known')}
     ${row('First year', x => `${gbp(fy[at(x)].total)}${fy[at(x)].complete ? '' : ' so far'}`, x => fy[at(x)].complete ? fy[at(x)].total : null, true)}${row('Insurance', x => x.l.quote ? `${gbp(x.l.quote)} a year` : 'No quote', x => x.l.quote, true)}
-    ${row('Mileage', x => mi(x) != null ? A.fmtMiles(mi(x)) : 'Ask', mi, true)}${row('ABS', x => ({ yes: 'Yes', standard: 'Standard', likely: 'Likely', unlikely: 'Unlikely', no: 'No' }[x.l.abs] || 'Ask'))}
-    ${row('MOT', x => x.rv ? (x.rv.expiry ? `To ${day(x.rv.expiry, { month: 'short', year: 'numeric' })}` : 'Expired') + (x.rv.checks.filter(c => c.level === 'bad' || c.level === 'warn').length ? `, ${plural(x.rv.checks.filter(c => c.level === 'bad' || c.level === 'warn').length, 'concern')}` : ', clean') : x.l.motAd?.none ? 'None' : x.l.motAd?.until ? `To ${day(x.l.motAd.until, { month: 'short', year: 'numeric' })}, not checked` : 'Ask')}
+    ${row('Mileage', x => mi(x) != null ? A.fmtMiles(mi(x)) : 'Ask', mi, true)}${row('ABS', x => (A.absFault(x.l) ? 'Fault' : { yes: 'Yes', standard: 'Standard', likely: 'Likely', unlikely: 'Unlikely', no: 'No' }[x.l.abs] || 'Ask'))}
+    ${row('MOT', x => x.rv ? (x.rv.expiry ? `To ${day(x.rv.expiry, { month: 'short', year: 'numeric' })}` : 'Expired') + (x.rv.checks.filter(c => c.level === 'bad' || c.level === 'warn').length ? `, ${plural(x.rv.checks.filter(c => c.level === 'bad' || c.level === 'warn').length, 'concern')}` : ', clean') : x.l.motAd?.none ? 'None' : x.l.motAd?.promised ? 'New one promised' : x.l.motAd?.until ? `To ${day(x.l.motAd.until, { month: 'short', year: 'numeric' })}, not checked` : 'Ask')}
     ${row('Write-off', x => x.l.writeOff ? esc(A.writeOffLabel(x.l.writeOff)) : x.l.hpi ? 'Checked: clear' : 'Not checked')}${row('Distance', x => x.l.distance != null ? `${x.l.distance} mi` : 'Unknown', x => x.l.distance, true)}${row('Confirmed', x => `${Math.floor(x.ev.got)} of ${x.ev.of}`, x => Math.floor(x.ev.got))}
   </table></div><p class="small mute" style="margin:8px 0 0">Green marks the best in each row.</p></div>`;
 }
