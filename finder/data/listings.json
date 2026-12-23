@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T22:45:12.179Z",
+ "updated": "2026-12-23T22:47:27.561Z",
  "status": "ok",
  "message": "Email alerts skipped: ALERTS_EMAIL / ALERTS_APP_PASSWORD not configured · 36 on eBay within range (502 seen UK-wide for prices) · 50 from Gumtree/Facebook (Apify paused: allowance used ($5.01 of $5) – resumes 2027-01-20; Apify sweep not due yet (every 24h); Radius 100mi: 50 kept (40 outside excluded, 0 distance unknown))",
  "apifyUsage": {
@@ -12,7 +12,7 @@
    "name": "eBay",
    "state": "ok",
    "text": "36 bikes in range",
-   "checkedAt": "2026-12-23T22:44:32.133Z"
+   "checkedAt": "2026-12-23T22:47:14.585Z"
   },
   {
    "name": "Gumtree",
@@ -46,7 +46,7 @@
    "title": "Kawasaki Versys 650, 2007 model",
    "price": 2495,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/uTwAAeSwPP9rJ8NP/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/uTwAAeSwPP9rJ8NP/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/uTwAAeSwPP9rJ8NP/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/upUAAeSwRYdrJ8NP/s-l1600.jpg",
@@ -74,7 +74,7 @@
    "distance": 36,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T18:14:24.117Z",
-   "lastSeen": "2026-12-23T22:44:17.740Z",
+   "lastSeen": "2026-12-23T22:47:13.139Z",
    "year": 2007,
    "yearFrom": "advert details",
    "regHint": "07",
@@ -193,7 +193,7 @@
    "title": "2017 Suzuki SV650 650cc Naked Motorcycle - 64765 Miles",
    "price": 1750,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/E2EAAeSwPWlrIrcY/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/E2EAAeSwPWlrIrcY/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/E2EAAeSwPWlrIrcY/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/ngMAAeSw-ElrIrca/s-l1600.jpg",
@@ -221,7 +221,7 @@
    "distance": 16,
    "sellerBikes": 5,
    "firstSeen": "2026-12-23T18:14:30.121Z",
-   "lastSeen": "2026-12-23T22:44:23.164Z",
+   "lastSeen": "2026-12-23T22:47:13.593Z",
    "year": 2017,
    "yearFrom": "advert details",
    "regHint": "17",
@@ -278,7 +278,7 @@
    "title": "Honda CBF 600, ABS, 2010.",
    "price": 1549,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/eXkAAeSwg0VrKqOS/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/eXkAAeSwg0VrKqOS/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/eXkAAeSwg0VrKqOS/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/gpYAAeSwFVRrKqOQ/s-l1600.jpg",
@@ -306,7 +306,7 @@
    "distance": 62,
    "sellerBikes": 2,
    "firstSeen": "2026-12-23T09:23:07.676Z",
-   "lastSeen": "2026-12-23T22:44:25.145Z",
+   "lastSeen": "2026-12-23T22:47:13.595Z",
    "year": 2010,
    "yearFrom": "advert details",
    "reg": "SV10LEF",
@@ -417,7 +417,7 @@
    "title": "Kawasaki Er6f Great Condition Full Service History 2 Keys",
    "price": 2200,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/mhgAAeSwlqVrEBJc/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/mhgAAeSwlqVrEBJc/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/mhgAAeSwlqVrEBJc/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/ArEAAeSwgiprEBJa/s-l1600.jpg",
@@ -445,7 +445,7 @@
    "distance": 59,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:52:44.246Z",
-   "lastSeen": "2026-12-23T22:44:29.222Z",
+   "lastSeen": "2026-12-23T22:47:13.597Z",
    "year": 2013,
    "yearFrom": "advert details",
    "modelKey": "er6",
@@ -581,7 +581,7 @@
    "title": "Yamaha fazer fz6 s1 motorcycle",
    "price": 2195,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/5PAAAeSw8OprJWq2/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/5PAAAeSw8OprJWq2/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/5PAAAeSw8OprJWq2/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/v7QAAeSwsddrJWq1/s-l1600.jpg",
@@ -607,7 +607,7 @@
    "distance": 25,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:52:39.652Z",
-   "lastSeen": "2026-12-23T22:44:26.332Z",
+   "lastSeen": "2026-12-23T22:47:13.595Z",
    "year": 2007,
    "yearFrom": "advert details",
    "modelKey": "fz6",
@@ -858,7 +858,7 @@
    "title": "Honda NT 700 VA 2008 Deauville FSH - *extra high windscreen*",
    "price": 1350,
    "priceKind": "offers",
-   "image": "https://i.ebayimg.com/images/g/uPwAAeSwsd9rJWNh/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/uPwAAeSwsd9rJWNh/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/uPwAAeSwsd9rJWNh/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/uIsAAeSwgDJrJWNg/s-l1600.jpg",
@@ -885,7 +885,7 @@
    "distance": 69,
    "sellerBikes": 1,
    "firstSeen": "2026-12-22T19:55:41.998Z",
-   "lastSeen": "2026-12-23T22:44:18.138Z",
+   "lastSeen": "2026-12-23T22:47:13.139Z",
    "year": 2008,
    "yearFrom": "advert details",
    "reg": "SL08UXT",
@@ -947,7 +947,7 @@
    "title": "Honda CBF1000 Silver 2009 Sports Tourer 27k Good History Clean Condition",
    "price": 2300,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/bjoAAeSwxKJrGqu-/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/bjoAAeSwxKJrGqu-/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/bjoAAeSwxKJrGqu-/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/gE4AAeSwe7BrGq4J/s-l1600.jpg",
@@ -975,7 +975,7 @@
    "distance": 93,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T18:14:28.819Z",
-   "lastSeen": "2026-12-23T22:44:22.005Z",
+   "lastSeen": "2026-12-23T22:47:13.143Z",
    "year": 2009,
    "yearFrom": "advert details",
    "reg": "SH09BFJ",
@@ -1037,7 +1037,7 @@
    "title": "Honda CBF 1000 2009 - Full Luggage",
    "price": 2200,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/4N8AAeSwcnVrInjh/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/4N8AAeSwcnVrInjh/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/4N8AAeSwcnVrInjh/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/C2oAAeSw~CdrInjh/s-l1600.jpg",
@@ -1063,7 +1063,7 @@
    "distance": 77,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:22:48.384Z",
-   "lastSeen": "2026-12-23T22:44:20.285Z",
+   "lastSeen": "2026-12-23T22:47:13.141Z",
    "year": 2009,
    "yearFrom": "title",
    "modelKey": "cbf1000",
@@ -1204,7 +1204,7 @@
    "title": "For Sale Honda NT700 Deauville",
    "price": 2000,
    "priceKind": "offers",
-   "image": "https://i.ebayimg.com/images/g/ZbMAAeSw8D1qM8Er/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/ZbMAAeSw8D1qM8Er/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/ZbMAAeSw8D1qM8Er/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/1-MAAeSwNUBqM8Es/s-l1600.jpg",
@@ -1231,7 +1231,7 @@
    "distance": 65,
    "sellerBikes": 1,
    "firstSeen": "2026-12-22T19:55:42.580Z",
-   "lastSeen": "2026-12-23T22:44:18.894Z",
+   "lastSeen": "2026-12-23T22:47:13.140Z",
    "year": 2011,
    "yearFrom": "number plate",
    "reg": "LM11DXK",
@@ -1414,13 +1414,120 @@
    "deal": 72
   },
   {
+   "id": "v1|227486648470|0",
+   "source": "ebay",
+   "url": "https://www.ebay.co.uk/itm/227486648470?_skw=suzuki+gsf650&hash=item34f742c896:g:nEYAAeSw--hrDWVH",
+   "title": "Suzuki GSF 650",
+   "price": 2150,
+   "priceKind": "classified",
+   "image": "https://i.ebayimg.com/images/g/nEYAAeSw--hrDWVH/s-l225.jpg",
+   "images": [
+    "https://i.ebayimg.com/images/g/nEYAAeSw--hrDWVH/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/IwAAAeSwvo1rDWVH/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/p5wAAeSwjjRrDWVH/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/gWEAAeSw9CRrDWVH/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/qbYAAeSwH6FrDWVH/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/JOwAAeSwh7RrDWVH/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/pLsAAeSwK3prDWVG/s-l1600.jpg"
+   ],
+   "seller": "dealer",
+   "sellerName": "jbbdmb0",
+   "listed": "2026-08-22T10:30:05.000Z",
+   "given": {
+    "year": 2006,
+    "mileage": 19603,
+    "model": "GSF"
+   },
+   "desc": "Suzuki GSF 650\nBandit\n£2,150.00\n(No VAT)\nSuzuki bandit 650\nGood clean condition\nThis bike has been lowered by 30mm\nA shortened sidestand to suit has been fitted\nComes with original parts\nTail tidy\nEngine bars\nScorpion exhaust can\nWill come fully serviced and 1 years mot\n1 month warranty\nPlease call us on [phone number: see the advert] for more information\nJB BIKES LIMITED\n[phone number: see the advert]\n[phone number: see the advert]\n[phone number: see the advert]\nthe factory\nelm road\nwisbech\nCambridgeshire\nPE132TB\nPlease call to check availability of stock.\neBay vehicle check: it has had a different number plate.\neBay vehicle check: no write-off recorded.\nYear: 2006. Mileage: 19603. Reg. Mark: **06 ***. Colour: Red. Engine Size: 656. Manufacturer: Suzuki. Model: GSF. Type: Other. Date of 1st Registration: 20060428",
+   "detailComplete": true,
+   "location": "Fenland",
+   "outcode": "PE13",
+   "distance": 66,
+   "sellerBikes": 3,
+   "firstSeen": "2026-12-23T18:14:32.326Z",
+   "lastSeen": "2026-12-23T22:47:13.594Z",
+   "year": 2006,
+   "yearFrom": "advert details",
+   "regHint": "06",
+   "modelKey": "bandit650",
+   "mileage": 19603,
+   "mileageFrom": "advert details",
+   "abs": "unknown",
+   "absWhy": "Not mentioned in the advert. It was an option on this model.",
+   "motAd": {
+    "until": "2026-09-22",
+    "months": 1,
+    "days": -93,
+    "promised": true,
+    "none": true
+   },
+   "flags": [
+    {
+     "k": "replated",
+     "lvl": "info",
+     "t": "It has had a different number plate. Check its MOT history under the one on the V5C",
+     "q": "vailability of stock. eBay vehicle check: it has had a different number plate. eBay vehicle check: no w"
+    },
+    {
+     "k": "lowered",
+     "lvl": "warn",
+     "t": "Has been lowered: at 6ft you’d want the original links or springs back",
+     "pts": -2,
+     "q": "ndition This bike has been lowered by 30mm A shortened sides"
+    },
+    {
+     "k": "serviced",
+     "lvl": "good",
+     "t": "Recently serviced",
+     "pts": 1,
+     "q": "exhaust can Will come fully serviced and 1 years mot 1 month w"
+    },
+    {
+     "k": "warranty",
+     "lvl": "good",
+     "t": "Comes with a warranty",
+     "pts": 1,
+     "q": "viced and 1 years mot 1 month warranty Please call us on [phone"
+    }
+   ],
+   "extras": [
+    {
+     "key": "bars",
+     "label": "Crash bars"
+    }
+   ],
+   "ev": 4,
+   "market": {
+    "n": 6,
+    "mid": 2425,
+    "low": 2210,
+    "high": 2640,
+    "years": [
+     2006,
+     2007
+    ]
+   },
+   "score": 71,
+   "verdict": "Check ABS",
+   "fit": 80,
+   "deal": 61,
+   "shortlistEligible": true,
+   "shortlistReasons": [
+    "ABS not stated: ask the seller"
+   ],
+   "history": {
+    "level": "checked",
+    "text": "eBay’s vehicle check shows no write-off"
+   }
+  },
+  {
    "id": "v1|206769165595|0",
    "source": "ebay",
    "url": "https://www.ebay.co.uk/itm/206769165595?_skw=honda+cbf600&hash=item302467151b:g:6FwAAeSwTpVq090I",
    "title": "Honda CBF600 – Long MOT – Service - New Chain & Sprockets",
    "price": 1695,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/6FwAAeSwTpVq090I/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/6FwAAeSwTpVq090I/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/6FwAAeSwTpVq090I/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/sSsAAeSwNA1q090J/s-l1600.jpg",
@@ -1446,7 +1553,7 @@
    "distance": 80,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:23:08.105Z",
-   "lastSeen": "2026-12-23T22:44:25.516Z",
+   "lastSeen": "2026-12-23T22:47:13.595Z",
    "year": 2004,
    "yearFrom": "advert text",
    "modelKey": "cbf600",
@@ -1504,7 +1611,7 @@
    "title": "YAMAHA FZ6 FAZER 2007 HPI CLEAR | MOT, SERVICE & 3 MONTH WARRANTY",
    "price": 2295,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/wwQAAeSwS2hrITEx/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/wwQAAeSwS2hrITEx/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/wwQAAeSwS2hrITEx/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/EFYAAeSwZrBrITEj/s-l1600.jpg",
@@ -1532,7 +1639,7 @@
    "distance": 79,
    "sellerBikes": 10,
    "firstSeen": "2026-12-23T18:14:34.987Z",
-   "lastSeen": "2026-12-23T22:44:26.699Z",
+   "lastSeen": "2026-12-23T22:47:13.595Z",
    "year": 2007,
    "yearFrom": "advert details",
    "regHint": "57",
@@ -1571,113 +1678,6 @@
    "verdict": "Check ABS",
    "fit": 74,
    "deal": 67,
-   "shortlistEligible": true,
-   "shortlistReasons": [
-    "ABS not stated: ask the seller"
-   ],
-   "history": {
-    "level": "checked",
-    "text": "eBay’s vehicle check shows no write-off"
-   }
-  },
-  {
-   "id": "v1|227486648470|0",
-   "source": "ebay",
-   "url": "https://www.ebay.co.uk/itm/227486648470?_skw=suzuki+gsf650&hash=item34f742c896:g:nEYAAeSw--hrDWVH",
-   "title": "Suzuki GSF 650",
-   "price": 2150,
-   "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/nEYAAeSw--hrDWVH/s-l1600.jpg",
-   "images": [
-    "https://i.ebayimg.com/images/g/nEYAAeSw--hrDWVH/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/IwAAAeSwvo1rDWVH/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/p5wAAeSwjjRrDWVH/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/gWEAAeSw9CRrDWVH/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/qbYAAeSwH6FrDWVH/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/JOwAAeSwh7RrDWVH/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/pLsAAeSwK3prDWVG/s-l1600.jpg"
-   ],
-   "seller": "dealer",
-   "sellerName": "jbbdmb0",
-   "listed": "2026-08-22T10:30:05.000Z",
-   "given": {
-    "year": 2006,
-    "mileage": 19603,
-    "model": "GSF"
-   },
-   "desc": "Suzuki GSF 650\nBandit\n£2,150.00\n(No VAT)\nSuzuki bandit 650\nGood clean condition\nThis bike has been lowered by 30mm\nA shortened sidestand to suit has been fitted\nComes with original parts\nTail tidy\nEngine bars\nScorpion exhaust can\nWill come fully serviced and 1 years mot\n1 month warranty\nPlease call us on [phone number: see the advert] for more information\nJB BIKES LIMITED\n[phone number: see the advert]\n[phone number: see the advert]\n[phone number: see the advert]\nthe factory\nelm road\nwisbech\nCambridgeshire\nPE132TB\nPlease call to check availability of stock.\neBay vehicle check: it has had a different number plate.\neBay vehicle check: no write-off recorded.\nYear: 2006. Mileage: 19603. Reg. Mark: **06 ***. Colour: Red. Engine Size: 656. Manufacturer: Suzuki. Model: GSF. Type: Other. Date of 1st Registration: 20060428",
-   "detailComplete": true,
-   "location": "Fenland",
-   "outcode": "PE13",
-   "distance": 66,
-   "sellerBikes": 3,
-   "firstSeen": "2026-12-23T18:14:32.326Z",
-   "lastSeen": "2026-12-23T22:44:24.753Z",
-   "year": 2006,
-   "yearFrom": "advert details",
-   "regHint": "06",
-   "modelKey": "bandit650",
-   "mileage": 19603,
-   "mileageFrom": "advert details",
-   "abs": "unknown",
-   "absWhy": "Not mentioned in the advert. It was an option on this model.",
-   "motAd": {
-    "until": "2026-09-22",
-    "months": 1,
-    "days": -93,
-    "promised": true,
-    "none": true
-   },
-   "flags": [
-    {
-     "k": "replated",
-     "lvl": "info",
-     "t": "It has had a different number plate. Check its MOT history under the one on the V5C",
-     "q": "vailability of stock. eBay vehicle check: it has had a different number plate. eBay vehicle check: no w"
-    },
-    {
-     "k": "lowered",
-     "lvl": "warn",
-     "t": "Has been lowered: at 6ft you’d want the original links or springs back",
-     "pts": -2,
-     "q": "ndition This bike has been lowered by 30mm A shortened sides"
-    },
-    {
-     "k": "serviced",
-     "lvl": "good",
-     "t": "Recently serviced",
-     "pts": 1,
-     "q": "exhaust can Will come fully serviced and 1 years mot 1 month w"
-    },
-    {
-     "k": "warranty",
-     "lvl": "good",
-     "t": "Comes with a warranty",
-     "pts": 1,
-     "q": "viced and 1 years mot 1 month warranty Please call us on 0194547"
-    }
-   ],
-   "extras": [
-    {
-     "key": "bars",
-     "label": "Crash bars"
-    }
-   ],
-   "ev": 4,
-   "market": {
-    "n": 6,
-    "mid": 2425,
-    "low": 2210,
-    "high": 2640,
-    "years": [
-     2006,
-     2007
-    ]
-   },
-   "score": 71,
-   "verdict": "Check ABS",
-   "fit": 80,
-   "deal": 61,
    "shortlistEligible": true,
    "shortlistReasons": [
     "ABS not stated: ask the seller"
@@ -2078,7 +2078,7 @@
    "title": "honda nc750x 2014",
    "price": 2150,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/vgQAAeSwe0FrKra5/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/vgQAAeSwe0FrKra5/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/vgQAAeSwe0FrKra5/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/390AAeSw-w1rKra7/s-l1600.jpg",
@@ -2100,7 +2100,7 @@
    "distance": 52,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:22:44.424Z",
-   "lastSeen": "2026-12-23T22:44:19.466Z",
+   "lastSeen": "2026-12-23T22:47:13.141Z",
    "year": 2014,
    "yearFrom": "title",
    "modelKey": "ncx",
@@ -2273,7 +2273,7 @@
    "title": "Honda CBF1000 2008 * UK Delivery *",
    "price": 2495,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/J~sAAeSwPWlrIr8K/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/J~sAAeSwPWlrIr8K/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/J~sAAeSwPWlrIr8K/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/f-cAAeSwSh5rIr8J/s-l1600.jpg",
@@ -2301,7 +2301,7 @@
    "distance": 80,
    "sellerBikes": 4,
    "firstSeen": "2026-12-23T18:14:27.939Z",
-   "lastSeen": "2026-12-23T22:44:21.044Z",
+   "lastSeen": "2026-12-23T22:47:13.142Z",
    "year": 2008,
    "yearFrom": "advert details",
    "regHint": "08",
@@ -2410,7 +2410,7 @@
    "title": "HONDA CBF 1000 A-7 2007 RUNNING PROJECT WITH MOT HPI CLEAR",
    "price": 1695,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/bjgAAeSw3V1rGqOh/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/bjgAAeSw3V1rGqOh/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/bjgAAeSw3V1rGqOh/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/ZT0AAeSwvqlrGqOv/s-l1600.jpg",
@@ -2438,7 +2438,7 @@
    "distance": 79,
    "sellerBikes": 10,
    "firstSeen": "2026-12-23T18:14:26.479Z",
-   "lastSeen": "2026-12-23T22:44:19.849Z",
+   "lastSeen": "2026-12-23T22:47:13.141Z",
    "year": 2007,
    "yearFrom": "advert details",
    "regHint": "07",
@@ -2674,7 +2674,7 @@
    "title": "2013 63 YAMAHA XJ6F XJ 6 F DIVERSION 600CC MOTORCYCLE MOTOR BIKE",
    "price": 2000,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/ZA0AAeSwldpq45se/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/ZA0AAeSwldpq45se/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/ZA0AAeSwldpq45se/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/WaEAAeSwj1Fq45sd/s-l1600.jpg",
@@ -2700,7 +2700,7 @@
    "distance": 71,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:52:39.210Z",
-   "lastSeen": "2026-12-23T22:44:25.936Z",
+   "lastSeen": "2026-12-23T22:47:13.595Z",
    "year": 2013,
    "yearFrom": "title",
    "reg": "AU63CFY",
@@ -3050,7 +3050,7 @@
    "title": "SUZUKI DL 650 VSTROM. SERVICED BEFORE SALE. GREAT VALUE BIKE",
    "price": 2495,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/m2YAAeSwObBrJc3W/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/m2YAAeSwObBrJc3W/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/m2YAAeSwObBrJc3W/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/vMAAAeSwc0JrJc3W/s-l1600.jpg",
@@ -3078,7 +3078,7 @@
    "distance": 41,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:22:33.573Z",
-   "lastSeen": "2026-12-23T22:44:16.806Z",
+   "lastSeen": "2026-12-23T22:47:13.138Z",
    "year": 2018,
    "yearFrom": "advert details",
    "regHint": "02",
@@ -3223,7 +3223,7 @@
    "title": "2011 Suzuki V-Strom DL650 With Luggage",
    "price": 1400,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/RGUAAeSwbN1rEISA/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/RGUAAeSwbN1rEISA/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/RGUAAeSwbN1rEISA/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/QjYAAeSwBW5rEISA/s-l1600.jpg",
@@ -3251,7 +3251,7 @@
    "distance": 38,
    "sellerBikes": 2,
    "firstSeen": "2026-12-23T18:14:23.637Z",
-   "lastSeen": "2026-12-23T22:44:17.218Z",
+   "lastSeen": "2026-12-23T22:47:13.139Z",
    "year": 2011,
    "yearFrom": "advert details",
    "regHint": "11",
@@ -3403,7 +3403,7 @@
    "title": "HONDA CBF 1000 A-8 TRADE SALE 2008",
    "price": 1795,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/0KIAAeSwtpBrGW9Z/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/0KIAAeSwtpBrGW9Z/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/0KIAAeSwtpBrGW9Z/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/-f0AAeSw95BrGW9Z/s-l1600.jpg",
@@ -3431,7 +3431,7 @@
    "distance": 79,
    "sellerBikes": 10,
    "firstSeen": "2026-12-23T18:14:28.372Z",
-   "lastSeen": "2026-12-23T22:44:21.463Z",
+   "lastSeen": "2026-12-23T22:47:13.142Z",
    "year": 2008,
    "yearFrom": "advert details",
    "regHint": "58",
@@ -3480,7 +3480,7 @@
    "title": "Kawasaki ER-6F 2010",
    "price": 1999,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/OWAAAeSw9LhrJDOV/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/OWAAAeSw9LhrJDOV/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/OWAAAeSw9LhrJDOV/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/x0QAAeSwFuprJDOV/s-l1600.jpg",
@@ -3508,7 +3508,7 @@
    "distance": 51,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T18:14:38.251Z",
-   "lastSeen": "2026-12-23T22:44:30.106Z",
+   "lastSeen": "2026-12-23T22:47:13.598Z",
    "year": 2010,
    "yearFrom": "advert details",
    "reg": "WU10ONN",
@@ -3557,7 +3557,7 @@
    "title": "2009 HONDA NT700V-8 DEAUVILLE",
    "price": 2150,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/RCAAAeSwqW5rIl16/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/RCAAAeSwqW5rIl16/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/RCAAAeSwqW5rIl16/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/kY4AAeSwOfVrIl2a/s-l1600.jpg",
@@ -3583,7 +3583,7 @@
    "distance": 51,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:22:39.440Z",
-   "lastSeen": "2026-12-23T22:44:18.471Z",
+   "lastSeen": "2026-12-23T22:47:13.140Z",
    "year": 2009,
    "yearFrom": "title",
    "reg": "WJ59MPE",
@@ -3658,7 +3658,7 @@
    "distance": 58,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:52:50.454Z",
-   "lastSeen": "2026-12-23T22:44:31.683Z",
+   "lastSeen": "2026-12-23T22:47:14.076Z",
    "year": 2020,
    "yearFrom": "title",
    "reg": "GM69BWH",
@@ -3742,7 +3742,7 @@
    "sellerName": "pettieboo",
    "listed": "2026-12-20T18:25:07.000Z",
    "firstSeen": "2026-12-23T09:22:45.380Z",
-   "lastSeen": "2026-12-23T22:44:32.132Z",
+   "lastSeen": "2026-12-23T22:47:14.585Z",
    "reg": "VN16UBM",
    "regSource": "photo (100% sure)",
    "desc": "nc750x for sale 25545 miles New front tyre Oxford Heated grips just had a oil and filter change New MOT Black widow exhaust all in great condition ready for the road",
@@ -3790,7 +3790,7 @@
    "title": "Suzuki Sv650 Gen1",
    "price": 1500,
    "priceKind": "offers",
-   "image": "https://i.ebayimg.com/images/g/KTIAAeSwQkxrJn~i/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/KTIAAeSwQkxrJn~i/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/KTIAAeSwQkxrJn~i/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/KHYAAeSwwZxrJn~i/s-l1600.jpg",
@@ -3816,7 +3816,7 @@
    "distance": 33,
    "sellerBikes": 1,
    "firstSeen": "2026-12-22T19:55:43.124Z",
-   "lastSeen": "2026-12-23T22:44:22.748Z",
+   "lastSeen": "2026-12-23T22:47:13.593Z",
    "year": 2002,
    "yearFrom": "number plate",
    "yearCap": 2002,
@@ -3868,7 +3868,7 @@
    "title": "2008 YAMAHA FAZER FZ6 S2  Silver Excellent riding bike that's been well looked",
    "price": 2495,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/HTEAAeSwp9Fqow70/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/HTEAAeSwp9Fqow70/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/HTEAAeSwp9Fqow70/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/K-QAAeSwPP9qow70/s-l1600.jpg",
@@ -3896,7 +3896,7 @@
    "distance": 53,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:52:43.838Z",
-   "lastSeen": "2026-12-23T22:44:28.851Z",
+   "lastSeen": "2026-12-23T22:47:13.597Z",
    "year": 2008,
    "yearFrom": "advert details",
    "reg": "YY08VCX",
@@ -4148,7 +4148,7 @@
    "title": "2002 Suzuki SV650 K2 - Low mileage, Runs Great! Can be A2 Restricted!",
    "price": 1795,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/z~8AAeSwB~trKYVd/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/z~8AAeSwB~trKYVd/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/z~8AAeSwB~trKYVd/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/3OQAAeSwPP9rKYVt/s-l1600.jpg",
@@ -4176,7 +4176,7 @@
    "distance": 76,
    "sellerBikes": 3,
    "firstSeen": "2026-12-23T18:14:30.549Z",
-   "lastSeen": "2026-12-23T22:44:23.571Z",
+   "lastSeen": "2026-12-23T22:47:13.594Z",
    "year": 2001,
    "yearFrom": "advert details",
    "regHint": "51",
@@ -4227,7 +4227,7 @@
    "title": "SUZUKI GSF650 BANDIT ** Ready To Go - Nov 2027 MOT - 2 Keys **",
    "price": 2499,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/UB4AAeSwpSVrEW-D/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/UB4AAeSwpSVrEW-D/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/UB4AAeSwpSVrEW-D/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/Kd8AAeSwbN1rEW-C/s-l1600.jpg",
@@ -4255,7 +4255,7 @@
    "distance": 86,
    "sellerBikes": 17,
    "firstSeen": "2026-12-23T18:14:30.989Z",
-   "lastSeen": "2026-12-23T22:44:23.964Z",
+   "lastSeen": "2026-12-23T22:47:13.594Z",
    "year": 2006,
    "yearFrom": "advert details",
    "regHint": "56",
@@ -4306,7 +4306,7 @@
    "title": "Suzuki GSF 650 Bandit 2007 - CLEAN BIKE - SERVICE HISTORY - 12 MONTHS MOT",
    "price": 2490,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/VTwAAeSwRLBrD~pI/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/VTwAAeSwRLBrD~pI/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/VTwAAeSwRLBrD~pI/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/VIMAAeSwzCFrD~pI/s-l1600.jpg",
@@ -4334,7 +4334,7 @@
    "distance": 98,
    "sellerBikes": 2,
    "firstSeen": "2026-12-23T18:14:31.436Z",
-   "lastSeen": "2026-12-23T22:44:24.345Z",
+   "lastSeen": "2026-12-23T22:47:13.594Z",
    "year": 2007,
    "yearFrom": "advert details",
    "regHint": "07",
@@ -4395,7 +4395,7 @@
    "title": "YAMAHA FZ6 S2 FAZER 2009 HPI CLEAR",
    "price": 2495,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/j5QAAeSwPwVrGVhg/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/j5QAAeSwPwVrGVhg/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/j5QAAeSwPwVrGVhg/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/LisAAeSwCoZrGVhI/s-l1600.jpg",
@@ -4423,7 +4423,7 @@
    "distance": 79,
    "sellerBikes": 10,
    "firstSeen": "2026-12-23T18:14:35.379Z",
-   "lastSeen": "2026-12-23T22:44:27.122Z",
+   "lastSeen": "2026-12-23T22:47:13.596Z",
    "year": 2009,
    "yearFrom": "advert details",
    "regHint": "59",
@@ -4479,7 +4479,7 @@
    "title": "2004 YAMAHA FZ6 FAZER SILVER | IDEAL WINTER COMMUTER | CHEAP BIKE | FRESH MOT",
    "price": 1650,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/f8IAAeSwSh5rIUfq/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/f8IAAeSwSh5rIUfq/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/f8IAAeSwSh5rIUfq/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/XWEAAeSwBhJrIUfq/s-l1600.jpg",
@@ -4507,7 +4507,7 @@
    "distance": 77,
    "sellerBikes": 5,
    "firstSeen": "2026-12-23T18:14:35.830Z",
-   "lastSeen": "2026-12-23T22:44:27.565Z",
+   "lastSeen": "2026-12-23T22:47:13.596Z",
    "year": 2004,
    "yearFrom": "advert details",
    "regHint": "04",
@@ -4559,7 +4559,7 @@
    "title": "2004 Yamaha FZ6 Fazer 600 - Very Low 8k miles, Runs Great, Good Condition",
    "price": 2495,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/1R4AAeSwngJrFwlT/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/1R4AAeSwngJrFwlT/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/1R4AAeSwngJrFwlT/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/zqkAAeSwGlVrFwlU/s-l1600.jpg",
@@ -4587,7 +4587,7 @@
    "distance": 76,
    "sellerBikes": 3,
    "firstSeen": "2026-12-23T18:14:36.453Z",
-   "lastSeen": "2026-12-23T22:44:28.047Z",
+   "lastSeen": "2026-12-23T22:47:13.596Z",
    "year": 2004,
    "yearFrom": "advert details",
    "regHint": "04",
@@ -4659,7 +4659,7 @@
    "title": "YAMAHA FZ6 FAZER 2007 HPI CLEAR",
    "price": 2495,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/fh0AAeSwnZJrDWL9/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/fh0AAeSwnZJrDWL9/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/fh0AAeSwnZJrDWL9/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/oMYAAeSw2b9rDWL8/s-l1600.jpg",
@@ -4687,7 +4687,7 @@
    "distance": 79,
    "sellerBikes": 10,
    "firstSeen": "2026-12-23T18:14:36.863Z",
-   "lastSeen": "2026-12-23T22:44:28.446Z",
+   "lastSeen": "2026-12-23T22:47:13.597Z",
    "year": 2007,
    "yearFrom": "advert details",
    "regHint": "07",
@@ -4749,7 +4749,7 @@
    "title": "KAWASAKI ER6F 650cc ER6f Faired  2016 previously cat N insurance write off",
    "price": 2399,
    "priceKind": "auction",
-   "image": "https://i.ebayimg.com/images/g/Z~cAAeSwvJVq8scV/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/Z~cAAeSwvJVq8scV/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/Z~cAAeSwvJVq8scV/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/gAYAAeSwfJhq8scV/s-l1600.jpg",
@@ -4776,7 +4776,7 @@
    "distance": 27,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T20:47:13.717Z",
-   "lastSeen": "2026-12-23T22:44:29.647Z",
+   "lastSeen": "2026-12-23T22:47:13.597Z",
    "year": 2016,
    "yearFrom": "advert details",
    "modelKey": "er6",
@@ -5276,7 +5276,7 @@
    "title": "Honda CBF 1000, ABS, 2007.",
    "price": 1499,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/X3gAAeSwyp5rITgS/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/X3gAAeSwyp5rITgS/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/X3gAAeSwyp5rITgS/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/Mx0AAeSwbwVrITgL/s-l1600.jpg",
@@ -5303,7 +5303,7 @@
    "distance": 62,
    "sellerBikes": 2,
    "firstSeen": "2026-12-23T09:22:48.873Z",
-   "lastSeen": "2026-12-23T22:44:20.646Z",
+   "lastSeen": "2026-12-23T22:47:13.141Z",
    "year": 2007,
    "yearFrom": "advert details",
    "reg": "PX07EDK",
@@ -5375,7 +5375,7 @@
    "title": "Suzuki Gladius",
    "price": 999,
    "priceKind": "offers",
-   "image": "https://i.ebayimg.com/images/g/9vkAAeSw6GZrIU8A/s-l1600.jpg",
+   "image": "https://i.ebayimg.com/images/g/9vkAAeSw6GZrIU8A/s-l225.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/9vkAAeSw6GZrIU8A/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/t4AAAeSwbuFrIU7-/s-l1600.jpg",
@@ -5396,7 +5396,7 @@
    "distance": 42,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:52:48.482Z",
-   "lastSeen": "2026-12-23T22:44:30.506Z",
+   "lastSeen": "2026-12-23T22:47:13.598Z",
    "year": 2013,
    "yearFrom": "number plate",
    "reg": "YR63BDU",
