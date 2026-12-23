@@ -2,9 +2,11 @@
 
 Usage: python tools/plates.py <photos.json> <plates.json>
 photos.json: [{"id": "...", "urls": ["https://...jpg", ...]}]
-plates.json: {"<id>": {"reg": "AB12CDE", "confidence": 0.93, "photo": "https://..."}}
+plates.json: {"<id>": [{"reg": "AB12CDE", "confidence": 0.93, "n": 2, "photo": "https://..."}]}
+Every plate in the photos is listed, best first: sellers often have another vehicle in shot, and
+finder/analyse.js then picks the one whose age fits the bike.
 """
-import json, re, sys, urllib.request
+import datetime, json, re, sys, urllib.request
 import numpy as np
 import cv2
 from fast_alpr import ALPR
@@ -20,10 +22,10 @@ TO_DIGIT = {"O": "0", "Q": "0", "D": "0", "I": "1", "L": "1", "Z": "2", "S": "5"
 
 
 def valid_age(t: str) -> bool:
-    # current-style plates: age code 02-26 (March) or 51-76 (September)
+    # current-style plates: age code 02 upwards (March) or 51 upwards (September), never in the future
     if UK[0].match(t):
-        n = int(t[2:4])
-        return 2 <= n <= 26 or 51 <= n <= 76
+        n, yy = int(t[2:4]), datetime.date.today().year % 100
+        return 2 <= n <= yy or 51 <= n <= 50 + yy
     return True
 
 
@@ -48,7 +50,8 @@ def fetch(url: str):
 
 
 def read(alpr, img):
-    best = None
+    """All the plates in one photo: {reg: confidence}"""
+    found = {}
     # Bikes are often photographed at an angle and plates are small; also try an upscaled copy
     h, w = img.shape[:2]
     variants = [img]
@@ -61,11 +64,22 @@ def read(alpr, img):
             reg = clean(res.ocr.text)
             conf = res.ocr.confidence
             conf = float(np.mean(conf)) if isinstance(conf, (list, tuple, np.ndarray)) else float(conf or 0)
-            if reg and (best is None or conf > best[1]):
-                best = (reg, conf)
-        if best and best[1] > 0.85:
+            if reg and conf > found.get(reg, 0):
+                found[reg] = conf
+        if any(c > 0.85 for c in found.values()):
             break
-    return best
+    return found
+
+
+def rank(seen, least=0.8):
+    """seen: [(reg, confidence, photo)] -> best plates first (in the most photos, then the clearest)"""
+    out = {}
+    for reg, conf, url in seen:
+        o = out.setdefault(reg, {"reg": reg, "confidence": 0, "n": 0, "photo": url})
+        o["n"] += 1
+        if conf > o["confidence"]:
+            o["confidence"], o["photo"] = round(conf, 2), url
+    return sorted((o for o in out.values() if o["confidence"] >= least), key=lambda o: (-o["n"], -o["confidence"]))
 
 
 def main():
@@ -77,23 +91,22 @@ def main():
         return
     alpr = ALPR(detector_model="yolo-v9-t-384-license-plate-end2end", ocr_model="cct-s-v2-global-model")
     for job in jobs:
-        best = None
+        seen = []
         for url in job["urls"][:6]:
             try:
                 img = fetch(url)
                 if img is None:
                     continue
-                hit = read(alpr, img)
+                seen += [(reg, conf, url) for reg, conf in read(alpr, img).items()]
             except Exception as e:  # one bad photo shouldn't stop the run
                 print("photo failed", url, e, file=sys.stderr)
                 continue
-            if hit and (best is None or hit[1] > best[1]):
-                best = (hit[0], hit[1], url)
-            if best and best[1] > 0.9:
-                break
-        if best and best[1] >= 0.8:
-            out[job["id"]] = {"reg": best[0], "confidence": round(best[1], 2), "photo": best[2]}
-            print(job["id"], best[0], round(best[1], 2))
+            if any(o["n"] >= 2 and o["confidence"] > 0.9 for o in rank(seen)):
+                break  # the same plate read clearly in two photos
+        plates = rank(seen)
+        if plates:
+            out[job["id"]] = plates[:4]
+            print(job["id"], ", ".join(f'{p["reg"]} {p["confidence"]} x{p["n"]}' for p in plates[:4]))
     json.dump(out, open(dst, "w"), indent=1)
 
 

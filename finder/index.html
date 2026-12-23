@@ -4,810 +4,913 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b0f14">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>MotoScout</title>
 <meta name="apple-mobile-web-app-title" content="MotoScout">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../icons/motoscout-app.png">
 <link rel="icon" type="image/svg+xml" href="../icons/motoscout.svg"><link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root{--bg:#0b0f14;--s1:#121821;--s2:#19212c;--s3:#222c39;--line:#2a3442;--ink:#eef2f7;--mute:#8d99a8;
-  --vis:#ffd400;--blue:#3b82f6;--amber:#f59e0b;--red:#ef4444;--green:#10b981;--r:14px;
-  --safe-b:env(safe-area-inset-bottom);--safe-t:env(safe-area-inset-top);color-scheme:dark}
+:root{--bg:#0b0f14;--s1:#121821;--s2:#19212c;--s3:#243040;--line:#2a3442;--ink:#eef2f7;--soft:#c3ccd8;--mute:#98a4b3;
+  --vis:#ffd400;--blue:#3b82f6;--amber:#f5a524;--red:#ef5358;--green:#17b57f;--goodT:#74e3b5;--warnT:#fbd061;--badT:#ffa8a8;
+  --disp:"Barlow Condensed","Arial Narrow",sans-serif;--safe-b:env(safe-area-inset-bottom);--safe-t:env(safe-area-inset-top);--top:58px;color-scheme:dark}
 [hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,sans-serif}
-.num{font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.01em}
-a{color:#7fb0ff}
-.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(var(--safe-t) + 10px) 16px 10px;background:rgba(11,15,20,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.logo{width:38px;height:38px;flex:none;border-radius:10px;overflow:hidden;display:grid;place-items:center}.logo img{width:100%;height:100%;display:block}
-.top h1{margin:0;font:800 22px/1 "Barlow Condensed";letter-spacing:.02em;text-transform:uppercase}
-.top small{display:block;color:var(--mute);font:500 12px Inter}
-main{max-width:1120px;margin:0 auto;padding:18px 18px calc(100px + var(--safe-b))}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(11,15,20,.96);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
-.tabs button{background:none;border:0;color:var(--mute);padding:10px 0 9px;font:600 11px Inter;display:grid;justify-items:center;gap:4px;min-height:58px}.tabs button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--vis);outline-offset:2px}
-.tabs button svg{width:22px;height:22px}
-.tabs button.on{color:var(--vis)}
-.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:0 0 12px}
-.card h2{margin:0 0 8px;font:700 18px/1.2 "Barlow Condensed";letter-spacing:.03em;text-transform:uppercase;color:var(--ink)}
-.card h3{margin:14px 0 6px;font:600 13px Inter;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
-.step{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--vis);color:#111;font:800 13px Inter;margin-right:6px;vertical-align:1px}
-.mute{color:var(--mute)} .small{font-size:13px}
-label{display:block;font:600 12px Inter;color:var(--mute);margin:10px 0 4px}
-input,select,textarea{width:100%;background:var(--s2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 12px;font:16px Inter;outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--blue)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.row3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.filter-grid label{margin:0;min-height:42px}.filter-grid .chip{justify-content:flex-start;padding:8px 10px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:11px;padding:12px 16px;font:700 15px Inter;background:var(--s3);color:var(--ink);text-decoration:none;cursor:pointer}
-.btn.pri{background:var(--vis);color:#111}
-.btn.blue{background:var(--blue);color:#fff}
-.btn.wide{width:100%}
-.btn:disabled{opacity:.5}
-.drop{display:grid;place-items:center;text-align:center;gap:6px;border:2px dashed var(--line);border-radius:12px;padding:22px 12px;color:var(--mute);cursor:pointer}
-.drop.ok{border-color:var(--green);color:var(--ink)}
-.drop b{color:var(--ink)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:var(--s2);border:1px solid var(--line);font:600 12px Inter;color:var(--ink)}
-.chip input{width:auto;margin:0}
-.chip.g{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.35);color:#6ee7b7}
-.chip.a{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35);color:#fcd34d}
-.chip.r{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.35);color:#fca5a5}
-.scores{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px;align-items:center}
-.ring{position:relative;display:grid;place-items:center;text-align:center}
-.ring svg{width:100%;max-width:120px;height:auto;transform:rotate(-90deg)}
-.ring .v{position:absolute;inset:0;display:grid;place-content:center}
-.ring .v b{font:800 34px/1 "Barlow Condensed"}
-.ring.sm .v b{font-size:26px}
-.ring .v span{font:600 11px Inter;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
-.verdict{display:inline-block;margin-top:4px;padding:4px 10px;border-radius:8px;font:800 14px "Barlow Condensed";letter-spacing:.06em;text-transform:uppercase}
-.list{list-style:none;margin:0;padding:0}
-.list li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;padding:9px 0;border-top:1px solid var(--line);align-items:start}
-.list li:first-child{border-top:0}
-.list .ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:800 12px Inter;color:#111;margin-top:1px}
-.list .t{font-weight:600}
-.list .d{color:var(--mute);font-size:13px;margin-top:1px}
-.list .p{font:700 15px "Barlow Condensed";color:var(--mute);white-space:nowrap}
-.bar{height:6px;border-radius:3px;background:var(--s3);overflow:hidden;margin-top:5px}
-.bar i{display:block;height:100%;border-radius:3px}
-.chart{width:100%;height:auto;display:block}
-details{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
-summary{cursor:pointer;font-weight:600;color:var(--mute);padding:4px 0}
-.tl{margin:6px 0 0;padding:0;list-style:none}
-.tl li{padding:8px 0 8px 14px;border-left:2px solid var(--line);margin-left:6px;position:relative}
-.tl li:before{content:"";position:absolute;left:-6px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--green)}
-.tl li.f:before{background:var(--red)}
-.tl .it{font-size:13px;color:var(--mute);margin-top:2px}
-.tl .it b{color:var(--amber);font-weight:600}
-.tl .it b.maj{color:var(--red)}
-.listing{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:12px;cursor:pointer;align-items:start;transition:border-color .15s,background .15s;width:100%;text-align:left;font:inherit;color:inherit}.listing:hover{border-color:#526174;background:#17212c}.listing:focus-visible{outline:2px solid var(--vis);outline-offset:2px}
-.listing img{width:110px;height:92px;object-fit:cover;border-radius:10px;background:var(--s2)}
-.listing .ti{font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.listing .meta{color:var(--mute);font-size:13px;margin:3px 0 6px}
-.minis{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.mini{font:700 13px Inter;padding:3px 8px;border-radius:7px;background:var(--s2)}
-.banner{padding:12px 14px;border-radius:12px;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.35);margin-bottom:12px;font-size:14px}
-.banner.warn{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.35)}
-.sheet{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto;padding:calc(var(--safe-t) + 8px) 0 calc(30px + var(--safe-b))}
-.sheet .bk{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;padding:8px 14px;background:rgba(11,15,20,.95);border-bottom:1px solid var(--line)}
-.gallery{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px 12px;padding:0 14px}
-.gallery img{height:200px;border-radius:12px;scroll-snap-align:start;flex:none}
-.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
-.toggle:first-of-type{border-top:0}
-.sw{position:relative;width:48px;height:28px;flex:none}
-.sw input{opacity:0;position:absolute;inset:0;margin:0;z-index:1}
-.sw span{position:absolute;inset:0;border-radius:14px;background:var(--s3);transition:.2s}
-.sw span:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
-.sw input:checked+span{background:var(--green)}
-.sw input:checked+span:after{left:23px}
-.qs li{margin:6px 0}
-.todo{display:grid;gap:8px;margin-top:10px}
-.td{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:center;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:10px}
-.td>b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--s3);font:800 12px Inter}
-.td.ok{border-color:rgba(16,185,129,.4)} .td.ok>b{background:var(--green);color:#111}
-.td .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
-.td .ctl input{width:130px;padding:8px 10px}
-.td .ctl .btn{padding:8px 12px;font-size:14px}
-.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.acts .btn{padding:9px 12px;font-size:14px}
-.sec{font:800 16px "Barlow Condensed";text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:18px 2px 8px}
-.toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);background:var(--s3);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:600;z-index:20}
-table.cmp{width:100%;border-collapse:collapse;font-size:13px}
-table.cmp th,table.cmp td{padding:7px 6px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
-table.cmp th{color:var(--mute);font-weight:600}
-@media (min-width:700px){main{padding-left:24px;padding-right:24px}.listing{grid-template-columns:150px minmax(0,1fr)}.listing img{width:150px;height:116px}#finds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#finds .card{margin:0}.find-toolbar{position:sticky;top:66px;z-index:3;box-shadow:0 8px 24px rgba(0,0,0,.18)}}
-@media (max-width:420px){main{padding-left:10px;padding-right:10px}.top{padding-left:12px;padding-right:12px}.listing{grid-template-columns:92px minmax(0,1fr);gap:9px;padding:10px}.listing img{width:92px;height:82px}.mini{font-size:11px;padding:3px 6px}.filter-grid{grid-template-columns:1fr 1fr}.filter-grid select{font-size:14px;padding:10px 7px}}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,sans-serif}
+body.lock{overflow:hidden}
+a{color:#8ab8ff}
+p{margin:0 0 10px;max-width:68ch}
+:focus-visible{outline:2px solid var(--vis);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mute{color:var(--mute)}.soft{color:var(--soft)}.small{font-size:13.5px;line-height:1.45}
+.num{font-family:var(--disp);font-weight:700;font-variant-numeric:tabular-nums}
+
+/* top bar and tabs */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;min-height:var(--top);padding:calc(var(--safe-t) + 8px) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));background:var(--bg);border-bottom:1px solid var(--line)}
+.top img{width:36px;height:36px;border-radius:9px;display:block}
+.top h1{margin:0;font:800 23px/1 var(--disp);letter-spacing:.02em;text-transform:uppercase}
+.top small{margin-left:auto;color:var(--mute);font-size:12px}
+main{max-width:1180px;margin:0 auto;padding:14px 16px calc(96px + var(--safe-b))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+.tabs button{position:relative;background:none;border:0;color:var(--mute);padding:9px 0 8px;font:600 11.5px Inter,sans-serif;display:grid;justify-items:center;gap:4px;min-height:58px;cursor:pointer}
+.tabs button:focus-visible{outline-offset:-3px}
+.tabs svg{width:22px;height:22px}
+.tabs button[aria-current=page]{color:var(--vis)}
+.tabs .n{position:absolute;top:5px;left:calc(50% + 7px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--vis);color:#111;font:700 11px/17px Inter,sans-serif}
+
+/* building blocks */
+.card{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}
+h2{margin:0 0 8px;font:700 22px/1.15 var(--disp);letter-spacing:.005em}
+h3{margin:18px 0 6px;font:600 15px/1.3 Inter,sans-serif}
+.card>h3:first-child{margin-top:0}
+label.f{display:block;font-weight:600;font-size:13.5px;color:var(--soft);margin:12px 0 5px}
+input,select,textarea{width:100%;background:var(--s2);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:11px 12px;font:16px/1.35 Inter,sans-serif;min-height:46px}
+textarea{min-height:0;resize:vertical}
+input[type=checkbox]{min-height:0}
+input[type=range]{padding:0;min-height:32px;background:none;border:0;accent-color:var(--vis)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:9px;min-height:44px;padding:9px 15px;font:600 15px/1.2 Inter,sans-serif;background:var(--s3);color:var(--ink);text-decoration:none;cursor:pointer;text-align:center}
+.btn.pri{background:var(--vis);color:#111}.btn.line{background:none;border-color:var(--line)}.btn.wide{width:100%}
+.btn.sm{min-height:38px;padding:7px 12px;font-size:14px}
+.btn:disabled{opacity:.55;cursor:default}
+.btn[aria-pressed=true]{background:var(--ink);color:#111}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.link{background:none;border:0;padding:0;color:#8ab8ff;font:inherit;text-decoration:underline;cursor:pointer}
+.tag{display:inline-block;padding:3px 8px;border-radius:5px;background:var(--s3);color:var(--soft);font:600 12px/1.35 Inter,sans-serif}
+.tag.g{background:#123528;color:var(--goodT)}.tag.a{background:#3a2c10;color:var(--warnT)}.tag.r{background:#411d22;color:var(--badT)}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.note{padding:11px 13px;border-left:3px solid var(--blue);background:#152238;border-radius:0 8px 8px 0;margin:0 0 12px;font-size:14.5px}
+.note.a{border-color:var(--amber);background:#2a2110}.note.r{border-color:var(--red);background:#331a1e}.note.g{border-color:var(--green);background:#10291f}
+.note p:last-child{margin:0}
+.plate{display:inline-block;background:var(--vis);color:#111;border-radius:4px;padding:2px 8px 1px;font:700 17px/1.3 var(--disp);letter-spacing:.05em;white-space:nowrap}
+.plate.none{background:none;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line);font:600 13px/1.6 Inter,sans-serif;letter-spacing:0}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);flex:none}
+details[open]>summary:after{transform:rotate(225deg) translate(-3px,-3px)}
+details>:last-child{margin-bottom:12px}
+.rows{list-style:none;margin:0;padding:0}
+.rows>li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.rows>li:first-child{border-top:0}
+.rows .p{font:700 16px/1.4 var(--disp);color:var(--mute);white-space:nowrap}
+.rows b{font-weight:600}
+.rows .d{display:block;color:var(--mute);font-size:13.5px;line-height:1.45}
+.ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:800 12px/1 Inter,sans-serif;color:#0b0f14;background:var(--s3);margin-top:1px}
+.ic.g{background:var(--green)}.ic.a{background:var(--amber)}.ic.r{background:var(--red)}.ic.n{color:var(--soft)}
+.fixrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.fixrow input{flex:1 1 120px;max-width:190px;min-height:40px;padding:8px 10px}
+.meter{height:7px;border-radius:4px;background:var(--s3);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:4px}
+
+/* Discover */
+.status{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin:2px 0 12px}
+.status b{display:block;font:700 22px/1.15 var(--disp)}
+.tools{display:grid;gap:8px;margin-bottom:12px}
+.tools .two{gap:8px}
+.chipset{display:flex;gap:7px;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}
+.chipset::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:7px 13px;border-radius:20px;border:1px solid var(--line);background:var(--s1);font:600 13.5px/1.2 Inter,sans-serif;color:var(--soft);cursor:pointer}
+.chip input{width:15px;height:15px;margin:0;accent-color:var(--vis)}
+.chip:has(input:checked){border-color:var(--vis);color:var(--ink)}
+.chip:has(:focus-visible){outline:2px solid var(--vis);outline-offset:2px}
+.count{margin:0 0 10px;max-width:none;color:var(--mute);font-size:13.5px}
+.grid{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.bike{display:grid;grid-template-columns:116px minmax(0,1fr);gap:13px;width:100%;padding:10px;text-align:left;font:inherit;color:inherit;background:var(--s1);border:1px solid var(--line);border-radius:12px;cursor:pointer;align-items:start}
+@media (hover:hover){.bike:hover{border-color:#4b5b70}}
+.bike.out{opacity:.72}
+.ph{position:relative;display:block;height:104px;border-radius:8px;overflow:hidden;background:var(--s2)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .none{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:12px}
+.score{position:absolute;left:0;bottom:0;min-width:40px;padding:3px 8px 1px;border-radius:0 8px 0 0;background:#0b0f14;font:800 25px/1.1 var(--disp);text-align:center}
+.new{position:absolute;right:6px;top:6px;padding:2px 7px;border-radius:4px;background:var(--vis);color:#111;font:700 11.5px/1.4 Inter,sans-serif;font-style:normal}
+.bike .nm{display:block;font-weight:600;font-size:15.5px;line-height:1.3}
+.fx{display:flex;flex-wrap:wrap;gap:1px 12px;align-items:baseline;color:var(--soft);font-size:13.5px;margin:2px 0 3px}
+.fx b{font:700 20px/1.2 var(--disp);color:var(--ink)}
+.bike .vd{display:block;font-size:13.5px;line-height:1.4;color:var(--mute);margin-bottom:7px}
+.bike .vd b{font-weight:600}
+
+.nx{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:7px 0 6px}
+/* bike page */
+.sheet{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(32px + var(--safe-b))}
+.bk{position:sticky;top:0;z-index:4;display:flex;gap:10px;align-items:center;padding:calc(var(--safe-t) + 7px) 12px 7px;background:var(--bg);border-bottom:1px solid var(--line)}
+.bk b{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.shots{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 14px;padding:12px 16px 0;scrollbar-width:none}
+.shots::-webkit-scrollbar{display:none}
+.shots a{flex:none;max-width:88%;scroll-snap-align:center;border-radius:10px;overflow:hidden;background:var(--s2)}
+.shots img{height:min(52vw,300px);width:auto;max-width:100%;object-fit:cover;display:block}
+.title{font:700 27px/1.1 var(--disp);margin:0 0 4px}
+.keyfx{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:12px 0}
+.keyfx div{background:var(--s1);padding:9px 12px}
+.keyfx dt{color:var(--mute);font-size:12.5px}.keyfx dd{margin:0;font:700 19px/1.25 var(--disp)}
+.keyfx dl,dl{margin:0}
+.verdict{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;align-items:center;margin:14px 0}
+.ring{position:relative;width:92px;height:92px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);display:block}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 37px/1 var(--disp)}
+.verdict strong{display:block;font:700 23px/1.1 var(--disp);margin-bottom:8px}
+.pair{display:grid;grid-template-columns:62px 1fr 26px;gap:9px;align-items:center;font-size:13.5px;margin-top:5px}
+.pair b{font:700 16px/1 var(--disp);text-align:right}
+.seg{position:sticky;top:calc(var(--safe-t) + 52px);z-index:3;display:flex;gap:2px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line);margin:16px -16px 14px;padding:0 10px;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 0 auto;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:600 14.5px/1 Inter,sans-serif;padding:14px 10px 12px;min-height:46px;cursor:pointer;white-space:nowrap}
+.seg button[aria-selected=true]{color:var(--ink);border-color:var(--vis)}
+.seg button:focus-visible{outline-offset:-3px}
+.range{width:100%;max-width:440px;height:auto;display:block;margin:2px 0 8px}
+.chart{width:100%;max-width:560px;height:auto;display:block}
+.sum td{padding:6px 0;border-top:1px solid var(--line);vertical-align:top}.sum td:last-child{text-align:right;font:700 17px/1.4 var(--disp);white-space:nowrap;padding-left:12px}
+.sum{width:100%;border-collapse:collapse}.sum tr:first-child td{border-top:0}.sum .tot td{border-top:2px solid var(--line);font-weight:600}
+.offer{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+.offer div{background:var(--s2);border-radius:9px;padding:11px 13px}.offer b{display:block;font:700 28px/1.1 var(--disp)}
+.chk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:11px 0;border-top:1px solid var(--line);align-items:start}
+.chk .pick{display:flex;gap:6px}.chk .pick .btn{min-width:46px;padding:8px 10px}
+.pick .ok[aria-pressed=true]{background:var(--green);color:#07130e}.pick .no[aria-pressed=true]{background:var(--red);color:#1b0506}
+.qs{padding-left:20px;margin:6px 0 12px}.qs li{margin:6px 0}
+.tl{margin:0;padding:0;list-style:none}.tl li{padding:8px 0 8px 14px;border-left:2px solid var(--green)}.tl li.f{border-color:var(--red)}
+.cmpw{overflow-x:auto;margin:0 -16px}
+.cmp{border-collapse:collapse;font-size:13.5px;min-width:100%}
+.cmp th,.cmp td{padding:8px 12px 8px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top;min-width:112px}
+.cmp tr:first-child th,.cmp tr:first-child td{border-top:0}
+.cmp th[scope=row]{position:sticky;left:0;padding-left:16px;background:var(--s1);color:var(--mute);font-weight:500;min-width:112px}
+.cmp th .link{text-align:left;font-weight:600}
+.cmp .best{color:var(--goodT);font-weight:600}
+.drop{display:grid;justify-items:center;gap:3px;border:2px dashed var(--line);border-radius:10px;padding:18px 12px;text-align:center;color:var(--mute);cursor:pointer}
+.drop b{color:var(--ink)}.drop.over{border-color:var(--vis)}.drop:focus-within{outline:2px solid var(--vis);outline-offset:2px}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.sw{position:relative;width:50px;height:30px;flex:none}
+.sw input{opacity:0;position:absolute;inset:0;margin:0;z-index:1;width:100%;height:100%;cursor:pointer}
+.sw span{position:absolute;inset:0;border-radius:15px;background:var(--s3)}
+.sw span:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw input:checked+span{background:var(--green)}.sw input:checked+span:after{transform:translateX(20px)}
+.sw input:focus-visible+span{outline:2px solid var(--vis);outline-offset:2px}
+.toast{position:fixed;left:50%;bottom:calc(80px + var(--safe-b));transform:translateX(-50%);max-width:min(92vw,440px);width:max-content;background:var(--ink);color:#111;padding:11px 16px;border-radius:9px;font-weight:600;font-size:14.5px;z-index:30}
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--vis);color:#111;padding:9px 16px;font-weight:600;font-size:14.5px}
+.bar .btn{background:#111;color:#fff}.bar.off{background:var(--s3);color:var(--ink)}
+
+@media (min-width:760px){
+  main{padding:20px 24px calc(96px + var(--safe-b))}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tools{grid-template-columns:minmax(220px,1fr) minmax(300px,1fr)}.tools .chipset{grid-column:1/-1;margin:0;padding:0;flex-wrap:wrap}
+  .bike{grid-template-columns:148px minmax(0,1fr)}.ph{height:122px}
+  .cols{columns:2;column-gap:12px}.cols .card{break-inside:avoid}
+}
+@media (min-width:900px){
+  .page{display:grid;grid-template-columns:350px minmax(0,1fr);gap:28px;align-items:start}
+  .side{position:sticky;top:calc(var(--safe-t) + 60px);max-height:calc(100vh - 70px);overflow:auto;padding-bottom:16px;scrollbar-width:thin}
+  .shots{margin:0 0 14px;padding:14px 0 0}.shots img{height:225px}.shots a{max-width:96%}
+  .seg{margin:0 0 14px;padding:0}.seg button{flex:0 1 auto;padding:16px 14px 13px}
+}
+@media (max-width:360px){.bike{grid-template-columns:96px minmax(0,1fr);gap:10px}.ph{height:92px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
+<div id="notice"></div>
 <header class="top">
-  <div class="logo" aria-label="MotoScout"><img src="../icons/motoscout.svg" alt="" width="34" height="34"></div>
-  <div><h1>MotoScout</h1><small id="sub">UK motorbike marketplace intelligence · <span id="buildLabel">v2026.12.23.06</span></small></div>
+  <img src="../icons/motoscout.svg" alt="" width="36" height="36">
+  <h1>MotoScout</h1><small id="buildLabel">v2026.12.23.07</small>
 </header>
 
-<main>
-<!-- ============ CHECK ============ -->
-<section id="v-check" hidden>
-  <div class="card">
-    <h2><span class="step">AT</span>Import an Auto Trader advert</h2>
-    <p class="small mute" style="margin:0 0 8px">Auto Trader is not automatically scraped. Paste the advert link, then enter the details from the advert in the form below. Nothing is fetched from Auto Trader and no paid service is used.</p>
-    <label>Auto Trader advert URL</label>
-    <input id="atUrl" type="url" inputmode="url" placeholder="https://www.autotrader.co.uk/bike-details/...">
-    <button class="btn pri wide" id="useAtUrl" style="margin-top:10px">Use this advert</button>
-    <p class="small mute" id="atStatus" style="margin:8px 0 0">You can also paste the link into Advert link below.</p>
-  </div>
-  <div class="card">
-    <h2><span class="step">1</span>Get the MOT history</h2>
-    <p class="mute small" style="margin:0 0 8px">Type the reg (from the advert or the photos), open the free gov.uk check, then save the page as a PDF.</p>
-    <div class="row"><input id="reg" placeholder="e.g. CY07 OTB" autocapitalize="characters" autocomplete="off"><a id="govLink" class="btn blue" href="https://www.check-mot.service.gov.uk/" target="_blank" rel="noopener">Open gov.uk check</a></div>
-    <details><summary>How to save it as a PDF on iPhone / iPad</summary>
-      <ol class="small mute" style="padding-left:18px;margin:6px 0">
-        <li>On the gov.uk results page, tap <b>Share</b>.</li>
-        <li>Tap <b>Options</b> at the top and choose <b>PDF</b> (or use <b>Print</b> and pinch out on the preview).</li>
-        <li>Tap <b>Save to Files</b>, then come back here and upload it.</li>
-      </ol>
-      <p class="small mute">On a computer: Print → Save as PDF. You can also copy all the text on the page and paste it below.</p>
-    </details>
-  </div>
-
-  <div class="card">
-    <h2><span class="step">2</span>Upload it</h2>
-    <label class="drop" id="drop" for="pdf"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b id="dropT">Tap to choose the MOT history PDF</b><span class="small" id="dropS">or drop it here</span></label>
-    <input id="pdf" type="file" accept="application/pdf,.pdf" hidden>
-    <details><summary>…or paste the page text instead</summary><textarea id="paste" rows="5" placeholder="Paste everything from the gov.uk MOT history page"></textarea></details>
-  </div>
-
-  <div class="card">
-    <h2><span class="step">3</span>Advert details <span class="mute small" style="text-transform:none;font:500 13px Inter">(optional, makes the scores sharper)</span></h2>
-    <label>Bike / advert title</label><input id="title" placeholder="e.g. 2007 Suzuki V-Strom 650 ABS">
-    <div class="row">
-      <div><label>Asking price £</label><input id="price" inputmode="numeric" placeholder="1795"></div>
-      <div><label>Advertised mileage</label><input id="miles" inputmode="numeric" placeholder="19000"></div>
+<main id="main">
+<!-- ============ DISCOVER ============ -->
+<section id="v-finds">
+  <h2 class="vh">Discover bikes</h2>
+  <div class="status" id="findsStatus"></div>
+  <div class="tools">
+    <input id="findSearch" type="search" placeholder="Search model, place or reg" aria-label="Search bikes" autocomplete="off">
+    <div class="two">
+      <select id="sort" aria-label="Sort by"><option value="score">Best overall</option><option value="fit">Best fit for you</option><option value="deal">Best deal</option><option value="price">Lowest price</option><option value="distance">Nearest</option><option value="new">Newest first</option><option value="sure">Most confirmed facts</option></select>
+      <select id="fSource" aria-label="Show adverts from"><option value="all">All sites</option><option value="ebay">eBay</option><option value="gumtree">Gumtree</option><option value="facebook">Facebook</option><option value="autotrader">Auto Trader</option><option value="mcn">MCN</option><option value="manual">Added by you</option></select>
     </div>
-    <div class="row">
-      <div><label>ABS</label><select id="abs"><option value="">Not sure</option><option value="yes">Yes</option><option value="no">No</option></select></div>
-      <div><label>Write-off category</label><select id="wo"><option value="">None / not said</option><option>N</option><option>D</option><option>S</option><option>C</option></select></div>
+    <div class="chipset">
+      <label class="chip"><input type="checkbox" id="fBudget"> Within budget</label>
+      <label class="chip"><input type="checkbox" id="fAbs"> Has ABS</label>
+      <label class="chip"><input type="checkbox" id="fProblems"> Hide problem bikes</label>
+      <label class="chip"><input type="checkbox" id="fNew"> New<span id="newCount"></span></label>
+      <label class="chip"><input type="checkbox" id="fDrop"> Price drops</label>
     </div>
-    <div class="row">
-      <div><label>Miles from you</label><input id="dist" inputmode="numeric" placeholder="20"></div>
-      <div><label>Seller</label><select id="seller"><option value="private">Private</option><option value="dealer">Dealer</option></select></div>
-    </div>
-    <label>Insurance quote £ per year (if you have one)</label><input id="quote" inputmode="numeric" placeholder="e.g. 380">
-    <label>Comes with</label>
-    <div class="chips" id="extrasPick"></div>
-    <label>Advert link</label><input id="link" placeholder="Facebook / eBay / dealer link">
-    <div style="margin-top:14px"><button class="btn pri wide" id="go">Check this bike</button></div>
   </div>
-  <div id="result"></div>
+  <p class="count" id="findCount" aria-live="polite"></p>
+  <div class="grid" id="finds"></div>
 </section>
 
-<!-- ============ FINDS ============ -->
-<section id="v-finds">
-  <div id="findsBanner"></div>
-  <div class="card find-toolbar" style="padding:12px">
-    <input id="findSearch" type="search" placeholder="Search model, seller, location or registration…" aria-label="Search motorbike listings" style="width:100%;margin-bottom:9px">
-    <div class="filter-grid">
-      <select id="sort" aria-label="Sort listings"><option value="score">Best overall</option><option value="fit">Best fit</option><option value="deal">Best deal</option><option value="price">Lowest price</option><option value="distance">Nearest</option><option value="new">Newest first</option></select>
-      <select id="fSource" aria-label="Filter by marketplace"><option value="all">All marketplaces</option><option value="ebay">eBay</option><option value="autotrader">AutoTrader</option><option value="gumtree">Gumtree</option><option value="facebook">Facebook</option><option value="email">Email alerts</option></select>
-      <label class="chip"><input type="checkbox" id="fBudget" checked> Up to £2,500 · unknown price included</label>
-      <label class="chip"><input type="checkbox" id="fAbs"> ABS confirmed only</label>
-    </div>
-    <p class="small mute" style="margin:9px 2px 0">Search area: CO5 · 100 miles · £500–£2,500. Unknown ABS and location details remain visible until verified.</p>
+<!-- ============ CHECK ============ -->
+<section id="v-check" hidden>
+  <div class="cols">
+  <div class="card">
+    <h2>Check any bike</h2>
+    <p class="soft">Seen one on Facebook, Auto Trader or anywhere else? Copy the whole advert and paste it here. MotoScout fills in the form for you.</p>
+    <label class="f" for="advert">Advert text or link</label>
+    <textarea id="advert" rows="6" placeholder="Paste the advert here"></textarea>
+    <div class="btns" style="margin-top:10px"><button class="btn pri" id="readAdvert">Read the advert</button></div>
+    <p class="small soft" id="advertStatus" aria-live="polite" style="margin:10px 0 0"></p>
   </div>
-  <div id="finds"></div>
+  <form class="card" id="form">
+    <h2>Details</h2>
+    <label class="f" for="title">Bike</label><input id="title" placeholder="2008 Suzuki V-Strom 650 ABS" autocomplete="off">
+    <div class="two">
+      <div><label class="f" for="price">Price £</label><input id="price" inputmode="numeric" placeholder="1795"></div>
+      <div><label class="f" for="miles">Mileage</label><input id="miles" inputmode="numeric" placeholder="19000"></div>
+      <div><label class="f" for="reg">Reg</label><input id="reg" placeholder="AB08 CDE" autocapitalize="characters" autocomplete="off"></div>
+      <div><label class="f" for="place">Town or postcode</label><input id="place" placeholder="Maldon" autocomplete="off"></div>
+      <div><label class="f" for="dist">Miles from you</label><input id="dist" inputmode="numeric" placeholder="20"></div>
+      <p class="small mute" id="placeStatus" aria-live="polite" style="grid-column:1/-1;margin:6px 0 0"></p>
+      <div><label class="f" for="abs">ABS</label><select id="abs"><option value="">Not sure</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+      <div><label class="f" for="wo">Write-off</label><select id="wo"><option value="">Not mentioned</option><option value="N">Cat N</option><option value="D">Cat D</option><option value="S">Cat S</option><option value="C">Cat C</option><option value="X">Yes, category unknown</option></select></div>
+      <div><label class="f" for="seller">Seller</label><select id="seller"><option value="private">Private</option><option value="dealer">Dealer</option></select></div>
+      <div><label class="f" for="quote">Insurance quote £/year</label><input id="quote" inputmode="numeric" placeholder="380"></div>
+    </div>
+    <label class="f" for="link">Advert link</label><input id="link" type="url" inputmode="url" placeholder="https://">
+    <button class="btn pri wide" style="margin-top:16px">Check this bike</button>
+    <p class="small mute" style="margin:10px 0 0">It is saved on this device. You can add the MOT history on the next screen.</p>
+  </form>
+  </div>
 </section>
 
 <!-- ============ SHORTLIST ============ -->
-<section id="v-short" hidden>
-  <div id="short"></div>
-</section>
+<section id="v-short" hidden><div id="short"></div></section>
 
 <!-- ============ WANTS ============ -->
 <section id="v-wants" hidden>
+  <div class="cols">
   <div class="card">
     <h2>What you want</h2>
-    <p class="mute small" style="margin-top:0">These drive the <b>Fits you</b> score. Changes are saved on this device and apply straight away.</p>
-    <label>Budget: <span id="budgetV" class="num" style="font-size:18px;color:var(--ink)"></span></label>
-    <input type="range" id="rBudget" min="500" max="2500" step="100">
-    <label>Preferred engine size: <span id="ccV" class="num" style="font-size:18px;color:var(--ink)"></span></label>
-    <input type="range" id="rCc" min="400" max="1200" step="50">
-    <label>Insurance group you're happy with (up to): <span id="insV" class="num" style="font-size:18px;color:var(--ink)"></span> <span class="small">/ 17</span></label>
-    <input type="range" id="rIns" min="5" max="17" step="1">
-    <label>Insurance target: <span id="insMV" class="num" style="font-size:18px;color:var(--ink)"></span> a month</label>
-    <input type="range" id="rInsM" min="15" max="100" step="5">
-    <label>Auto-pick how many for your shortlist: <span id="picksV" class="num" style="font-size:18px;color:var(--ink)"></span></label>
-    <input type="range" id="rPicks" min="2" max="10" step="1">
-    <label>Only auto-pick bikes that fit at least: <span id="minFitV" class="num" style="font-size:18px;color:var(--ink)"></span> / 100</label>
-    <input type="range" id="rMinFit" min="40" max="90" step="5">
-    <div class="toggle" style="margin-top:12px"><div><b>Count handlebar risers</b><div class="small mute">Bikes like the SV650 and Bandit get credit for the upright position they'd have with bar risers, and the cost is added to the first-year cost</div></div><label class="sw"><input type="checkbox" id="rRisers"><span></span></label></div>
-    <div class="toggle"><div><b>Count legroom fixes</b><div class="small mute">Cramped bikes (SV650, Bandit, CBF600) get credit for lowered footpegs or a taller seat, and the cost (~£120) is added to the first-year cost</div></div><label class="sw"><input type="checkbox" id="rLeg"><span></span></label></div>
-    <div class="toggle"><div><b>ABS is a must-have</b><div class="small mute">Bikes without ABS are capped and marked "No ABS"</div></div><label class="sw"><input type="checkbox" id="rAbs"><span></span></label></div>
+    <p class="soft small">This drives the “Fits you” score. Changes save on this device straight away.</p>
+    <label class="f" for="rBudget">Budget: <output id="budgetV"></output></label><input type="range" id="rBudget" min="500" max="2500" step="100">
+    <label class="f" for="rCc">Engine you’d like: <output id="ccV"></output> or more</label><input type="range" id="rCc" min="400" max="1200" step="50">
+    <label class="f" for="rIns">Highest insurance group: <output id="insV"></output> of 17</label><input type="range" id="rIns" min="5" max="17" step="1">
+    <label class="f" for="rInsM">Insurance target: <output id="insMV"></output> a month</label><input type="range" id="rInsM" min="15" max="100" step="5">
+    <label class="f" for="rPicks">Bikes to pick for your shortlist: <output id="picksV"></output></label><input type="range" id="rPicks" min="2" max="10" step="1">
+    <label class="f" for="rMinFit">Only pick bikes that fit at least: <output id="minFitV"></output></label><input type="range" id="rMinFit" min="40" max="90" step="5">
+    <div class="toggle"><div><b>ABS is a must-have</b><div class="small mute">Bikes without it are marked “No ABS” and never picked.</div></div><label class="sw"><input type="checkbox" id="rAbs" aria-label="ABS is a must-have"><span></span></label></div>
+    <div class="toggle"><div><b>Count handlebar risers</b><div class="small mute">Bikes you can make upright score full marks. The parts go on the price.</div></div><label class="sw"><input type="checkbox" id="rRisers" aria-label="Count handlebar risers"><span></span></label></div>
+    <div class="toggle"><div><b>Count legroom fixes</b><div class="small mute">The same for lowered footpegs or a taller seat, about £120.</div></div><label class="sw"><input type="checkbox" id="rLeg" aria-label="Count legroom fixes"><span></span></label></div>
   </div>
+  <div class="card" id="backup">
+    <h2>Move to another device</h2>
+    <p class="soft small">Your shortlist, MOT histories, quotes and notes live on this device only. To bring them across, copy a code here and paste it on the other device. Copy and paste works between your iPad and iPhone when they are close together.</p>
+    <div class="btns"><button class="btn pri" id="copyCode">Copy transfer code</button><button class="btn" id="saveFile">Save a backup file</button></div>
+    <label class="f" for="pasteCode">Bring in a code or backup file</label>
+    <textarea id="pasteCode" rows="2" placeholder="Paste the transfer code here"></textarea>
+    <div class="btns" style="margin-top:8px"><button class="btn" id="useCode">Add to this device</button><label class="btn line">Choose a backup file<input type="file" id="loadFile" accept="application/json,.json" class="vh"></label></div>
+    <p class="small soft" id="backupStatus" aria-live="polite" style="margin:10px 0 0"></p>
+  </div>
+  <div class="card" id="sources"></div>
   <div class="card">
-    <h2>How the scores work</h2>
-    <ul class="list small">
-      <li><span class="ic" style="background:var(--vis)">F</span><div><div class="t">Fits you (0–100)</div><div class="d">Upright, back-friendly position 20 · ABS 15 · Budget 15 · Insurance 10 · Touring 10 · Reliability 10 · Room &amp; power for 6ft/115kg 10 · 800cc+ 5 · Fun 5</div></div><span></span></li>
-      <li><span class="ic" style="background:var(--blue);color:#fff">D</span><div><div class="t">Deal &amp; condition (0–100)</div><div class="d">Price against typical values for that year, MOT history (clocking, gaps, fails, repeat advisories, MOT left), mileage, write-off category, distance, dealer protection</div></div><span></span></li>
-      <li><span class="ic" style="background:var(--green)">O</span><div><div class="t">Overall</div><div class="d">Half and half. No ABS (when it's a must-have) or more than 25% over budget caps it at 40.</div></div><span></span></li>
-    </ul>
-    <p class="small mute">Price guides and insurance groups are rough guides, not quotes. Always get an insurance quote with the reg and check the bike in person.</p>
+    <h2>How scoring works</h2>
+    <p class="small soft"><b>Fits you</b> looks at riding position (20), ABS (15), budget (15), insurance, touring, reliability, and room and power for 6ft and 115kg (10 each), engine size and fun (5 each).</p>
+    <p class="small soft"><b>Deal</b> starts at 65. It moves with the price against similar adverts, MOT history, mileage, write-offs, and anything worrying in the advert, the seller’s replies or your viewing.</p>
+    <p class="small soft"><b>Overall</b> is half of each. No ABS or over budget caps it at 40. A bike that is broken, reserved or sold as spares can’t score above 25.</p>
+    <p class="small soft">Typical prices come from adverts the scanner has seen in the last 90 days. They are asking prices, so expect to pay a little less. With fewer than six similar adverts it falls back to a rough guide and says so.</p>
+    <p class="small mute" style="margin:0">Insurance groups and ABS dates are from MCN, Bennetts, Visordown and Devitt reviews. MOT data contains public sector information licensed under the Open Government Licence v3.0. This is a guide, not financial advice: always see a bike in person before paying.</p>
   </div>
-  <div class="card" id="alertsGuide"></div>
   <div class="card" id="appUpdates">
-    <h2>App version & updates</h2>
-    <p class="small mute" style="margin:0 0 8px">Installed version: <b id="buildVersion">2026.12.23.06</b></p>
-    <p class="small" id="updateStatus" aria-live="polite">Check whether a newer version is available.</p>
-    <button class="btn pri wide" id="checkUpdates">Check for updates</button>
+    <h2>App version</h2>
+    <p class="small soft">You have version <b id="buildVersion">2026.12.23.07</b>. <span id="updateStatus" aria-live="polite"></span></p>
+    <button class="btn" id="checkUpdates">Check for updates</button>
   </div>
-  <div class="card">
-    <h2>Scanner status</h2>
-    <p class="small mute" style="margin-top:0">Runs every 3 hours on GitHub: searches eBay, sweeps Gumtree and Facebook via Apify when configured, reads your alert emails, scores listings and can ping your phone. Auto Trader adverts can be added manually from the Check tab; they are saved on this device and never scraped.</p>
-    <div id="scanStatus" class="small"></div>
   </div>
 </section>
 </main>
 
-<nav class="tabs" id="tabs">
-  <button data-v="finds" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>Discover</button>
-  <button data-v="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Check</button>
-  <button data-v="short"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Shortlist</button>
-  <button data-v="wants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Your wants</button>
+<nav class="tabs" id="tabs" aria-label="Main">
+  <button data-v="finds" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Discover</button>
+  <button data-v="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2"/><path d="m9 14 2 2 4-4"/></svg>Check</button>
+  <button data-v="short"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Shortlist<span class="n" id="shortN" hidden></span></button>
+  <button data-v="wants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Your wants</button>
 </nav>
 
 <script type="module">
-const BUILD_VERSION = '2026.12.23.06';
+const BUILD_VERSION = '2026.12.23.07';
+const BUILD_NUMBER = Number(BUILD_VERSION.replaceAll('.', '')); // must match finder/build.json
 const A = await import(`./analyse.js?v=${BUILD_VERSION}`);
-const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const store = { get(k,d){ try{ const v = localStorage.getItem('bf.'+k); return v ? JSON.parse(v) : d; }catch{ return d; } }, set(k,v){ try{ localStorage.setItem('bf.'+k, JSON.stringify(v)); }catch{} } };
-const toast = t => { const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.append(d); setTimeout(()=>d.remove(),2200); };
+
+// ---------- small helpers ----------
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const gbp = n => '£' + Math.round(n).toLocaleString('en-GB');
+const num = v => { const n = parseInt(String(v ?? '').replace(/[^\d]/g, ''), 10); return isNaN(n) ? null : n; };
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const day = (iso, o = { day: 'numeric', month: 'short' }) => new Date(iso).toLocaleDateString('en-GB', o);
+const daysAgo = iso => Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 864e5));
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+// adverts are other people's text: only ever link to ordinary web pages
+const safe = u => { if (!u) return ''; try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; } };
+const cleanReg = r => String(r || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const regText = r => cleanReg(r).replace(/^([A-Z]{2}\d{2}|[A-Z]\d{1,3})([A-Z]{3})$/, '$1 $2').replace(/^([A-Z]{3})(\d{1,3}[A-Z])$/, '$1 $2');
+const plate = r => r ? `<span class="plate">${esc(regText(r))}</span>` : '<span class="plate none">No reg yet</span>';
+const motUrl = r => r ? `https://www.check-mot.service.gov.uk/results?registration=${encodeURIComponent(cleanReg(r))}&checkRecalls=true` : 'https://www.check-mot.service.gov.uk/';
+let toastTimer; const toast = t => { $('.toast')?.remove(); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); clearTimeout(toastTimer); toastTimer = setTimeout(() => d.remove(), 2600); };
+async function copy(text, done = 'Copied') { try { await navigator.clipboard.writeText(text); toast(done); return true; } catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); const ok = document.execCommand?.('copy'); t.remove(); toast(ok ? done : 'Couldn’t copy. Select the text and copy it yourself.'); return ok; } }
+
+// ---------- what this device remembers ----------
+const store = { get(k, d) { try { const v = localStorage.getItem('bf.' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('bf.' + k, JSON.stringify(v)); return true; } catch { toast('This device is out of storage, so that wasn’t saved'); return false; } } };
 let REQ = { ...A.DEFAULTS, ...store.get('req', {}) };
 REQ.budget = Math.min(Number(REQ.budget) || 2500, 2500); // scanner discovery ceiling
-// Everything you've added locally, per bike: { listing (snapshot), status: 'kept'|'rejected'|'sold'|null, mot, quote, abs, reg }
-function getBikes(){ let b = store.get('bikes', null);
-  if(!b){ b = {}; for(const l of store.get('short',[])) b[l.id] = { listing:l, status:'kept', mot:l.mot||null, quote:l.quote||null };
-    for(const [id,a] of Object.entries(store.get('attached',{}))) b[id] = { ...(b[id]||{}), mot:a.mot, ...(a.abs?{abs:a.abs}:{}) };
+let F = { budget: true, abs: false, problems: true, fresh: false, drop: false, sort: 'score', source: 'all', ...store.get('filters', {}) };
+// Per bike: { listing (snapshot), status: kept|rejected|sold|null, mot, quote, abs, reg, miles, hpi, notes, viewing, replies… , at }
+function bikes() {
+  let b = store.get('bikes', null);
+  if (!b) { b = {}; for (const l of store.get('short', [])) b[l.id] = { listing: l, status: 'kept', mot: l.mot || null, quote: l.quote || null };
+    for (const [id, a] of Object.entries(store.get('attached', {}))) b[id] = { ...(b[id] || {}), mot: a.mot, ...(a.abs ? { abs: a.abs } : {}) };
     store.set('bikes', b); }
-  return b; }
-function setBike(id, patch){ const b = getBikes(); b[id] = { ...(b[id]||{}), ...patch }; store.set('bikes', b); }
-
-// ---------- app version and in-app updates ----------
-const BUILD_NUMBER = 2026122202;
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
-let latestBuild = null;
-async function checkForUpdates(showMessage=true){
-  const btn = $('#checkUpdates'), status = $('#updateStatus');
-  if(btn) { btn.disabled = true; btn.textContent = 'Checking…'; }
-  try{
-    const r = await fetch(`./build.json?check=${Date.now()}`, { cache:'no-store' });
-    if(!r.ok) throw new Error(`Version check returned ${r.status}`);
-    const remote = await r.json(); latestBuild = remote;
-    if(Number(remote.build) > BUILD_NUMBER){
-      status.textContent = `Update available: v${remote.version}. Tap Update now to load it.`;
-      btn.textContent = 'Update now'; btn.disabled = false;
-      btn.onclick = () => { const u = new URL(location.href); u.searchParams.set('update', String(remote.build)); location.replace(u.href); };
-    } else {
-      status.textContent = `You're up to date · v${BUILD_VERSION}`;
-      btn.textContent = 'Check for updates'; btn.disabled = false;
-      btn.onclick = () => checkForUpdates(true);
-      if(showMessage) toast('App is up to date');
-    }
-  }catch(err){
-    status.textContent = `Couldn't check for updates. Check your connection and try again. (${String(err.message||err).slice(0,100)})`;
-    if(btn){ btn.textContent='Try again'; btn.disabled=false; btn.onclick=()=>checkForUpdates(true); }
-  }
+  return b;
 }
-$('#checkUpdates').onclick = () => checkForUpdates(true);
+function setBike(id, patch) { const b = bikes(); b[id] = { ...(b[id] || {}), ...patch, at: Date.now() }; return store.set('bikes', b); }
+navigator.storage?.persist?.().catch(() => {});
 
-// ---------- tabs ----------
-function show(v){ for(const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.v===v);
-  for(const s of ['check','finds','short','wants']) $('#v-'+s).hidden = s!==v;
-  if(v==='finds') loadFinds(); if(v==='short') renderShort(); if(v==='wants') renderWants(); scrollTo(0,0); }
-$('#tabs').onclick = e => { const b = e.target.closest('button'); if(b) show(b.dataset.v); };
+// ---------- scan results ----------
+let FINDS = null, COMPS = null, loadedAt = 0, loadFailed = false;
+const lastVisit = store.get('seenAt', null); // for the "New" marks
+if (!lastVisit || Date.now() - Date.parse(lastVisit) > 20 * 6e4) store.set('seenAt', new Date().toISOString());
+async function load(force) {
+  if (FINDS && !force) return FINDS;
+  const get = async f => { const r = await fetch(`./data/${f}?t=${Date.now()}`); if (!r.ok) throw new Error(r.status); return r.json(); };
+  const [a, m] = await Promise.allSettled([get('listings.json'), get('market.json')]);
+  if (a.status === 'fulfilled') { FINDS = a.value; loadedAt = Date.now(); loadFailed = false; } else loadFailed = true;
+  if (m.status === 'fulfilled') COMPS = (m.value.rows || []).map(([k, y, mi, p, t]) => ({ k, y: y || null, m: mi || null, p, t }));
+  return FINDS;
+}
 
-// ---------- PDF reading (pdf.js, all on the device) ----------
-let pdfjs = null;
-async function pdfText(file){
-  if(!pdfjs){ pdfjs = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
-    pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs'; }
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
-  let text = '';
-  for(let p=1;p<=doc.numPages;p++){
-    const tc = await (await doc.getPage(p)).getTextContent(); let lastY = null;
-    for(const it of tc.items){ const y = Math.round(it.transform[5]);
-      if(lastY!==null && Math.abs(y-lastY)>2) text += '\n'; else if(text && !/[\n ]$/.test(text)) text += ' ';
-      text += it.str; lastY = y; if(it.hasEOL){ text += '\n'; lastY = null; } }
-    text += '\n';
+// ---------- one bike = the advert + everything you have added ----------
+function refresh(it) { // bikes saved by an older version are read again with today's rules
+  if (it.ev === A.ENGINE) return it;
+  let o = A.enrich({ ...it, given: it.given || {} }); if (it.given) return o;
+  if (!o.year && it.year) o = A.enrich({ ...it, given: { year: it.year } });
+  // keep its old mileage only if it came from the site's own fields, not from a sentence we now read differently
+  if (o.mileage == null && it.mileage >= 1000 && !`${it.title} ${it.desc || ''}`.replace(/[,.]/g, '').includes(String(it.mileage))) { o.mileage = it.mileage; o.mileageFrom = 'advert details'; }
+  if (['manual', 'autotrader'].includes(it.source)) { if (['yes', 'no'].includes(it.abs)) { o.abs = it.abs; o.absWhy = it.abs === 'yes' ? 'You confirmed it has ABS' : 'You marked it as having no ABS'; } o.writeOff ||= it.writeOff || null; if (!o.reg && it.reg) { o.reg = it.reg; o.regSource = 'you'; } for (const x of it.extras || []) if (!o.extras.some(e => e.key === x.key)) o.extras.push(x); }
+  return o;
+}
+function merged(it) {
+  const b = bikes()[it.id], pasted = b?.advert && b.advert.length > String(it.desc || '').length; // the full advert you pasted beats the scanner's headline
+  let l = refresh(pasted ? { ...it, desc: b.advert, ev: 0 } : it); if (!b) return l;
+  const rf = b.replyFacts || {}, model = A.modelByKey(l.modelKey); l = { ...l };
+  if (b.price && !(it.prices?.at(-1)?.d > String(b.priceAt || ''))) l.price = b.price;
+  if (rf.price) { l.advertPrice = l.price; l.price = rf.price; }
+  if (b.miles ?? rf.mileage) { l.mileage = b.miles ?? rf.mileage; l.mileageFrom = b.miles ? 'you typed it in' : 'the seller’s reply'; }
+  if (b.wo || rf.writeOff) l.writeOff = b.wo || rf.writeOff;
+  if (rf.motAd) l.motAd = rf.motAd;
+  const reg = b.reg || rf.reg || null;
+  if (reg) { l.reg = reg; l.regSource = b.reg ? 'you' : 'seller’s reply'; const c = A.checkPlate(reg, { year: l.year, model }); l.regAge = c.age?.text || null; l.regNote = c.ok ? null : `${c.why}. Check it with the seller.`; if (!l.year && c.sure) l.year = c.age.year; }
+  l.mot = b.mot || l.mot || null;
+  if (l.mot) { if (!l.reg && l.mot.reg) { l.reg = l.mot.reg; l.regSource = 'MOT history'; l.regNote = null; } if (!l.year && l.mot.firstReg) { l.year = +l.mot.firstReg.slice(0, 4); l.yearFrom = 'MOT history'; } }
+  if (!['yes', 'no'].includes(l.abs)) { const a = A.absInfo(`${l.title}\n${l.desc || ''}`, model, l.year || l.yearCap); l.abs = a.state; l.absWhy = a.why; }
+  if (rf.abs) { l.abs = rf.abs; l.absWhy = rf.abs === 'yes' ? 'The seller says it has ABS' : 'The seller says it has no ABS'; }
+  if (b.abs) { l.abs = b.abs; l.absWhy = b.abs === 'yes' ? 'You confirmed it has ABS' : 'You marked it as having no ABS'; }
+  if (rf.extras) l.extras = [...(l.extras || []), ...rf.extras.filter(k => !(l.extras || []).some(e => e.key === k)).map(k => ({ key: k, label: k === 'tyres' ? 'New tyres' : cap(k) }))];
+  return Object.assign(l, { quote: b.quote || null, viewing: b.viewing || null, notes: b.notes || '', hpi: !!b.hpi, replies: b.replies || [], replyReview: b.replyReview || null });
+}
+const reviews = new Map();
+const reviewOf = m => { if (!m) return null; const k = JSON.stringify([m.reg, m.tests?.length, m.tests?.[0]?.date, m.tests?.at(-1)?.date]); if (!reviews.has(k)) reviews.set(k, A.reviewMot(m)); return reviews.get(k); };
+function look(it) { const l = merged(it), rv = reviewOf(l.mot), sc = A.scoreListing(l, rv, REQ, COMPS); return { id: it.id, raw: it, l, rv, sc, ev: A.evidence(l, rv), st: bikes()[it.id]?.status || null, pick: A.shortlistCheck(l, sc, REQ) }; }
+function everyRaw() { // scanned bikes, plus any you saved or added that aren't in the latest scan
+  const map = new Map((FINDS?.items || []).map(i => [i.id, i]));
+  for (const [id, b] of Object.entries(bikes())) if (b.listing && !map.has(id)) map.set(id, FINDS && !b.listing.added && !['manual', 'autotrader', 'mcn'].includes(b.listing.source || 'manual') ? { ...b.listing, gone: true } : b.listing);
+  return map;
+}
+const rawOf = id => everyRaw().get(id) || null;
+const everyBike = () => [...everyRaw().values()].filter(i => i.title).map(look);
+const inRange = x => x.l.distance == null || x.l.distance <= 100; // bikes known to be further away are never shown
+const specName = l => { const m = A.modelByKey(l.modelKey); return m ? A.specFor(m, `${l.title} ${l.desc || ''}`, l.year).name : null; };
+const nameOf = l => { const s = specName(l); return s ? `${l.year ? l.year + ' ' : ''}${s}` : l.title; };
+const siteOf = l => l.source === 'manual' ? 'Added by you' : l.sourceName || (l.source === 'ebay' ? 'eBay' : cap(l.source || 'Advert'));
+const isNew = l => !!(lastVisit && l.firstSeen && Date.parse(l.firstSeen) > Date.parse(lastVisit));
+
+// ---------- how things look ----------
+const band = s => s >= 75 ? 'var(--green)' : s >= 62 ? '#9ccc3c' : s >= 48 ? 'var(--amber)' : 'var(--red)';
+const icon = lvl => ({ g: ['✓', 'g'], a: ['!', 'a'], r: ['✕', 'r'], n: ['○', 'n'] }[lvl]);
+const ic = lvl => { const [t, c] = icon(lvl); return `<span class="ic ${c}" aria-hidden="true">${t}</span>`; };
+const FLAG = { reserved: 'Deposit taken', spares: 'Spares or repair', nonrunner: 'Not running', project: 'Needs work', unproven: 'May not run', nokey: 'No key', nov5: 'No logbook', finance: 'Finance owing', crash: 'Crash damage', absfault: 'ABS fault', warnlight: 'Warning light', noise: 'Noise or smoke', leak: 'Leak', blow: 'Exhaust blowing', engineswap: 'Engine swapped', clockswap: 'Clocks replaced', rust: 'Rust', laidup: 'Been standing', lowered: 'Lowered', import: 'Import', deposit: 'Wants a deposit', newv5: 'New logbook' };
+const tag = (t, c = '') => `<span class="tag ${c}">${esc(t)}</span>`;
+function tagsFor({ l, rv, sc }, max = 9) {
+  const t = [];
+  for (const f of l.flags || []) if (f.lvl === 'stop' || f.lvl === 'bad') t.push(tag(FLAG[f.k] || f.t, 'r'));
+  if (l.writeOff) t.push(tag(l.writeOff === 'X' ? 'Write-off' : `Cat ${l.writeOff}`, 'r'));
+  t.push({ yes: tag('ABS', 'g'), standard: tag('ABS standard', 'g'), likely: tag('ABS likely', 'a'), no: tag('No ABS', 'r') }[l.abs] || tag('Ask about ABS', 'a'));
+  if (rv && !A.motMismatch(l, l.mot)) t.push(rv.stats.motDaysLeft != null && rv.stats.motDaysLeft < 0 ? tag('MOT expired', 'r') : tag('MOT history checked', 'g'));
+  else if (rv) t.push(tag('Wrong MOT history', 'r'));
+  else if (l.motAd?.none) t.push(tag('No MOT', 'r')); else if (l.motAd?.until) t.push(tag(`MOT to ${day(l.motAd.until, { month: 'short', year: 'numeric' })}`, l.motAd.days < 60 ? 'a' : ''));
+  if (l.priceDrop) t.push(tag(`Down ${gbp(l.priceDrop)}`, 'g'));
+  if (l.replyReview) t.push(tag({ good: 'Reply looks good', walk: 'Reply: red flags', sold: 'Seller says sold', caution: 'Reply: check' }[l.replyReview.verdict] || 'Reply', { good: 'g', walk: 'r' }[l.replyReview.verdict] || 'a'));
+  for (const f of l.flags || []) if (f.lvl === 'warn') t.push(tag(FLAG[f.k] || f.t, 'a'));
+  if (sc.fit.modCost) t.push(tag(`+${gbp(sc.fit.modCost)} to fit you`));
+  return t.length > max ? t.slice(0, max - 1).join('') + tag(`+${t.length - max + 1}`) : t.join('');
+}
+const tooCheap = ({ l, sc }) => !!(sc.value && l.price && l.price / sc.value.fair - 1 <= A.CHEAP && !l.writeOff && !(l.flags || []).some(f => f.lvl === 'stop' || f.lvl === 'bad'));
+// "Strong", "Worth a look"… plus the one thing it depends on when ABS isn't confirmed
+const word = s => s >= 75 ? 'Strong' : s >= 62 ? 'Worth a look' : s >= 48 ? 'Caution' : 'Avoid';
+const verdictOf = ({ l, sc }) => !sc.stop && !sc.fit.dealbreakers.length && tooCheap({ l, sc }) ? { t: 'Suspiciously cheap', c: 'var(--warnT)' } : /^(?:Check|Verify) ABS$/.test(sc.verdict) ? (sc.score >= 62 ? { t: `${word(sc.score)} if it has ABS`, c: 'var(--warnT)' } : { t: word(sc.score), c: band(sc.score) }) : { t: sc.verdict, c: sc.stop || sc.fit.dealbreakers.length ? 'var(--badT)' : band(sc.score) };
+function priceLine({ l, sc }) {
+  const v = sc.value; if (!v || !l.price) return '';
+  const d = l.price - v.fair, by = gbp(Math.abs(Math.round(d / 5) * 5)), near = Math.abs(d) < Math.max(40, v.fair * .04), as = v.cut < 1 ? ' for a write-off' : '';
+  if (tooCheap({ l, sc })) return `${by} under ${v.src === 'market' ? 'the usual price' : 'a rough guide'}, so find out why`;
+  return v.src === 'market' ? (near ? `About the usual price${as}` : `${by} ${d < 0 ? 'under' : 'over'} the usual price${as}`) : `${d / v.fair < -.12 ? 'Looks cheap' : d / v.fair > .12 ? 'Looks dear' : 'Price looks fair'}${as}`;
+}
+function card(x) {
+  const { l, sc } = x;
+  return `<button type="button" class="bike${x.hide ? ' out' : ''}" data-open="${esc(x.id)}">
+    <span class="ph">${l.image && safe(l.image) ? `<img src="${esc(safe(l.image))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : '<span class="none">No photo</span>'}<b class="score" style="color:${band(sc.score)}"><span class="vh">Score </span>${sc.score}</b>${isNew(l) ? '<i class="new">New</i>' : ''}</span>
+    <span><span class="nm">${esc(nameOf(l))}</span>
+      <span class="fx"><b>${l.price != null ? gbp(l.price) : 'No price'}</b>${l.priceKind === 'auction' ? '<span>bid so far</span>' : ''}<span>${l.mileage ? A.fmtMiles(l.mileage) : 'miles not given'}</span><span>${l.distance != null ? `${l.distance} mi away` : esc(l.location || 'place not given')}</span></span>
+      <span class="vd"><b style="color:${verdictOf(x).c}">${esc(verdictOf(x).t)}</b>${priceLine(x) ? `. ${priceLine(x)}` : ''}. ${esc(siteOf(l))}</span>
+      <span class="tags">${tagsFor(x, 5)}</span></span></button>`;
+}
+
+// ---------- Discover ----------
+function whyHidden(x) { // the first reason a bike isn't in the list, in plain words
+  const { l, sc, st } = x;
+  if (st === 'sold') return 'marked as gone'; if (st === 'rejected') return 'ruled out by you'; if (!inRange(x)) return 'over 100 miles away';
+  if (F.budget && l.price != null && l.price > Math.min(REQ.budget, 2500)) return 'over budget';
+  if (F.problems && sc.stop) return 'broken, reserved or for spares';
+  if (F.problems && REQ.absRequired && l.abs === 'no') return 'without ABS';
+  if (F.abs && !A.hasAbs(l.abs)) return 'without confirmed ABS';
+  return null;
+}
+const SORT = { score: (a, b) => b.sc.score - a.sc.score || b.ev.got - a.ev.got, fit: (a, b) => b.sc.fit.score - a.sc.fit.score, deal: (a, b) => b.sc.deal.score - a.sc.deal.score, price: (a, b) => (a.l.price ?? 1e9) - (b.l.price ?? 1e9), distance: (a, b) => (a.l.distance ?? 1e9) - (b.l.distance ?? 1e9), new: (a, b) => Date.parse(b.l.listed || b.l.firstSeen || 0) - Date.parse(a.l.listed || a.l.firstSeen || 0), sure: (a, b) => b.ev.got - a.ev.got || b.sc.score - a.sc.score };
+let showHidden = false;
+function sourceLine() {
+  const s = FINDS?.sources || [], on = s.filter(x => x.state !== 'off'), stale = on.filter(x => x.checkedAt && daysAgo(x.checkedAt) >= 1);
+  const eb = on.find(x => x.name === 'eBay'), at = new Date(FINDS.lastAttempt || FINDS.updated).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const today = daysAgo(FINDS.updated) < 1;
+  return `${eb ? `eBay ${eb.state === 'ok' ? 'checked' : 'last tried'}` : 'Checked'} ${today ? `at ${at}` : `on ${day(FINDS.updated)} at ${at}`}.${stale.length ? ` ${stale.map(x => x.name).join(' and ')} last checked ${day(stale[0].checkedAt)}.` : ''}`;
+}
+function renderFinds() {
+  const all = everyBike(), S = $('#findsStatus'), L = $('#finds');
+  if (!FINDS) {
+    S.innerHTML = `<div><b>${loadFailed ? 'Couldn’t load the scan results' : 'Loading bikes'}</b><span class="small mute">${loadFailed ? 'Check your connection, then try again.' : ''}</span></div>${loadFailed ? '<button class="btn sm" data-reload>Try again</button>' : ''}`;
+    if (!all.length) { L.innerHTML = ''; $('#findCount').textContent = ''; return; }
+  } else {
+    S.innerHTML = `<div><b>${plural(FINDS.items.length, 'bike')} within 100 miles</b><span class="small mute">${esc(sourceLine())}${loadFailed ? ' You’re offline, so this is the last saved list.' : ''}</span></div><button class="btn sm line" data-reload>Refresh</button>`;
   }
+  const q = $('#findSearch').value.trim().toLowerCase(), hidden = {}, shown = [], gone = [];
+  for (const x of all) {
+    const { l } = x;
+    if (q && ![nameOf(l), l.title, l.location, l.outcode, l.reg, regText(l.reg), siteOf(l), l.desc].some(v => String(v || '').toLowerCase().includes(q))) continue;
+    if (F.source !== 'all' && l.source !== F.source && !(F.source === 'manual' && x.raw.added)) continue;
+    if (F.fresh && !isNew(l)) continue; if (F.drop && !l.priceDrop) continue;
+    if (l.gone && x.st !== 'kept' && !x.raw.added) continue;
+    x.hide = whyHidden(x); if (x.hide) { hidden[x.hide] = (hidden[x.hide] || 0) + 1; gone.push(x); } else shown.push(x);
+  }
+  shown.sort(SORT[F.sort] || SORT.score); gone.sort(SORT.score);
+  const n = Object.values(hidden).reduce((a, b) => a + b, 0), fresh = all.filter(x => isNew(x.l) && !whyHidden(x)).length;
+  $('#newCount').textContent = fresh ? ` (${fresh})` : '';
+  $('#findCount').innerHTML = `${plural(shown.length, 'bike')} to look at.${n ? ` ${n} hidden: ${Object.entries(hidden).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v} ${k}`).join(', ')}. <button class="link" data-hidden>${showHidden ? 'Hide them again' : 'Show them'}</button>` : ''}`;
+  const list = showHidden ? [...shown, ...gone] : shown;
+  L.innerHTML = list.map(card).join('') || `<div class="card"><h2>Nothing matches</h2><p class="soft">${F.fresh ? 'No new bikes since your last visit. The scanner looks again every three hours.' : 'Try clearing the search or switching off a filter.'}</p><button class="btn" data-clear>Clear search and filters</button></div>`;
+}
+function syncFilters() { $('#fBudget').checked = F.budget; $('#fAbs').checked = F.abs; $('#fProblems').checked = F.problems; $('#fNew').checked = F.fresh; $('#fDrop').checked = F.drop; $('#sort').value = F.sort; $('#fSource').value = F.source; }
+function setFilters() { F = { budget: $('#fBudget').checked, abs: $('#fAbs').checked, problems: $('#fProblems').checked, fresh: $('#fNew').checked, drop: $('#fDrop').checked, sort: $('#sort').value, source: $('#fSource').value }; store.set('filters', { ...F, fresh: false, drop: false }); renderFinds(); }
+for (const s of ['#fBudget', '#fAbs', '#fProblems', '#fNew', '#fDrop', '#sort', '#fSource']) $(s).onchange = setFilters;
+let typing; $('#findSearch').oninput = () => { clearTimeout(typing); typing = setTimeout(renderFinds, 140); };
+async function reload(btn) { if (btn) { btn.disabled = true; btn.textContent = 'Refreshing'; } await load(true); renderFinds(); if (btn) toast(loadFailed ? 'Couldn’t reach the scan results' : 'Up to date'); }
+$('#v-finds').onclick = e => {
+  const t = e.target.closest('[data-open],[data-reload],[data-hidden],[data-clear]'); if (!t) return;
+  if (t.dataset.open) openSheet(t.dataset.open); else if ('reload' in t.dataset) reload(t); else if ('hidden' in t.dataset) { showHidden = !showHidden; renderFinds(); }
+  else { $('#findSearch').value = ''; F = { ...F, budget: true, abs: false, problems: true, fresh: false, drop: false, source: 'all' }; syncFilters(); renderFinds(); }
+};
+
+// ---------- the bike page ----------
+const TABS = [['overview', 'Overview'], ['price', 'Price'], ['mot', 'MOT'], ['seller', 'Seller'], ['viewing', 'Viewing']];
+let SHEET = null; // { id, raw, tab, el, from, y }
+const snapshot = raw => { const { gone, ...r } = raw; return r; };
+const remember = patch => { if (!SHEET) return; setBike(SHEET.id, { listing: bikes()[SHEET.id]?.listing || snapshot(SHEET.raw), ...patch }); };
+function openSheet(id, tab = 'overview') {
+  const raw = rawOf(id); if (!raw) return toast('That bike is no longer in the list');
+  if (SHEET) { SHEET.el.remove(); } else history.pushState({ bike: id }, '');
+  const el = document.createElement('div'); el.className = 'sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  SHEET = { id, raw, tab, el, from: document.activeElement, y: scrollY };
+  document.body.append(el); document.body.classList.add('lock');
+  el.onclick = sheetClick; el.onchange = sheetChange; el.oninput = sheetInput; el.onkeydown = sheetKey;
+  renderSheet(true); $('[data-close]', el).focus({ preventScroll: true });
+}
+function dropSheet() { if (!SHEET) return; const s = SHEET; SHEET = null; s.el.remove(); document.body.classList.remove('lock'); render(); scrollTo(0, s.y); ($(`[data-open="${CSS.escape(s.id)}"]`) || s.from)?.focus?.({ preventScroll: true }); }
+const closeSheet = () => { if (SHEET) { if (history.state?.bike) history.back(); else dropSheet(); } };
+addEventListener('popstate', dropSheet); // the back button and the edge swipe close the page
+function sheetKey(e) {
+  if (e.key === 'Escape') { e.preventDefault(); closeSheet(); return; }
+  if (e.key === 'Tab') { const f = $$('a[href],button:not([disabled]),input,select,textarea,summary', SHEET.el).filter(x => x.offsetParent); if (!f.length) return; const [a, z] = [f[0], f.at(-1)]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+  if (['ArrowLeft', 'ArrowRight'].includes(e.key) && e.target.getAttribute('role') === 'tab') { const i = TABS.findIndex(t => t[0] === SHEET.tab), n = (i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length; showTab(TABS[n][0]); $(`[role=tab][data-tab="${TABS[n][0]}"]`, SHEET.el).focus(); }
+}
+function showTab(t) { // when you're scrolled down, the new tab starts at its top
+  SHEET.tab = t; renderSheet(); const el = SHEET.el, gap = $('.pane', el).getBoundingClientRect().top - $('.seg', el).getBoundingClientRect().bottom;
+  if (gap < 0) el.scrollTop += gap - 14;
+  $(`[role=tab][data-tab="${t}"]`, el).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
+const keyOf = n => !n || !SHEET.el.contains(n) ? null : n.id ? '#' + n.id : [...n.attributes].filter(a => a.name.startsWith('data-')).map(a => a.value ? `[${a.name}="${CSS.escape(a.value)}"]` : `[${a.name}]`).join('') || null;
+function renderSheet(first) {
+  const { el, raw, tab, id } = SHEET, x = look(raw), { l, rv, st } = x, top = el.scrollTop, side = $('.side', el)?.scrollTop || 0, focus = keyOf(document.activeElement), open = $$('details[open]', el).map(d => d.dataset.d);
+  SHEET.x = x; el.setAttribute('aria-label', nameOf(l));
+  const v = l.viewing ? A.viewingResult(l.viewing) : null, dot = { mot: rv ? ' ✓' : '', viewing: v?.done ? ` ${v.done}/${v.of}` : '', seller: (l.replies || []).length ? ` ${l.replies.length}` : '' };
+  el.innerHTML = `<div class="bk"><button class="btn sm" data-close>‹ Back</button><b>${esc(nameOf(l))}</b><button class="btn sm ${st === 'kept' ? '' : 'pri'}" data-act="keep" aria-pressed="${st === 'kept'}">${st === 'kept' ? 'On shortlist' : 'Shortlist'}</button></div>
+  <div class="wrap page"><div class="side">${sidePanel(x)}</div>
+    <div><div class="seg" role="tablist" aria-label="About this bike">${TABS.map(([k, t]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab}" tabindex="${k === tab ? 0 : -1}">${t}${dot[k] ? `<span class="mute">${dot[k]}</span>` : ''}</button>`).join('')}</div>
+    <div class="pane" role="tabpanel">${{ overview, price: pricePane, mot: motPane, seller: sellerPane, viewing: viewingPane }[tab](x)}</div></div></div>`;
+  for (const t of $$('#msg,#msg2', el)) grow(t);
+  if (first) return;
+  for (const d of $$('details', el)) if (open.includes(d.dataset.d)) d.open = true;
+  el.scrollTop = top; $('.side', el).scrollTop = side; if (focus) $(focus, el)?.focus({ preventScroll: true });
+}
+const ring = v => { const c = 2 * Math.PI * 42; return `<div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--s3)" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="${band(v)}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - v / 100)}"/></svg><b><span class="vh">Overall score </span>${v}</b></div>`; };
+const pair = (t, v) => `<div class="pair"><span>${t}</span><span class="meter"><i style="width:${v}%;background:${band(v)}"></i></span><b>${v}</b></div>`;
+function sidePanel(x) {
+  const { l, sc, st, rv } = x, imgs = [...new Set([...(l.images || []), l.image])].map(safe).filter(Boolean);
+  const listed = l.listed ? `, listed ${daysAgo(l.listed) < 1 ? 'today' : daysAgo(l.listed) < 60 ? `${plural(daysAgo(l.listed), 'day')} ago` : `in ${day(l.listed, { month: 'long', year: 'numeric' })}`}` : '';
+  const stale = l.lastSeen && l.source !== 'manual' && daysAgo(l.lastSeen) >= 2;
+  return `${imgs.length ? `<div class="shots" aria-label="Photos">${imgs.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u)}" alt="Photo ${i + 1} of ${imgs.length}, opens full size" ${i ? 'loading="lazy"' : ''} decoding="async" referrerpolicy="no-referrer"></a>`).join('')}</div>` : '<div style="height:14px"></div>'}
+    <h2 class="title">${esc(nameOf(l))}</h2>
+    <p class="small mute" style="margin-bottom:8px">${esc(l.seller === 'dealer' ? 'Dealer' : 'Private seller')} on ${esc(siteOf(l) === 'Added by you' ? 'an advert you added' : siteOf(l))}${l.location ? ` in ${esc(l.location)}` : ''}${listed}.${l.alsoOn?.length ? ` Also on ${l.alsoOn.filter(a => safe(a.url)).map(a => `<a href="${esc(safe(a.url))}" target="_blank" rel="noopener noreferrer">${esc(a.source === 'ebay' ? 'eBay' : cap(a.source))}</a>`).join(', ')}.` : ''}</p>
+    ${plate(l.reg)}
+    <dl class="keyfx"><div><dt>Price${l.advertPrice ? ' (their offer)' : l.priceKind === 'auction' ? ' (bid so far)' : ''}</dt><dd>${l.price != null ? gbp(l.price) : 'Ask'}</dd></div><div><dt>Mileage</dt><dd>${l.mileage ? A.fmtMiles(l.mileage) : rv?.stats?.lastMiles ? A.fmtMiles(rv.stats.lastMiles) : 'Ask'}</dd></div><div><dt>ABS</dt><dd>${{ yes: 'Yes', standard: 'Standard', likely: 'Likely', no: 'No' }[l.abs] || 'Ask'}</dd></div><div><dt>Distance</dt><dd>${l.distance != null ? `${l.distance} mi` : 'Unknown'}</dd></div></dl>
+    <div class="verdict">${ring(sc.score)}<div><strong style="color:${verdictOf(x).c}">${esc(verdictOf(x).t)}</strong>${pair('Fits you', sc.fit.score)}${pair('Deal', sc.deal.score)}</div></div>
+    ${st === 'sold' ? '<div class="note a">You marked this as gone, so it’s hidden from your lists.</div>' : st === 'rejected' ? '<div class="note a">You ruled this one out.</div>' : raw404(l)}
+    ${stale && !l.gone ? `<p class="small mute">Last seen on ${esc(siteOf(l))} on ${day(l.lastSeen)}, so check it’s still for sale.</p>` : ''}
+    <div class="btns">${safe(l.url) ? `<a class="btn" href="${esc(safe(l.url))}" target="_blank" rel="noopener noreferrer">Open advert</a>` : ''}<button class="btn line" data-act="sold">${st === 'sold' ? 'Still for sale' : 'It’s gone'}</button><button class="btn line" data-act="reject">${st === 'rejected' ? 'Bring it back' : 'Not for me'}</button></div>`;
+}
+const raw404 = l => l.gone ? '<div class="note a">This advert has dropped out of the scan, so it may have sold. Open the advert to check.</div>' : '';
+
+function overview(x) {
+  const { l, sc, ev } = x, words = A.looksLikeCode(l.desc) ? '' : A.tidyText(l.desc).replace(/\n{2,}/g, '\n').trim();
+  const good = sc.deal.reasons.filter(([p]) => p >= 2).slice(0, 5), bad = sc.deal.reasons.filter(([p]) => p <= -4).slice(0, 6), fitBad = sc.fit.items.filter(i => i.met === 'no' && i.label !== 'ABS').slice(0, 2);
+  const deal = sc.fit.dealbreakers.filter(d => !sc.stop || d !== 'No ABS');
+  const row = (lvl, t) => `<li>${ic(lvl)}<span>${esc(t)}</span><span></span></li>`;
+  const fix = f => f.ok >= 1 ? '' : { reg: `<div class="fixrow"><input data-in="reg" placeholder="Type the reg" aria-label="Registration" autocapitalize="characters" autocomplete="off"><button class="btn sm" data-save="reg">Save</button></div>`, abs: `<div class="fixrow"><button class="btn sm" data-abs="yes">It has ABS</button><button class="btn sm" data-abs="no">No ABS</button></div>`, mot: `<div class="fixrow"><button class="btn sm" data-go="mot">Add MOT history</button></div>`, miles: l.mileage == null ? `<div class="fixrow"><input data-in="miles" inputmode="numeric" placeholder="Mileage" aria-label="Mileage"><button class="btn sm" data-save="miles">Save</button></div>` : '', history: `<div class="fixrow"><button class="btn sm" data-act="hpi">Checked, it’s clear</button><select data-wo aria-label="Recorded write-off" style="width:auto;min-height:38px;padding:6px 10px"><option value="">It’s recorded as…</option>${['N', 'D', 'S', 'C'].map(c => `<option value="${c}">Cat ${c}</option>`).join('')}</select></div>`, quote: `<div class="fixrow"><input data-in="quote" inputmode="numeric" placeholder="£ a year" aria-label="Insurance quote, pounds a year"><button class="btn sm" data-save="quote">Save</button></div>` }[f.k] || '';
+  return `${sc.stop ? `<div class="note r"><b>${esc(sc.stop.t)}.</b> The advert says: “…${esc(sc.stop.q)}…”</div>` : ''}
+    ${deal.length ? `<div class="note r"><b>${esc(deal.join(' and '))}.</b> ${deal.includes('No ABS') ? esc(l.absWhy || '') : `${gbp(sc.fit.totalPrice)}${sc.fit.modCost ? ` with ${gbp(sc.fit.modCost)} of parts to make it fit you` : ''}, against your ${gbp(REQ.budget)}.`}</div>` : ''}
+    ${l.regNote ? `<div class="note a">${esc(l.regNote)}</div>` : ''}
+    <div class="card"><h2>In short</h2><ul class="rows">${good.map(r => row('g', r[1])).join('')}${bad.map(r => row(r[0] <= -10 ? 'r' : 'a', r[1])).join('')}${fitBad.map(i => row('a', `${i.label}: ${i.note}`)).join('')}${!good.length && !bad.length && !fitBad.length ? row('n', 'Nothing stands out yet. Fill in the facts below.') : ''}</ul></div>
+    <div class="card"><h2>${ev.got % 1 ? Math.floor(ev.got) + '½' : ev.got} of ${ev.of} facts confirmed</h2>
+      <p class="small mute">Each one you confirm makes the score more reliable.</p>
+      <ul class="rows">${ev.facts.map(f => `<li>${ic(f.ok >= 1 ? 'g' : f.ok > 0 ? 'a' : 'n')}<span><b>${esc(f.label)}</b><span class="d">${esc(f.k === 'reg' && l.reg ? f.note.replace(l.reg, regText(l.reg)) : f.note)}</span>${fix(f)}</span><span></span></li>`).join('')}</ul></div>
+    <div class="card" style="padding:4px 16px">
+      <details style="border-top:0" data-d="fit"><summary><span>Why it scores ${sc.fit.score} for fit</span></summary><ul class="rows">${sc.fit.items.map(i => `<li>${ic(i.met === 'yes' ? 'g' : i.met === 'part' ? 'a' : 'r')}<span><b>${esc(i.label)}</b><span class="d">${esc(i.note)}</span></span><span class="p">${i.pts}/${i.max}</span></li>`).join('')}</ul></details>
+      <details data-d="deal"><summary><span>Why it scores ${sc.deal.score} as a deal</span></summary><p class="small mute">Every bike starts at 65.</p><ul class="rows">${sc.deal.reasons.map(([p, t]) => `<li>${ic(p > 0 ? 'g' : p <= -10 ? 'r' : 'a')}<span>${esc(t)}</span><span class="p">${p > 0 ? '+' : '−'}${Math.abs(p)}</span></li>`).join('')}</ul></details>
+      <details data-d="advert"><summary><span>What the advert says</span></summary><p class="small"><b>${esc(l.title)}</b></p>${words ? `<p class="small soft" style="white-space:pre-line">${esc(words)}</p>` : ''}</details>
+    </div>
+    ${words.length < 60 && l.source !== 'manual' ? `<div class="card"><h2>Only the headline so far</h2><p class="small soft">The scanner couldn’t read this advert’s full description. Open the advert, copy the text and paste it here for a more accurate score.</p><textarea rows="3" data-advert placeholder="Paste the advert here" aria-label="Full advert text"></textarea><button class="btn sm" data-act="advert" style="margin-top:8px">Read the advert</button></div>` : ''}
+    ${specWatch(l)}`;
+}
+const specWatch = l => { const m = A.modelByKey(l.modelKey); return m?.watch ? `<div class="note"><b>Known on this model.</b> ${esc(m.watch)}</div>` : ''; };
+
+// price against similar adverts: a band for the middle half, a tick for the typical price, a dot for this one
+function rangeChart(l, v) {
+  const W = 340, H = 76, P = 12, lo = Math.min(l.price, v.low) * .92, hi = Math.max(l.price, v.high) * 1.06, X = n => P + (W - 2 * P) * (n - lo) / (hi - lo), at = X(l.price), mid = X(v.mid), y = 39;
+  const anchor = q => q < 62 ? 'start' : q > W - 62 ? 'end' : 'middle', edge = q => q < 62 ? Math.max(2, q - 9) : q > W - 62 ? Math.min(W - 2, q + 9) : q;
+  return `<svg class="range" viewBox="0 0 ${W} ${H}" role="img" aria-label="This bike is ${gbp(l.price)}. Similar bikes are mostly ${gbp(v.low)} to ${gbp(v.high)}, typically ${gbp(v.mid)}.">
+    <line x1="${P}" x2="${W - P}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="2"/>
+    <rect x="${X(v.low)}" y="${y - 5}" width="${Math.max(4, X(v.high) - X(v.low))}" height="10" rx="3" fill="#4a5f7a"/>
+    <rect x="${mid - 1}" y="${y - 9}" width="2" height="18" fill="var(--soft)"/>
+    <circle cx="${at}" cy="${y}" r="7" fill="var(--vis)" stroke="var(--s1)" stroke-width="2"/>
+    <text x="${edge(at)}" y="19" text-anchor="${anchor(at)}" fill="var(--ink)" font-size="17" font-weight="700" font-family="Barlow Condensed,Arial Narrow,sans-serif">This one ${gbp(l.price)}</text>
+    <text x="${edge(mid)}" y="${H - 6}" text-anchor="${anchor(mid)}" fill="var(--soft)" font-size="15.5" font-weight="600" font-family="Barlow Condensed,Arial Narrow,sans-serif">${v.src === 'market' ? 'Typical' : 'Rough guide'} ${gbp(v.mid)}</text></svg>`;
+}
+function pricePane(x) {
+  const { l, sc, rv } = x, v = sc.value, o = A.offerGuide(l, rv, COMPS), fy = A.firstYearCost(l, rv, REQ), hist = l.prices || [];
+  const sumRows = rows => rows.map(([t, n]) => `<tr><td>${esc(t)}</td><td>${n < 0 ? '−' + gbp(-n) : gbp(n)}</td></tr>`).join('');
+  return `<div class="card"><h2>${v && l.price ? priceLine(x) : 'No price to compare yet'}</h2>
+      ${v && l.price ? `${rangeChart(l, v)}<p class="small mute" style="margin:0">${v.src === 'market' ? `Based on ${v.n} similar adverts for ${v.years[0] === v.years[1] ? v.years[0] : `${v.years[0]} to ${v.years[1]}`} bikes. The band is the middle half of asking prices.` : 'There aren’t six similar adverts yet, so this is only a rough guide.'}${v.cut < 1 ? ` These are clean bikes. A write-off is worth about ${Math.round((1 - v.cut) * 100)}% less, so roughly ${gbp(v.fair)}.` : ''}</p>` : `<p class="soft small">${l.price ? 'MotoScout needs the year and model, and at least six similar adverts.' : 'Ask the seller for the price.'}</p>`}
+      ${hist.length > 1 || l.advertPrice ? `<h3>Price changes</h3><ul class="rows">${hist.map((h, i) => `<li><span></span><span>${day(h.d)}</span><span class="p">${gbp(h.p)}${i && h.p < hist[i - 1].p ? ` (down ${gbp(hist[i - 1].p - h.p)})` : ''}</span></li>`).join('')}${l.advertPrice ? `<li><span></span><span>The seller’s offer to you</span><span class="p">${gbp(l.price)}</span></li>` : ''}</ul>` : ''}</div>
+    ${o ? `<div class="card"><h2>What to offer</h2><div class="offer"><div><span class="small mute">Start at</span><b>${gbp(o.open)}</b></div><div><span class="small mute">Don’t go over</span><b>${gbp(o.max)}</b></div></div>
+      <p class="small soft">${esc(o.note)}${o.lines.length > 1 ? ' The figures below are your reasons when you haggle.' : ''}</p><table class="sum">${sumRows(o.lines)}<tr class="tot"><td>Worth about</td><td>${gbp(o.fair)}</td></tr></table>
+      <p class="small mute" style="margin:8px 0 0">${o.lines.length > 1 ? 'Repair costs are typical garage prices. ' : ''}It’s a starting point for haggling, not a valuation.</p></div>` : ''}
+    <div class="card"><h2>${gbp(fy.total)} in the first year${fy.complete ? '' : ', so far'}</h2><table class="sum">${sumRows(fy.lines)}</table>
+      ${l.quote ? `<p class="small mute" style="margin:8px 0 0">Quote changed? <button class="link" data-act="clearquote">Enter a new one</button></p>` : `<label class="f" for="qIn">Your insurance quote, £ a year</label><div class="fixrow" style="margin:0"><input id="qIn" data-in="quote" inputmode="numeric" placeholder="380"><button class="btn sm" data-save="quote">Save</button></div><p class="small mute" style="margin:8px 0 0">Get one free with ${l.reg ? `the reg, ${esc(regText(l.reg))},` : 'the make, model and year'} from <a href="https://www.moneysupermarket.com/motorbike-insurance/" target="_blank" rel="noopener noreferrer">MoneySuperMarket</a>, <a href="https://www.comparethemarket.com/motorbike-insurance/" target="_blank" rel="noopener noreferrer">Compare the Market</a> or <a href="https://www.bennetts.co.uk/quote" target="_blank" rel="noopener noreferrer">Bennetts</a>.${l.writeOff ? ' Tell them it’s a recorded write-off, or the cover may not pay out.' : ''}</p>`}
+      ${rv ? '' : '<p class="small mute" style="margin:10px 0 0">Add the MOT history to include likely repairs.</p>'}</div>`;
+}
+
+function mileChart(series) {
+  if (series.length < 2) return '';
+  const W = 360, H = 176, P = 30, t0 = +new Date(series[0].date), t1 = +new Date(series.at(-1).date), mx = Math.max(...series.map(s => s.miles)) * 1.08 || 1, step = mx > 40000 ? 20000 : mx > 16000 ? 10000 : mx > 7000 ? 5000 : 2000;
+  const X = d => P + (W - P - 12) * ((+new Date(d) - t0) / ((t1 - t0) || 1)), Y = m => H - 24 - (H - 36) * (m / mx), yrs = []; for (let y = new Date(t0).getUTCFullYear() + 1; y <= new Date(t1).getUTCFullYear(); y++) yrs.push(y);
+  const every = Math.ceil(yrs.length / 7), ticks = []; for (let m = 0; m <= mx; m += step) ticks.push(m);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mileage at each MOT, from ${A.fmtMiles(series[0].miles)} to ${A.fmtMiles(series.at(-1).miles)}. Every reading is listed below.">
+    ${ticks.map(m => `<line x1="${P}" x2="${W - 12}" y1="${Y(m)}" y2="${Y(m)}" stroke="var(--line)"/><text x="${P - 6}" y="${Y(m) + 4}" fill="var(--mute)" font-size="12" text-anchor="end">${m ? m / 1000 + 'k' : 0}</text>`).join('')}
+    ${yrs.filter((_, i) => i % every === 0).map(y => `<text x="${Math.min(W - 14, X(Date.UTC(y, 0, 1))).toFixed(1)}" y="${H - 5}" fill="var(--mute)" font-size="12" text-anchor="middle">${y}</text>`).join('')}
+    <polyline points="${series.map(s => `${X(s.date).toFixed(1)},${Y(s.miles).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--vis)" stroke-width="2" stroke-linejoin="round"/>
+    ${series.map(s => { const cx = X(s.date).toFixed(1), cy = Y(s.miles).toFixed(1), t = `<title>${A.fmtD(s.date)}: ${A.fmtMiles(s.miles)}, ${s.result === 'FAIL' ? 'failed' : 'passed'}</title>`; return s.result === 'FAIL' ? `<g>${t}<circle cx="${cx}" cy="${cy}" r="11" fill="transparent"/><path d="M${cx - 4} ${cy - 4}l8 8m0-8l-8 8" stroke="var(--badT)" stroke-width="2.5"/></g>` : `<g>${t}<circle cx="${cx}" cy="${cy}" r="11" fill="transparent"/><circle cx="${cx}" cy="${cy}" r="4" fill="var(--vis)" stroke="var(--s1)" stroke-width="2"/></g>`; }).join('')}</svg>
+    ${series.some(s => s.result === 'FAIL') ? '<p class="small mute" style="margin:4px 0 0">A cross marks a failed test.</p>' : ''}`;
+}
+const uploader = l => `<label class="drop"><b>Choose the MOT history PDF</b><span class="small">or drop it here</span><input type="file" class="vh" accept="application/pdf,.pdf" data-mot></label>
+  <details style="border-top:0" data-d="motpaste"><summary><span>Paste the page text instead</span></summary><textarea rows="4" data-motpaste placeholder="Paste everything from the gov.uk MOT history page" aria-label="MOT history text"></textarea><button class="btn sm" data-act="motpaste" style="margin-top:8px">Read it</button></details>
+  <p class="small" id="motStatus" aria-live="polite" style="margin:0"></p>`;
+function motPane(x) {
+  const { l, rv } = x, wrong = rv && A.motMismatch(l, l.mot);
+  if (!rv) return `<div class="card"><h2>MOT history not added yet</h2>
+      ${l.motAd?.until ? `<p>${l.motAd.official ? `DVLA shows the MOT ${l.motAd.none ? 'ran out on' : 'is valid until'} <b>${day(l.motAd.until, { day: 'numeric', month: 'long', year: 'numeric' })}</b>.` : `The advert says the MOT ${l.motAd.none ? 'was due to run out in' : 'lasts until'} <b>${day(l.motAd.until, { month: 'long', year: 'numeric' })}</b>. The history shows real mileage, fails and what needs fixing.`}</p>` : l.motAd?.none ? '<p>The advert says it has <b>no MOT</b>, so you can’t test ride it on the road.</p>' : ''}
+      ${l.regNote ? `<div class="note a">${esc(l.regNote)}</div>` : ''}
+      <ol class="qs"><li>${l.reg ? `Open the free check for ${plate(l.reg)}` : 'Get the reg from the seller, then open the free check'}<div class="btns" style="margin-top:7px"><a class="btn sm pri" href="${esc(motUrl(l.reg))}" target="_blank" rel="noopener noreferrer">Open gov.uk MOT check</a></div></li><li>On that page tap <b>Show all sections</b>, then <b>Share</b>, <b>Options</b>, <b>PDF</b>, <b>Save to Files</b>.</li><li>Come back and choose the file.</li></ol>${uploader(l)}</div>`;
+  const lvl = { good: 'g', info: 'n', warn: 'a', bad: 'r' };
+  return `${wrong ? `<div class="note r"><b>Wrong bike.</b> ${esc(wrong)}. Don’t rely on it.</div>` : ''}
+    <div class="card"><h2>MOT history for ${plate(l.mot.reg || l.reg)}</h2><p class="small mute">${esc(l.mot.makeModel || '')}${l.mot.colour ? `, ${esc(l.mot.colour.toLowerCase())}` : ''}${l.mot.firstReg ? `, first registered ${day(l.mot.firstReg, { month: 'long', year: 'numeric' })}` : ''}.</p>
+      <ul class="rows">${rv.checks.map(c => `<li>${ic(lvl[c.level])}<span><b>${esc(c.title)}</b>${c.detail ? `<span class="d">${esc(c.detail)}</span>` : ''}</span><span></span></li>`).join('')}</ul></div>
+    ${rv.mileageSeries.length > 1 ? `<div class="card"><h2>Mileage at each MOT</h2>${mileChart(rv.mileageSeries)}</div>` : ''}
+    ${rv.fixList.length ? `<div class="card"><h2>From the latest test</h2><ul class="rows">${rv.fixList.map(f => `<li>${ic(f.type === 'advisory' ? 'a' : 'r')}<span>${esc(f.text)}<span class="d">${esc(f.cat.label)}${f.cat.cost ? `: ${esc(f.cat.cost)}` : ''}</span></span><span></span></li>`).join('')}</ul></div>` : ''}
+    <div class="card" style="padding:4px 16px"><details style="border-top:0" data-d="tests"><summary><span>Every test (${l.mot.tests.length})</span></summary><ul class="tl">${l.mot.tests.map(t => `<li class="${t.result === 'FAIL' ? 'f' : ''}"><b>${day(t.date, { day: 'numeric', month: 'short', year: 'numeric' })}: ${t.result === 'FAIL' ? 'failed' : 'passed'}</b> at ${A.fmtMiles(t.mileage)}${t.items.map(i => `<div class="small soft">${esc(cap(i.type))}: ${esc(i.text)}</div>`).join('')}</li>`).join('')}</ul></details>
+    <details data-d="motagain"><summary><span>Add a different MOT history</span></summary>${uploader(l)}</details></div>`;
+}
+
+const ASK = { engineswap: 'You mention a replacement engine. Do you have paperwork showing its mileage?', clockswap: 'The speedo has been changed. What was the mileage when it was swapped?', lowered: 'It’s been lowered. Do the original links or springs come with it?', crash: 'What was damaged when it was knocked or crashed, and what was replaced?', leak: 'Where is the leak coming from, and has it been fixed?', blow: 'Is the exhaust still blowing, and will it pass an MOT like that?', laidup: 'It’s been standing. Has it been run and serviced since?', absfault: 'What is wrong with the ABS?', warnlight: 'Which warning light is on, and has it been diagnosed?', noise: 'Can you tell me more about the noise or smoke?', rust: 'Could you send a photo of the rust?', newv5: 'The logbook looks recent. How long have you had it?', nov5: 'Do you have the V5C logbook in your name?', project: 'What work does it need?', unproven: 'When did it last run?', nokey: 'How many keys does it have?', import: 'Is it a UK bike or an import?' };
+function questions(l, rv) {
+  const q = [];
+  if (!l.reg || /another vehicle/.test(l.regNote || '')) q.push('What’s the reg, so I can check the MOT history?');
+  if (l.abs === 'unknown' || l.abs === 'likely') q.push('Does it have ABS?');
+  if (l.mileage == null && rv?.stats?.lastMiles == null) q.push('What’s the mileage?');
+  for (const f of l.flags || []) if (ASK[f.k] && f.lvl !== 'stop') q.push(ASK[f.k]);
+  if (l.writeOff) q.push(`${l.writeOff === 'X' ? 'It shows as a write-off.' : `It’s recorded as Cat ${l.writeOff}.`} What was the damage, and do you have photos or repair receipts?`);
+  else if (!l.history && !l.hpi) q.push('Has it ever been dropped, crashed or written off?');
+  if (rv) q.push(...rv.questions.filter(t => !/service history|write-off/.test(t)).slice(0, 2)); else if (!l.motAd) q.push('How long is left on the MOT?');
+  if (!(l.flags || []).some(f => f.k === 'fsh')) q.push('When was it last serviced, and do you have any receipts?');
+  return [...new Set(q)].slice(0, 6);
+}
+const message = (l, rv) => { const s = specName(l)?.replace(/ \(.*\)$/, '') || 'bike', q = questions(l, rv); return `Hi, I’m interested in your ${l.year ? l.year + ' ' : ''}${s}. Is it still for sale?\n\nIf so, could you tell me:\n${q.map((t, i) => `${i + 1}. ${t}`).join('\n')}\n\nI can come and see it, and I’m ready to buy the right one. Thanks.`; };
+const VERDICT = { good: 'g', caution: 'a', walk: 'r', sold: 'a' };
+function sellerPane(x) {
+  const { l, rv, st } = x, b = bikes()[SHEET.id] || {}, rep = b.replies || [], base = refresh(SHEET.raw), r = rep.length ? A.analyseReply(rep.map(t => t.text).join('\n'), base) : null;
+  const rows = (arr, lvl) => arr.map(t => `<li>${ic(lvl)}<span>${esc(t)}</span><span></span></li>`).join('');
+  return `${l.sellerBikes > 1 && l.seller !== 'dealer' ? `<div class="note a">This “private” seller has ${plural(l.sellerBikes, 'bike')} up for sale. They may be a trader. If they are, the law gives you more protection, so ask.</div>` : ''}
+    <div class="card"><h2>${rep.length ? 'First message' : 'Message the seller'}</h2><p class="small soft">Written for this advert, asking only what it doesn’t already say. Change anything you like, then paste it into the advert’s chat.</p>
+      <textarea id="msg" rows="11" aria-label="Message to the seller">${esc(SHEET.msg ?? message(l, rv))}</textarea>
+      <div class="btns" style="margin-top:10px"><button class="btn pri" data-copy="#msg">Copy message</button>${safe(l.url) ? `<a class="btn" href="${esc(safe(l.url))}" target="_blank" rel="noopener noreferrer">Open advert</a>` : ''}</div></div>
+    <div class="card"><h2>Their reply</h2><p class="small soft">Paste what they send back. MotoScout updates the bike, flags anything worrying and writes your next message.</p>
+      ${rep.map((t, i) => `<div class="chk"><div><div class="small mute">${new Date(t.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div><div class="small" style="white-space:pre-line">${esc(t.text)}</div></div><button class="btn sm line" data-delreply="${i}" aria-label="Remove this reply">Remove</button></div>`).join('')}
+      <textarea id="reply" rows="4" placeholder="Paste their reply here" aria-label="The seller’s reply"></textarea><button class="btn" data-act="addreply" style="margin-top:8px">Read the reply</button>
+      ${r ? `<div class="note ${VERDICT[r.verdict]}" style="margin-top:14px"><b>${esc(r.verdictText)}</b></div>${r.facts.sold && st !== 'sold' ? '<button class="btn wide" data-act="sold">Mark as sold or gone</button>' : ''}<ul class="rows">${rows(r.red, 'r')}${rows(r.warn, 'a')}${rows(r.good, 'g')}</ul>
+        ${r.unanswered.length ? `<h3>Not answered yet</h3><ul class="qs small">${r.unanswered.map(q => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}
+        ${r.followUp ? `<h3>Your next message</h3><textarea id="msg2" rows="8" aria-label="Your next message">${esc(r.followUp)}</textarea><button class="btn" data-copy="#msg2" style="margin-top:8px">Copy message</button>` : ''}` : ''}</div>`;
+}
+
+function viewingPane(x) {
+  const { l } = x, v = l.viewing || {}, r = A.viewingResult(v), groups = [...new Set(A.VIEW_ITEMS.map(i => i.g))], shaft = ['deauville', 'nt650v'].includes(l.modelKey);
+  return `${r.stop ? '<div class="note r"><b>Walk away.</b> The paperwork or frame number is wrong. Don’t pay anything.</div>' : r.bad.length ? `<div class="note a"><b>${plural(r.bad.length, 'problem')} found${r.cost ? `, about ${gbp(r.cost)} to put right` : ''}.</b> The score and your offer have been updated. <button class="link" data-go="price">See what to offer</button></div>` : ''}
+    <div class="card"><h2>${r.done ? `${r.done} of ${r.of} checked` : 'Take this with you'}</h2><p class="small soft">Work down the list when you see the bike. Go in daylight, take someone with you, and pay only when you have the bike, the keys and the V5C.</p>
+      <div class="meter" aria-hidden="true"><i style="width:${r.done / r.of * 100}%;background:var(--vis)"></i></div>
+      ${groups.map(g => `<h3>${esc(g)}</h3>${A.VIEW_ITEMS.filter(i => i.g === g).map(i => `<div class="chk"><div>${esc(i.k === 'chain' && shaft ? 'Shaft drive is quiet, with no oil at the hub' : i.label)}${i.tip ? `<div class="small mute">${esc(i.tip)}</div>` : ''}</div><div class="pick"><button class="btn sm ok" data-v="${i.k}" data-s="ok" aria-pressed="${v[i.k] === 'ok'}" aria-label="Fine: ${esc(i.label)}">✓</button><button class="btn sm no" data-v="${i.k}" data-s="bad" aria-pressed="${v[i.k] === 'bad'}" aria-label="Problem: ${esc(i.label)}">✕</button></div></div>`).join('')}`).join('')}
+      <label class="f" for="notes">Notes</label><textarea id="notes" rows="4" data-notes placeholder="Anything else you noticed">${esc(l.notes || '')}</textarea></div>
+    ${specWatch(l)}<p class="small mute">Also see <a href="https://www.gov.uk/checks-when-buying-a-used-car" target="_blank" rel="noopener noreferrer">gov.uk’s checks for buying a used vehicle</a>.</p>`;
+}
+
+// ---------- actions on the bike page ----------
+function saveField(k) {
+  const v = $(`[data-in="${k}"]`, SHEET.el).value.trim();
+  if (k === 'reg') { const r = cleanReg(v); if (r.length < 4) return toast('Type the full reg'); remember({ reg: r }); toast('Reg saved'); }
+  if (k === 'miles') { const n = num(v); if (!n) return toast('Type the mileage'); remember({ miles: n }); toast('Mileage saved'); }
+  if (k === 'quote') { const n = num(v); if (!n) return toast('Type the yearly price'); remember({ quote: n < 150 ? n * 12 : n }); toast(n < 150 ? `Saved as ${gbp(n * 12)} a year (monthly × 12)` : 'Quote saved'); }
+  renderSheet();
+}
+async function sheetClick(e) {
+  const t = e.target.closest('[data-close],[data-tab],[data-go],[data-act],[data-save],[data-abs],[data-copy],[data-delreply],[data-v]'); if (!t) return; const d = t.dataset, id = SHEET.id, st = bikes()[id]?.status;
+  if ('close' in d) return closeSheet(); if (d.tab) return showTab(d.tab); if (d.go) return showTab(d.go); if (d.save) return saveField(d.save); if (d.copy) return copy($(d.copy, SHEET.el).value, 'Message copied');
+  if (d.abs) { remember({ abs: d.abs }); toast('Saved'); return renderSheet(); }
+  if (d.v) { const v = { ...(bikes()[id]?.viewing || {}) }; if (v[d.v] === d.s) delete v[d.v]; else v[d.v] = d.s; remember({ viewing: v }); return renderSheet(); }
+  if (d.delreply) { const r = [...(bikes()[id].replies || [])]; r.splice(+d.delreply, 1); remember({ replies: r }); readReplies(); return renderSheet(); }
+  if (d.act === 'keep') { remember({ status: st === 'kept' ? null : 'kept' }); toast(st === 'kept' ? 'Taken off your shortlist' : 'Added to your shortlist'); return renderSheet(); }
+  if (d.act === 'sold') { remember({ status: st === 'sold' ? null : 'sold', soldAt: st === 'sold' ? null : new Date().toISOString() }); toast(st === 'sold' ? 'Back in your lists' : 'Marked as gone'); return st === 'sold' ? renderSheet() : closeSheet(); }
+  if (d.act === 'reject') { remember({ status: st === 'rejected' ? null : 'rejected' }); toast(st === 'rejected' ? 'Back in your lists' : 'Ruled out'); return st === 'rejected' ? renderSheet() : closeSheet(); }
+  if (d.act === 'advert') { const text = $('[data-advert]', SHEET.el).value.trim(); if (text.length < 20) return toast('Paste the advert text first'); remember({ advert: text }); toast('Advert read'); return renderSheet(); }
+  if (d.act === 'hpi') { remember({ hpi: true, wo: null }); toast('Saved'); return renderSheet(); }
+  if (d.act === 'clearquote') { remember({ quote: null }); return renderSheet(); }
+  if (d.act === 'motpaste') return useMot($('[data-motpaste]', SHEET.el).value, 'that text');
+  if (d.act === 'addreply') { const text = $('#reply', SHEET.el).value.trim(); if (!text) return toast('Paste their reply first'); remember({ replies: [...(bikes()[id]?.replies || []), { at: new Date().toISOString(), text }] }); const r = readReplies(); renderSheet(); toast(r?.verdictText || 'Saved'); }
+}
+function readReplies() { const b = bikes()[SHEET.id] || {}, rep = b.replies || []; if (!rep.length) { setBike(SHEET.id, { replyFacts: null, replyReview: null }); return null; } const r = A.analyseReply(rep.map(t => t.text).join('\n'), refresh(SHEET.raw)); setBike(SHEET.id, { replyFacts: r.facts, replyReview: { verdict: r.verdict, verdictText: r.verdictText, scoreAdj: r.scoreAdj } }); return r; }
+function sheetInput(e) { if (e.target.id === 'msg') SHEET.msg = e.target.value; if (/^msg/.test(e.target.id)) grow(e.target); if ('notes' in e.target.dataset) { clearTimeout(typing); const v = e.target.value; typing = setTimeout(() => remember({ notes: v }), 350); } }
+async function sheetChange(e) { if ('notes' in e.target.dataset) remember({ notes: e.target.value }); if ('wo' in e.target.dataset && e.target.value) { remember({ wo: e.target.value, hpi: false }); toast('Saved'); renderSheet(); return; } if ('mot' in e.target.dataset && e.target.files[0]) await motFile(e.target.files[0]); }
+addEventListener('dragover', e => { const d = e.target.closest?.('.drop'); if (d) { e.preventDefault(); d.classList.add('over'); } });
+addEventListener('dragleave', e => e.target.closest?.('.drop')?.classList.remove('over'));
+addEventListener('drop', e => { if (e.target.closest?.('.drop') && SHEET) { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) motFile(f); } });
+
+// MOT history PDFs are read on the device (pdf.js); nothing is uploaded
+let pdfjs = null;
+async function pdfText(file) {
+  if (!pdfjs) { const at = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/'; const m = await import(at + 'pdf.min.mjs'); m.GlobalWorkerOptions.workerSrc = at + 'pdf.worker.min.mjs'; pdfjs = m; }
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise; let text = '';
+  for (let p = 1; p <= doc.numPages; p++) { const tc = await (await doc.getPage(p)).getTextContent(); let lastY = null;
+    for (const it of tc.items) { const y = Math.round(it.transform[5]); if (lastY !== null && Math.abs(y - lastY) > 2) text += '\n'; else if (text && !/[\n ]$/.test(text)) text += ' '; text += it.str; lastY = y; if (it.hasEOL) { text += '\n'; lastY = null; } } text += '\n'; }
   return text;
 }
+const motSay = t => { const s = SHEET && $('#motStatus', SHEET.el); if (s) s.textContent = t; };
+async function motFile(f) { motSay('Reading the PDF…'); try { useMot(await pdfText(f), f.name); } catch (err) { motSay(navigator.onLine ? 'That file couldn’t be read. Save the gov.uk page as a PDF again, or paste the text.' : 'You’re offline. Connect once so the PDF reader can load, or paste the text.'); } }
+function useMot(text, name) {
+  const m = A.parseMotText(text);
+  if (!m.tests.length) return motSay(m.reg ? `Found ${regText(m.reg)}, but no tests. On gov.uk tap “Show all sections” first, then save it again.` : `No MOT history in ${name}. It needs to be the gov.uk MOT history page.`);
+  remember({ mot: m }); const wrong = A.motMismatch(merged(SHEET.raw), m); renderSheet(); toast(wrong ? 'Careful: that’s a different vehicle' : `${plural(m.tests.length, 'MOT test')} added`);
+}
 
-// ---------- Check form ----------
-const EX = A.EXTRAS.filter(([k])=>!['history','tyres'].includes(k)).concat([['history',null,'Service history'],['tyres',null,'New tyres']]);
-$('#extrasPick').innerHTML = EX.map(([k,,l])=>`<label class="chip"><input type="checkbox" value="${k}"> ${l}</label>`).join('');
-let MOT = null, ATTACH = null; // ATTACH = listing id when checking an eBay find
-const govUrl = r => r ? `https://www.check-mot.service.gov.uk/results?registration=${encodeURIComponent(r)}&checkRecalls=true` : 'https://www.check-mot.service.gov.uk/';
-$('#reg').oninput = () => { const r = $('#reg').value.toUpperCase().replace(/[^A-Z0-9]/g,''); $('#govLink').href = govUrl(r); };
-$('#pdf').onchange = async e => { const f = e.target.files[0]; if(f) await readFile(f); };
-const drop = $('#drop');
-drop.ondragover = e => { e.preventDefault(); drop.classList.add('ok'); };
-drop.ondragleave = () => drop.classList.remove('ok');
-drop.ondrop = async e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if(f) await readFile(f); };
-async function readFile(f){
-  $('#dropT').textContent = 'Reading…';
-  try{ const txt = await pdfText(f); useText(txt, f.name); }
-  catch(err){ $('#dropT').textContent = 'Couldn\'t read that PDF'; $('#dropS').textContent = String(err.message||err).slice(0,120); drop.classList.remove('ok'); }
+// ---------- Check: paste any advert and MotoScout reads it ----------
+const SITES = [['facebook', 'Facebook', /(?:^|\.)(?:facebook|fb)\.(?:com|me)$/], ['ebay', 'eBay', /(?:^|\.)ebay\.(?:co\.uk|com|us)$/], ['gumtree', 'Gumtree', /(?:^|\.)gumtree\.com$/], ['autotrader', 'Auto Trader', /(?:^|\.)autotrader\.co\.uk$/], ['mcn', 'MCN', /(?:^|\.)motorcyclenews\.com$/]];
+const siteFor = u => { try { const h = new URL(u).hostname; return SITES.find(s => s[2].test(h)) || null; } catch { return null; } };
+const adNumber = u => (String(u || '').match(/\d{8,}/g) || []).sort((a, b) => b.length - a.length)[0] || null;
+const known = u => { const n = adNumber(u); return n ? everyBike().find(x => String(x.l.url || '').includes(n) || x.id.includes(n)) || null : null; };
+const urlId = u => { let h = 2166136261; for (let i = 0; i < u.length; i++) { h ^= u.charCodeAt(i); h = Math.imul(h, 16777619); } return 'at-' + (h >>> 0).toString(36); };
+const CHROME = /^(?:marketplace|vehicles?|motorcycles?|motorbikes?|details|description|sellers?\b.*(?:information|details)|message|save|share|send|see (?:more|less|translation)|today.s picks|listed\b|about this|posted|location\b|£|\d+ (?:of|\/) \d+|photos?|log ?in|sign up|condition|driven|call|reply|back to|home)/i;
+let PASTE = '';
+function readPaste(text) {
+  const url = (text.match(/https?:\/\/[^\s)]+/) || [])[0] || '', body = text.replace(/https?:\/\/[^\s)]+/g, ' '), lines = body.split(/\n+/).map(s => s.replace(/\s+/g, ' ').trim()).filter(s => s.length > 2 && s.length < 160 && !CHROME.test(s));
+  const title = lines.find(s => A.identify(s)) || lines.find(s => /[a-z]{3}/i.test(s)) || '';
+  const e = A.enrich({ title, desc: body }), price = num((body.match(/£\s?(\d{1,3}(?:[,.]\d{3})+|\d{3,6})\b/) || [])[1]);
+  const place = (body.match(/\blisted\b[^\n]{0,40}?\bin\s+([A-Z][\w' -]{2,40}(?:,\s*[A-Z][\w' -]{2,30})?)/i) || body.match(/\blocat(?:ion|ed)(?:\s+in)?:?\s*\n?\s*([A-Z][\w' -]{2,40}(?:,\s*[A-Z][\w' -]{2,30})?)/) || [])[1] || (body.match(/\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/) || [])[0] || '';
+  const dealer = /\b(?:dealer(?:ship)?|our showroom|finance available|we are (?:a|an|open)|opening hours|months?['’]? warranty|part exchange welcome|vat)\b/i.test(body);
+  return { url: safe(url), body: body.trim(), title: title && e.year && !/\b(?:19|20)\d\d\b/.test(title) ? `${e.year} ${title}` : title, price, miles: e.mileage, reg: e.reg, abs: ['yes', 'no'].includes(e.abs) ? e.abs : '', wo: e.writeOff || '', place: place.trim(), dealer, e };
 }
-$('#paste').oninput = () => { if($('#paste').value.length > 80) useText($('#paste').value, 'pasted text'); };
-function useText(txt, name){
-  const m = A.parseMotText(txt);
-  if(!m.tests.length && !m.reg){ $('#dropT').textContent = 'No MOT history found in '+name; $('#dropS').textContent = 'Make sure it\'s the gov.uk "MOT history" results page.'; drop.classList.remove('ok'); MOT = null; return; }
-  MOT = m; drop.classList.add('ok');
-  $('#dropT').textContent = `✓ ${m.reg || ''} ${m.makeModel || ''}`.trim();
-  $('#dropS').textContent = m.tests.length
-    ? `${m.tests.length} MOT tests read from ${name}`
-    : `Vehicle identified from ${name}, but no test records were included. On GOV.UK tap “Show all sections”, then save the expanded history as a PDF to read mileage, passes, fails and advisories.`;
-  if(m.reg && !$('#reg').value) $('#reg').value = m.reg;
-  if(!$('#title').value && m.makeModel) $('#title').value = `${(m.firstReg||'').slice(0,4)} ${titleCase(m.makeModel)}`.trim();
-  if(m.firstReg){ const mdl = A.identify($('#title').value); const ab = A.inferAbs($('#title').value, mdl, +m.firstReg.slice(0,4)); if(ab==='yes' && !$('#abs').value) $('#abs').value='yes'; }
-}
-const titleCase = s => s.toLowerCase().replace(/\b[a-z]/g, c=>c.toUpperCase()).replace(/\b(Dl|Nc|Cbf|Gs|Abs|Nt|Xl)(\d*)/g, (m)=>m.toUpperCase());
-
-function formListing(){
-  const title = $('#title').value.trim() || (MOT?.makeModel ?? 'Bike');
-  const advertUrl = $('#link').value.trim();
-  const isAutoTrader = (() => { try { const u = new URL(advertUrl); return ['autotrader.co.uk','www.autotrader.co.uk'].includes(u.hostname); } catch { return false; } })();
-  const stableId = value => { let h=2166136261; for(let i=0;i<value.length;i++){ h^=value.charCodeAt(i); h=Math.imul(h,16777619); } return 'at-'+(h>>>0).toString(36); };
-  const year = parseInt((title.match(/\b(19[89]\d|20[0-2]\d)\b/)||[])[1]) || (MOT?.firstReg ? +MOT.firstReg.slice(0,4) : null);
-  const model = A.identify(title + ' ' + (MOT?.makeModel||''));
-  const extras = [...document.querySelectorAll('#extrasPick input:checked')].map(i=>({key:i.value,label:EX.find(e=>e[0]===i.value)[2]}));
-  const absSel = $('#abs').value;
-  return { id: ATTACH || (isAutoTrader ? stableId(advertUrl) : ('m'+Date.now())), source: ATTACH ? 'ebay' : (isAutoTrader ? 'autotrader' : 'manual'), sourceName: ATTACH ? 'eBay' : (isAutoTrader ? 'Auto Trader (manual)' : 'Manual'), title, year, modelKey: model?.key || null,
-    price: num($('#price').value), mileage: num($('#miles').value), abs: absSel || A.inferAbs(title, model, year),
-    writeOff: $('#wo').value || null, distance: num($('#dist').value), seller: $('#seller').value, extras,
-    url: advertUrl || null, quote: num($('#quote').value), reg: ($('#reg').value||MOT?.reg||'').toUpperCase().replace(/[^A-Z0-9]/g,'') || null, mot: MOT, checkedAt: new Date().toISOString() };
-}
-const num = v => { const n = parseInt(String(v||'').replace(/[^\d]/g,''),10); return isNaN(n) ? null : n; };
-$('#useAtUrl').onclick = () => {
-  const value = $('#atUrl').value.trim();
+$('#readAdvert').onclick = async () => {
+  const text = $('#advert').value.trim(), say = t => { $('#advertStatus').textContent = t; }; if (!text) return say('Paste the advert first.');
+  const r = readPaste(text), hit = r.url && known(r.url);
+  if (r.url) $('#link').value = r.url;
+  if (r.body.length < 12) return hit ? openSheet(hit.id) : say('That’s only a link, and adverts can’t be opened from here. Copy the advert’s text as well, or fill in the details yourself.');
+  PASTE = r.body;
+  const put = (id, v) => { $('#' + id).value = v ?? ''; }; put('title', r.title); put('price', r.price); put('miles', r.miles); put('reg', r.reg ? regText(r.reg) : ''); put('abs', r.abs); put('wo', r.wo); put('seller', r.dealer ? 'dealer' : 'private'); put('place', r.place); put('dist', hit?.l.distance ?? '');
+  const got = [r.title && 'the bike', r.price && 'price', r.miles && 'mileage', r.reg && 'reg', r.abs && 'ABS', r.wo && 'write-off', r.place && 'place', r.e.motAd && 'MOT'].filter(Boolean), gap = [!r.price && 'price', !r.miles && 'mileage', !r.reg && 'reg', !r.abs && !A.hasAbs(r.e.abs) && 'ABS'].filter(Boolean);
+  say(`Found ${got.join(', ') || 'nothing useful'}.${gap.length ? ` Not in the advert: ${gap.join(', ')}.` : ''} ${hit ? 'This bike is already in your list, so this will be added to it.' : 'Check the details, then tap Check this bike.'}`);
+  if (r.place && !hit) findPlace(); $('#form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+// distance from a town or postcode (free postcodes.io lookup); straight-line, like the scanner's
+const HOME = { lat: 51.8155, lon: 0.8183 };
+async function findPlace() {
+  const q = $('#place').value.trim(), out = $('#placeStatus'); if (!q) { out.textContent = ''; return null; }
+  const pc = q.toUpperCase().match(/\b([A-Z]{1,2}\d[A-Z\d]?)(?:\s*(\d[A-Z]{2}))?\b/), get = async u => { const r = await fetch('https://api.postcodes.io/' + u, { signal: AbortSignal.timeout?.(6000) }); return r.ok ? (await r.json()).result : null; };
   try {
-    const u = new URL(value);
-    if(!['https:','http:'].includes(u.protocol) || !['autotrader.co.uk','www.autotrader.co.uk'].includes(u.hostname)) throw new Error('Use an https://www.autotrader.co.uk advert URL.');
-    if(!(u.pathname.startsWith('/bike-details/') || u.pathname.startsWith('/bikes') || u.pathname.startsWith('/bike-search'))) throw new Error('Paste a link to an Auto Trader bike advert.');
-    $('#link').value = u.href;
-    $('#atStatus').textContent = '✓ Auto Trader link added. Fill in the advert details below, then check and shortlist it.';
-    $('#title').scrollIntoView({behavior:'smooth',block:'center'});
-    $('#title').focus();
-  } catch(err) {
-    $('#atStatus').textContent = err.message || 'Enter a valid Auto Trader URL.';
-  }
+    let hit = null;
+    if (pc) { const r = await get(pc[2] ? `postcodes/${pc[1]}${pc[2]}` : `outcodes/${pc[1]}`); if (r?.latitude) hit = { n: pc[0], d: A.miles(HOME, { lat: r.latitude, lon: r.longitude }) }; }
+    else { const [town, area] = q.split(',').map(s => s.trim().toLowerCase()); const all = ((await get(`places?q=${encodeURIComponent(town)}&limit=50`)) || []).filter(p => String(p.name_1).toLowerCase() === town && p.latitude).map(p => ({ n: `${p.name_1}, ${p.county_unitary || p.district_borough || p.region}`, d: A.miles(HOME, { lat: p.latitude, lon: p.longitude }), in: area && [p.county_unitary, p.district_borough, p.region, p.country].some(v => String(v || '').toLowerCase().includes(area)) })); all.sort((a, b) => (b.in ? 1 : 0) - (a.in ? 1 : 0) || a.d - b.d); hit = all[0]; }
+    if (!hit) { out.textContent = 'Couldn’t find that place. Type the miles yourself.'; return null; }
+    const m = Math.round(hit.d); $('#dist').value = m; out.textContent = `${hit.n}: about ${plural(m, 'mile')} away.`; return m;
+  } catch { out.textContent = 'Couldn’t look that up. Type the miles yourself.'; return null; }
+}
+$('#place').onchange = findPlace;
+$('#form').onsubmit = e => {
+  e.preventDefault();
+  const v = id => $('#' + id).value.trim(), title = v('title'), url = safe(v('link') || 'x:') , now = new Date().toISOString();
+  if (!title) { toast('Type which bike it is first'); $('#title').focus(); return; }
+  const hit = url ? known(url) : null, site = url ? siteFor(url) : null, miles = num(v('miles')), price = num(v('price')), reg = cleanReg(v('reg')), q = num(v('quote'));
+  const id = hit?.id || (!url ? 'm' + Date.now().toString(36) : site?.[0] === 'autotrader' || !adNumber(url) ? urlId(url) : `${site?.[0] || 'web'}-${adNumber(url)}`);
+  const raw = hit ? hit.raw : A.enrich({ id, source: site?.[0] || 'manual', sourceName: site?.[1] || undefined, added: true, title, desc: PASTE, price, priceKind: 'fixed', given: miles >= 1000 ? { mileage: miles } : {}, distance: num(v('dist')), location: v('place').split(',')[0] || undefined, seller: v('seller'), url: url || null, firstSeen: now, lastSeen: now });
+  const patch = { listing: bikes()[id]?.listing || snapshot(raw) }, now2 = hit ? A.enrich({ ...raw, desc: PASTE || raw.desc, ev: 0 }) : raw;
+  if (hit && PASTE.length > String(raw.desc || '').length) patch.advert = PASTE;
+  if (hit && price && price !== raw.price) { patch.price = price; patch.priceAt = now; }
+  if (miles && miles !== now2.mileage) patch.miles = miles;
+  if (reg && reg !== now2.reg) patch.reg = reg;
+  if (v('abs') && v('abs') !== now2.abs && !(v('abs') === 'yes' && now2.abs === 'standard')) patch.abs = v('abs');
+  if (v('wo') !== (now2.writeOff || '')) patch.wo = v('wo') || null;
+  if (q) patch.quote = q < 150 ? q * 12 : q;
+  setBike(id, patch); PASTE = ''; $('#form').reset(); $('#advert').value = ''; $('#advertStatus').textContent = ''; $('#placeStatus').textContent = ''; openSheet(id);
 };
 
-$('#go').onclick = () => { let l = formListing();
-  if(ATTACH){ setBike(ATTACH, { mot: MOT, ...( $('#abs').value ? {abs:$('#abs').value} : {} ), ...(l.quote?{quote:l.quote}:{}) }); const it = (FINDS?.items||[]).find(i=>i.id===ATTACH); if(it) l = { ...mergedListing(it) }; }
-  $('#result').innerHTML = renderResult(l); bindResult($('#result'), l); $('#result').scrollIntoView({behavior:'smooth'}); };
-
-// ---------- result rendering ----------
-const col = s => s>=75 ? 'var(--green)' : s>=62 ? '#84cc16' : s>=48 ? 'var(--amber)' : 'var(--red)';
-function ring(v, label, cls=''){ const c = 2*Math.PI*42, off = c*(1-v/100);
-  return `<div class="ring ${cls}"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--s3)" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="${col(v)}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/></svg><div class="v"><b class="num">${v}</b><span>${label}</span></div></div>`; }
-const ICON = { good:['✓','var(--green)'], info:['i','var(--blue)'], warn:['!','var(--amber)'], bad:['✕','var(--red)'] };
-function mileChart(series){
-  if(series.length < 2) return '';
-  const W=640,H=200,P=34, t0=+new Date(series[0].date), t1=+new Date(series.at(-1).date), mx=Math.max(...series.map(s=>s.miles))*1.08||1;
-  const x = d => P + (W-P-10)*((+new Date(d)-t0)/((t1-t0)||1)), y = m => H-24 - (H-40)*(m/mx);
-  const pts = series.map(s=>`${x(s.date).toFixed(1)},${y(s.miles).toFixed(1)}`).join(' ');
-  const yrs = []; for(let yr=new Date(t0).getUTCFullYear(); yr<=new Date(t1).getUTCFullYear(); yr++) yrs.push(yr);
-  const step = Math.ceil(yrs.length/7);
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}">
-    ${[0,.5,1].map(f=>`<line x1="${P}" x2="${W-10}" y1="${y(mx/1.08*f)}" y2="${y(mx/1.08*f)}" stroke="#2a3442"/><text x="${P-6}" y="${y(mx/1.08*f)+4}" fill="#8d99a8" font-size="11" text-anchor="end">${Math.round(mx/1.08*f/1000)}k</text>`).join('')}
-    ${yrs.filter((_,i)=>i%step===0).map(yr=>`<text x="${x(Date.UTC(yr,0,1)).toFixed(1)}" y="${H-6}" fill="#8d99a8" font-size="11" text-anchor="middle">${yr}</text>`).join('')}
-    <polyline points="${pts}" fill="none" stroke="#ffd400" stroke-width="2.5"/>
-    ${series.map(s=>`<circle cx="${x(s.date).toFixed(1)}" cy="${y(s.miles).toFixed(1)}" r="4" fill="${s.result==='FAIL'?'#ef4444':'#ffd400'}"/>`).join('')}
-  </svg>`;
+// ---------- Shortlist ----------
+const NEXT = { reg: ['Ask for the reg', 'seller'], abs: ['Ask if it has ABS', 'seller'], miles: ['Ask for the mileage', 'seller'], mot: ['Add the MOT history', 'mot'], history: ['Do a history check', 'overview'], quote: ['Get an insurance quote', 'price'] };
+const nextStep = x => { const f = x.ev.next, done = x.l.viewing && A.viewingResult(x.l.viewing).done; return x.l.replyReview?.verdict === 'sold' ? ['Seller says it’s sold', 'seller'] : f ? NEXT[f.k] : done ? ['Decide what to offer', 'price'] : ['Go and see it', 'viewing']; };
+function compareTable(picks) {
+  const best = (f, low) => { const v = picks.map(f), n = v.filter(x => x != null); if (n.length < 2) return () => false; const b = low ? Math.min(...n) : Math.max(...n); return i => v[i] === b && n.some(x => x !== b); };
+  const row = (t, show, f, low) => { const b = f ? best(f, low) : () => false; return `<tr><th scope="row">${t}</th>${picks.map((x, i) => `<td class="${b(i) ? 'best' : ''}">${show(x)}</td>`).join('')}</tr>`; };
+  const mi = x => x.l.mileage ?? x.rv?.stats?.lastMiles ?? null, fy = picks.map(x => A.firstYearCost(x.l, x.rv, REQ)), of = picks.map(x => A.offerGuide(x.l, x.rv, COMPS)), at = x => picks.indexOf(x);
+  return `<div class="card"><h2>Side by side</h2><div class="cmpw" tabindex="0" aria-label="Comparison table"><table class="cmp">
+    <tr><th scope="row"><span class="vh">Bike</span></th>${picks.map(x => `<th scope="col"><button class="link" data-open="${esc(x.id)}">${esc(nameOf(x.l))}</button></th>`).join('')}</tr>
+    ${row('Overall', x => `${x.sc.score}<br><span class="mute">${esc(verdictOf(x).t)}</span>`, x => x.sc.score)}${row('Fits you', x => x.sc.fit.score, x => x.sc.fit.score)}${row('Deal', x => x.sc.deal.score, x => x.sc.deal.score)}
+    ${row('Price', x => x.l.price ? gbp(x.l.price) : 'Ask', x => x.l.price, true)}${row('Against usual', x => priceLine(x) || 'Not known')}${row('Offer up to', x => of[at(x)] ? gbp(of[at(x)].max) : 'Not known')}
+    ${row('First year', x => `${gbp(fy[at(x)].total)}${fy[at(x)].complete ? '' : ' so far'}`, x => fy[at(x)].complete ? fy[at(x)].total : null, true)}${row('Insurance', x => x.l.quote ? `${gbp(x.l.quote)} a year` : 'No quote', x => x.l.quote, true)}
+    ${row('Mileage', x => mi(x) != null ? A.fmtMiles(mi(x)) : 'Ask', mi, true)}${row('ABS', x => ({ yes: 'Yes', standard: 'Standard', likely: 'Likely', no: 'No' }[x.l.abs] || 'Ask'))}
+    ${row('MOT', x => x.rv ? (x.rv.expiry ? `To ${day(x.rv.expiry, { month: 'short', year: 'numeric' })}` : 'Expired') + (x.rv.checks.filter(c => c.level === 'bad' || c.level === 'warn').length ? `, ${plural(x.rv.checks.filter(c => c.level === 'bad' || c.level === 'warn').length, 'concern')}` : ', clean') : x.l.motAd?.none ? 'None' : x.l.motAd?.until ? `To ${day(x.l.motAd.until, { month: 'short', year: 'numeric' })}, not checked` : 'Ask')}
+    ${row('Write-off', x => x.l.writeOff ? esc(A.writeOffLabel(x.l.writeOff)) : x.l.hpi ? 'Checked: clear' : 'Not checked')}${row('Distance', x => x.l.distance != null ? `${x.l.distance} mi` : 'Unknown', x => x.l.distance, true)}${row('Confirmed', x => `${Math.floor(x.ev.got)} of ${x.ev.of}`, x => Math.floor(x.ev.got))}
+  </table></div><p class="small mute" style="margin:8px 0 0">Green marks the best in each row.</p></div>`;
 }
-function renderResult(l){
-  const rv = l.mot ? A.reviewMot(l.mot) : null;
-  const sc = A.scoreListing(l, rv, REQ);
-  const vcol = ['No ABS','Over budget','Avoid'].includes(sc.verdict) ? 'var(--red)' : col(sc.score);
-  const saved = getBikes()[l.id]?.status==='kept';
-  let h = `<div class="card">
-    <h2>${esc(l.title)}</h2>
-    <div class="chips" style="margin-bottom:10px">${l.price?`<span class="chip">£${l.price.toLocaleString('en-GB')}</span>`:''}${sc.fit.modCost?`<span class="chip a" title="${esc(sc.fit.modParts.map(x=>x.what+' £'+x.cost).join(', '))}">+ £${sc.fit.modCost} to fit you</span>`:''}${l.year?`<span class="chip">${l.year}</span>`:''}${(l.mileage??rv?.stats?.lastMiles)!=null?`<span class="chip">${A.fmtMiles(l.mileage??rv.stats.lastMiles)}</span>`:''}${l.reg?`<span class="chip" style="background:var(--vis);color:#111;border:0">${esc(l.reg)}</span>`:''}${l.distance!=null?`<span class="chip">${l.distance} mi away</span>`:''}</div>
-    <div class="scores">
-      <div style="text-align:center">${ring(sc.score,'Overall')}<div class="verdict" style="background:${vcol};color:#111">${sc.verdict}</div></div>
-      ${ring(sc.fit.score,'Fits you','sm')}
-      ${ring(sc.deal.score,'Deal','sm')}
-    </div>
-    ${sc.fit.dealbreakers.length?`<div class="banner warn" style="margin:12px 0 0">⚠ ${sc.fit.dealbreakers.join(' · ')}</div>`:''}
-    ${getBikes()[l.id]?.status==='sold'?`<div class="banner" style="margin:12px 0 0">You marked this as sold / no longer available${getBikes()[l.id].soldAt?' on '+new Date(getBikes()[l.id].soldAt).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):''}. It's hidden from Discover and your shortlist.</div>`:''}
-    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-      <button class="btn ${saved?'':'pri'}" data-act="save">${saved?'✓ On shortlist':'＋ Shortlist'}</button>
-      <button class="btn" data-act="sold">${getBikes()[l.id]?.status==='sold'?'↩ Still for sale':'✕ Sold / gone'}</button>
-      ${l.url?`<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">Open advert</a>`:''}
-      ${l.reg?`<a class="btn" href="${govUrl(l.reg)}" target="_blank" rel="noopener">MOT on gov.uk</a>`:''}
-    </div>
-  </div>`;
-
-  h += `<div class="card"><h2>Fits what you want · ${sc.fit.score}/100</h2>
-    ${sc.fit.model?'':'<p class="small mute" style="margin-top:0">Model not recognised – type the make and model in the title for a proper fit score.</p>'}
-    <ul class="list">${sc.fit.items.map(i=>`<li><span class="ic" style="background:${i.met==='yes'?'var(--green)':i.met==='part'?'var(--amber)':'var(--red)'}">${i.met==='yes'?'✓':i.met==='part'?'~':'✕'}</span><div><div class="t">${esc(i.label)}</div><div class="d">${esc(i.note)}</div><div class="bar"><i style="width:${i.pts/i.max*100}%;background:${i.met==='yes'?'var(--green)':i.met==='part'?'var(--amber)':'var(--red)'}"></i></div></div><span class="p">${i.pts}/${i.max}</span></li>`).join('')}</ul>
-    ${sc.fit.extras.length?`<h3>Comes with</h3><div class="chips">${sc.fit.extras.map(e=>`<span class="chip g">${esc(e.label)}</span>`).join('')}</div>`:''}
-  </div>`;
-
-  h += `<div class="card"><h2>Deal &amp; condition · ${sc.deal.score}/100</h2>
-    <ul class="list">${sc.deal.reasons.map(([p,t])=>`<li><span class="ic" style="background:${p>0?'var(--green)':p<0?'var(--red)':'var(--s3)'}">${p>0?'+':p<0?'−':'·'}</span><div class="t" style="font-weight:500">${esc(t)}</div><span class="p">${p>0?'+':''}${p}</span></li>`).join('')}</ul></div>`;
-
-  const fy = A.firstYearCost(l, rv, REQ);
-  h += `<div class="card"><h2>First-year cost · £${fy.total.toLocaleString('en-GB')}</h2>
-    <ul class="list small">${fy.lines.map(([t,v])=>`<li><span class="ic" style="background:var(--s3);color:var(--ink)">£</span><div>${esc(t)}</div><span class="p" style="color:var(--ink)">£${v.toLocaleString('en-GB')}</span></li>`).join('')}</ul>
-    ${!l.quote?'<p class="small mute" style="margin:6px 0 0">Add your insurance quote to complete this.</p>':''}${!rv?'<p class="small mute" style="margin:4px 0 0">Add the MOT history to include likely repairs.</p>':''}</div>`;
-  if(rv){
-    h += `<div class="card"><h2>MOT history review</h2>
-      <ul class="list">${rv.checks.map(c=>`<li><span class="ic" style="background:${ICON[c.level][1]}">${ICON[c.level][0]}</span><div><div class="t">${esc(c.title)}</div>${c.detail?`<div class="d">${esc(c.detail)}</div>`:''}</div><span></span></li>`).join('')}</ul>
-      ${rv.mileageSeries.length>1?`<h3>Mileage at each MOT</h3>${mileChart(rv.mileageSeries)}`:''}
-      ${rv.fixList.length?`<h3>From the latest MOT – likely costs</h3><ul class="list">${rv.fixList.map(f=>`<li><span class="ic" style="background:${f.type==='advisory'?'var(--amber)':'var(--red)'}">!</span><div><div class="t" style="font-weight:500">${esc(f.text)}</div><div class="d">${esc(f.cat.label)}${f.cat.cost?' · '+esc(f.cat.cost):''}</div></div><span></span></li>`).join('')}</ul>`:''}
-      <details><summary>Every MOT test (${l.mot.tests.length})</summary><ul class="tl">${l.mot.tests.map(t=>`<li class="${t.result==='FAIL'?'f':''}"><b>${A.fmtD(t.date)}</b> · ${t.result} · ${A.fmtMiles(t.mileage)}${t.items.length?`<div class="it">${t.items.map(i=>`<div><b class="${['major','dangerous','fail'].includes(i.type)?'maj':''}">${i.type}</b> ${esc(i.text)}</div>`).join('')}</div>`:''}</li>`).join('')}</ul></details>
-    </div>`;
-    h += `<div class="card"><h2>Ask the seller</h2><ol class="qs">${rv.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ol>
-      <button class="btn" data-act="copyq">Copy as a message</button></div>`;
-  } else {
-    h += `<div class="banner">No MOT history yet. ${l.reg?`Open the <a href="${govUrl(l.reg)}" target="_blank" rel="noopener">gov.uk check for ${esc(l.reg)}</a>, save it as a PDF and upload it on the Check tab.`:'Get the reg from the seller (or the photos) and upload the gov.uk MOT history PDF on the Check tab.'}</div>`;
-  }
-  return h;
+function renderShort() {
+  const all = everyBike(), live = all.filter(x => x.st !== 'rejected' && x.st !== 'sold'), kept = live.filter(x => x.st === 'kept'), rejected = all.filter(x => x.st === 'rejected'), sold = all.filter(x => x.st === 'sold');
+  const auto = live.filter(x => x.st !== 'kept' && x.pick.ok && !x.l.gone && !(x.l.distance > 100)).sort(SORT.score).slice(0, Math.max(0, REQ.picks - kept.length)), picks = [...kept, ...auto].sort(SORT.score);
+  const item = x => { const [t, tab] = nextStep(x), warn = x.st === 'kept' && x.pick.no.length ? x.pick.no.join(', ') : ''; return `<div>${card(x)}<div class="nx">${warn ? `<p class="small" style="margin:0;flex:1 1 100%;color:var(--warnT)">Doesn’t meet your wants: ${esc(warn.replace(/^(.)(?![A-Z])/, c => c.toLowerCase()))}.</p>` : ''}<button class="btn sm" data-open="${esc(x.id)}" data-tab="${tab}">${esc(t)}</button><span style="flex:1"></span>${x.st === 'kept' ? `<button class="btn sm line" data-set="${esc(x.id)}" data-to="">Remove</button>` : `<button class="btn sm line" data-set="${esc(x.id)}" data-to="rejected">Not for me</button><button class="btn sm line" data-set="${esc(x.id)}" data-to="kept">Keep</button>`}</div></div>`; };
+  const undo = (t, list) => list.length ? `<details class="card" style="padding:4px 16px"><summary><span>${t} (${list.length})</span></summary>${list.map(x => `<div class="toggle"><button class="link" style="text-align:left" data-open="${esc(x.id)}">${esc(nameOf(x.l))}, ${x.l.price ? gbp(x.l.price) : 'no price'}</button><button class="btn sm" data-set="${esc(x.id)}" data-to="">Undo</button></div>`).join('')}</details>` : '';
+  $('#short').innerHTML = `<div class="status"><div><b>Your shortlist</b><span class="small mute">${!picks.length ? 'Nothing here yet.' : `${kept.length ? `You kept ${kept.length}.` : 'You haven’t kept any yet.'}${auto.length ? ` MotoScout added the best ${auto.length === 1 ? 'match' : auto.length} from ${plural(live.length, 'bike')}.` : ''} Do the next step on each one and the ranking gets surer.`}</span></div></div>
+    ${picks.length ? '' : `<div class="card"><h2>No bikes match everything yet</h2><p class="soft">Open a bike and tap Shortlist, or lower the minimum fit under Your wants.</p><button class="btn pri" data-view="finds">Look at bikes</button></div>`}
+    ${kept.length ? `<h3>Kept by you</h3><div class="grid">${kept.sort(SORT.score).map(item).join('')}</div>` : ''}${auto.length ? `<h3>${kept.length ? 'Suggested as well' : 'Suggested for you'}</h3><div class="grid">${auto.map(item).join('')}</div>` : ''}
+    <div style="height:14px"></div>${picks.length > 1 ? compareTable(picks) : ''}${undo('Sold or gone', sold)}${undo('Ruled out', rejected)}`;
 }
-function bindResult(root, l){
-  root.onclick = async e => { const b = e.target.closest('[data-act]'); if(!b) return;
-    if(b.dataset.act==='save'){ const was = getBikes()[l.id]?.status==='kept';
-      setBike(l.id, { listing: { ...l }, status: was ? null : 'kept', ...(l.mot?{mot:l.mot}:{}), ...(l.quote?{quote:l.quote}:{}) });
-      toast(was ? 'Removed from shortlist' : 'Added to shortlist'); root.innerHTML = renderResult(l); }
-    if(b.dataset.act==='sold'){ const was = getBikes()[l.id]?.status==='sold';
-      setBike(l.id, { status: was ? null : 'sold', soldAt: was ? null : new Date().toISOString(), listing: { ...l } });
-      toast(was ? 'Back in your results' : 'Marked as sold – hidden from Discover and your shortlist');
-      const sheet = root.closest('.sheet');
-      if(sheet && !was){ sheet.remove(); document.body.style.overflow=''; }
-      else root.innerHTML = renderResult(l);
-      if(!$('#v-finds').hidden) renderFinds(); if(!$('#v-short').hidden) renderShort(); return; }
-    if(b.dataset.act==='copyq'){ const rv = A.reviewMot(l.mot); const msg = `Hi, I'm interested in the ${l.title}. A few questions:\n` + rv.questions.map((q,i)=>`${i+1}. ${q}`).join('\n') + '\nThanks'; try{ await navigator.clipboard.writeText(msg); toast('Copied'); }catch{ prompt('Copy this message', msg); } }
-    if(b.dataset.act==='attach'){ attachTo(JSON.parse(b.dataset.l)); }
-  };
-}
-
-// ---------- eBay finds ----------
-let FINDS = null;
-async function loadFinds(force){
-  if(!FINDS || force){
-    try{ const r = await fetch('./data/listings.json?'+Date.now()); FINDS = r.ok ? await r.json() : null; }catch{ FINDS = null; }
-  }
-  renderFinds();
-}
-function mergedListing(it){ const b = getBikes()[it.id]; if(!b) return it;
-  const rf = b.replyFacts || {};
-  return { ...it, mot: b.mot || it.mot || null, abs: b.abs || rf.abs || it.abs, quote: b.quote || it.quote || null,
-    reg: rf.reg || it.reg || b.reg || b.mot?.reg || null,
-    mileage: rf.mileage ?? it.mileage, writeOff: rf.writeOff || it.writeOff,
-    price: rf.price ?? it.price, advertPrice: rf.price ? it.price : undefined,
-    extras: rf.extras ? [...(it.extras||[]), ...rf.extras.filter(k=>!(it.extras||[]).some(e=>e.key===k)).map(k=>({key:k,label:k==='tyres'?'New tyres':k}))] : it.extras,
-    replyReview: b.replyReview || null, replies: b.replies || [] }; }
-// ---------- seller replies ----------
-const VERDICT_COL = { good:'var(--green)', caution:'var(--amber)', walk:'var(--red)', sold:'var(--mute)' };
-function analyseConversation(id, listing){
-  const b = getBikes()[id] || {}, replies = b.replies || [];
-  if(!replies.length){ setBike(id, { replyFacts:null, replyReview:null }); return null; }
-  const base = { ...listing, mileage: listing.mileage, abs: listing.abs, seller: listing.seller };
-  const r = A.analyseReply(replies.map(x=>x.text).join('\n'), base);
-  setBike(id, { replyFacts: r.facts, replyReview: { verdict:r.verdict, verdictText:r.verdictText, scoreAdj:r.scoreAdj }, listing: b.listing || listing });
-  return r;
-}
-function repliesCard(l){
-  const b = getBikes()[l.id] || {}, replies = b.replies || [];
-  const r = replies.length ? A.analyseReply(replies.map(x=>x.text).join('\n'), l) : null;
-  const li = (arr, ic, colr) => arr.map(x=>`<li><span class="ic" style="background:${colr}">${ic}</span><div class="t" style="font-weight:500">${esc(x)}</div><span></span></li>`).join('');
-  return `<div class="card" id="repliesCard"><h2>Seller replies</h2>
-    <p class="small mute" style="margin-top:0">Paste what the seller sends back. MotoScout pulls out the facts, flags anything worrying, updates the scores and drafts your next message.</p>
-    ${replies.map((x,i)=>`<div class="td" style="grid-template-columns:1fr auto;margin-bottom:6px"><div><div class="small mute">${new Date(x.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div><div class="small" style="white-space:pre-wrap">${esc(x.text)}</div></div><button class="btn" style="padding:6px 10px" data-delreply="${i}" title="Remove">✕</button></div>`).join('')}
-    <textarea id="replyText" rows="4" style="width:100%;box-sizing:border-box" placeholder="Paste the seller's reply here"></textarea>
-    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn pri" data-addreply>Analyse reply</button></div>
-    ${r ? `<div class="banner" style="margin:12px 0 0;border-color:${VERDICT_COL[r.verdict]};background:transparent"><b style="color:${VERDICT_COL[r.verdict]}">${esc(r.verdictText)}</b>${r.scoreAdj?` <span class="small mute">(${r.scoreAdj>0?'+':''}${r.scoreAdj} to the deal score)</span>`:''}</div>
-      ${r.facts.sold?`<button class="btn wide" style="margin-top:8px" data-act="sold">Mark as sold / gone</button>`:''}
-      ${r.red.length?`<h3>Red flags</h3><ul class="list">${li(r.red,'✕','var(--red)')}</ul>`:''}
-      ${r.warn.length?`<h3>Things to check</h3><ul class="list">${li(r.warn,'!','var(--amber)')}</ul>`:''}
-      ${r.good.length?`<h3>Good signs</h3><ul class="list">${li(r.good,'✓','var(--green)')}</ul>`:''}
-      ${Object.keys(r.facts).filter(k=>['reg','abs','mileage','writeOff','price'].includes(k)).length?`<p class="small mute">Updated on this bike: ${[r.facts.reg&&'reg '+r.facts.reg, r.facts.abs&&'ABS '+r.facts.abs, r.facts.mileage&&A.fmtMiles(r.facts.mileage), r.facts.writeOff&&'Cat '+r.facts.writeOff, r.facts.price&&'price £'+r.facts.price.toLocaleString('en-GB')+' (their offer)'].filter(Boolean).join(' · ')}</p>`:''}
-      ${r.unanswered.length?`<h3>Not answered yet</h3><ul class="small" style="margin:0;padding-left:18px">${r.unanswered.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:''}
-      ${r.followUp?`<h3>Your next message</h3><textarea id="followUp" rows="6" style="width:100%;box-sizing:border-box">${esc(r.followUp)}</textarea><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn blue" data-copyfollow>Copy message</button>${l.url?`<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">Open advert to send</a>`:''}</div>`:''}` : ''}
-  </div>`;
-}
-function renderFinds(){
-  const B = $('#findsBanner'), L = $('#finds');
-  const scanned = FINDS?.items||[];
-  const scannedIds = new Set(scanned.map(it=>it.id));
-  const localAutoTrader = Object.entries(getBikes()).filter(([id,b]) => b.listing && b.listing.source==='autotrader' && !scannedIds.has(id)).map(([,b])=>b.listing);
-  if(!FINDS && !localAutoTrader.length){ B.innerHTML = `<div class="banner">No scan results yet. You can still add an Auto Trader advert manually from the Check tab. Configure eBay or marketplace scanning under <b>Your wants</b>.</div>`; L.innerHTML=''; return; }
-  const srcChip = x => `<span class="chip ${x.state==='ok'?'g':x.state==='paused'?'a':x.state==='error'?'r':''}" title="${esc(x.text)}"><b>${esc(x.name)}</b>&nbsp;${esc(x.text)}</span>`;
-  const usage = FINDS?.apifyUsage ? `<div class="small mute" style="margin-top:6px">Apify allowance: $${Number(FINDS.apifyUsage.used).toFixed(2)} of $${FINDS.apifyUsage.limit} used this month · resets ${new Date(FINDS.apifyUsage.resetAt).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</div>` : '';
-  B.innerHTML = !FINDS ? `<div class="banner">Showing adverts you added manually on this device. Automated scan results will appear here when configured.</div>`
-    : FINDS.status==='needs-keys' ? `<div class="banner warn">${esc(FINDS.message)}</div>`
-    : `<div class="card" style="padding:10px 12px"><div class="small mute" style="margin-bottom:6px">Last scan ${new Date(FINDS.lastAttempt||FINDS.updated).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})} · ${FINDS.items.length} bikes · <a href="#" id="reload">refresh</a></div>
-        ${FINDS.sources?.length ? `<div class="chips">${FINDS.sources.map(srcChip).join('')}</div>${usage}` : ''}
-        <details style="margin-top:6px;border:0;padding:0"><summary class="small">Technical details</summary><div class="small mute" style="white-space:pre-wrap">${esc((FINDS.message||'').slice(0,800))}</div></details></div>`;
-  $('#reload')?.addEventListener('click', e=>{e.preventDefault(); loadFinds(true);});
-  const BK = getBikes();
-  const soldList = [...scanned, ...localAutoTrader].filter(it => BK[it.id]?.status==='sold');
-  let items = [...scanned, ...localAutoTrader].filter(it => BK[it.id]?.status!=='sold').map(it=>{ const l = mergedListing(it); const rv = l.mot ? A.reviewMot(l.mot) : null; return { l, rv, sc: A.scoreListing(l, rv, REQ) }; });
-  const q = ($('#findSearch')?.value||'').trim().toLowerCase();
-  if(q) items = items.filter(({l}) => [l.title,l.modelKey,l.sellerName,l.seller,l.location,l.outcode,l.reg,l.sourceName,l.source].some(v=>String(v||'').toLowerCase().includes(q)));
-  const source = $('#fSource')?.value || 'all';
-  if(source!=='all') items = items.filter(({l}) => String(l.source||l.sourceName||'').toLowerCase().includes(source));
-  if($('#fBudget').checked) items = items.filter(x=>x.l.price==null || x.l.price <= Math.min(REQ.budget, 2500));
-  if($('#fAbs').checked) items = items.filter(x=>x.l.abs==='yes');
-  items = items.filter(x => x.l.distance == null || x.l.distance <= 100);
-  const k = $('#sort').value;
-  items.sort((a,b)=> k==='fit'? b.sc.fit.score-a.sc.fit.score : k==='deal'? b.sc.deal.score-a.sc.deal.score : k==='price'? (a.l.price||1e9)-(b.l.price||1e9) : k==='distance'? (a.l.distance??1e9)-(b.l.distance??1e9) : k==='new'? Date.parse(b.l.listed||b.l.firstSeen||0)-Date.parse(a.l.listed||a.l.firstSeen||0) : b.sc.score-a.sc.score);
-  L.innerHTML = items.length ? items.map(({l,sc},i)=>`<button type="button" class="card listing" data-i="${i}" aria-label="View ${esc(l.title)}">
-      ${l.image?`<img src="${esc(l.image)}" alt="" loading="lazy">`:'<div style="background:var(--s2);border-radius:10px"></div>'}
-      <div><div class="ti">${esc(l.title)}</div>
-        <div class="meta"><b style="color:var(--ink)">${esc(l.sourceName||'eBay')}</b> · ${l.price!=null?'£'+l.price.toLocaleString('en-GB'):'Price not stated'}${l.priceKind==='auction'?' (bid)':''}${sc.fit.modCost?` <span style="color:var(--amber)">+ £${sc.fit.modCost} mods</span>`:''} · ${l.year||'?'} · ${l.mileage?A.fmtMiles(l.mileage):'? mi'} · ${l.distance!=null?l.distance+' mi away':(esc(l.location||'Location unknown')+' · distance unknown')}</div>
-        <div class="minis"><span class="mini" style="color:${col(sc.score)}">${sc.score} ${sc.verdict}</span><span class="mini">Fit ${sc.fit.score}</span><span class="mini">Deal ${sc.deal.score}</span>
-          ${l.abs==='yes'?'<span class="chip g">ABS stated</span>':l.abs==='no'?'<span class="chip r">No ABS</span>':l.abs==='likely'?'<span class="chip a">ABS likely – check</span>':'<span class="chip a">ABS unknown – ask</span>'}
-          ${l.replyReview?`<span class="chip ${l.replyReview.verdict==='good'?'g':l.replyReview.verdict==='walk'?'r':'a'}">💬 ${esc(l.replyReview.verdict==='good'?'Reply: good':l.replyReview.verdict==='walk'?'Reply: red flags':l.replyReview.verdict==='sold'?'Reply: sold':'Reply: check')}</span>`:''}
-          ${l.mot?'<span class="chip g">MOT ✓</span>':l.reg?'<span class="chip a">Reg found</span>':''}${l.writeOff?`<span class="chip r">Cat ${l.writeOff}</span>`:''}</div></div></div></button>`).join('')
-    : `<div class="card mute">Nothing matches right now. Try untoggling the filters.</div>`;
-  if(soldList.length) L.innerHTML += `<details class="card"><summary>Sold / no longer available (${soldList.length})</summary>${soldList.map(it=>`<div class="toggle"><span class="small">${esc(it.title)} <span class="mute">· ${esc(it.sourceName||'eBay')}${it.price!=null?' · £'+it.price.toLocaleString('en-GB'):''}</span></span><button class="btn" data-unsold="${esc(it.id)}">Undo</button></div>`).join('')}</details>`;
-  L.onclick = e => {
-    const u = e.target.closest('[data-unsold]'); if(u){ setBike(u.dataset.unsold, { status:null, soldAt:null }); toast('Back in your results'); renderFinds(); return; }
-    const c = e.target.closest('.listing'); if(c) openSheet(items[+c.dataset.i].l); };
-}
-['#sort','#fBudget','#fAbs','#fSource'].forEach(s=>$(s).onchange = renderFinds);
-$('#findSearch').oninput = renderFinds;
-
-function sellerMessageDraft(l){
-  const price = l.price!=null ? ` at £${l.price.toLocaleString('en-GB')}` : '';
-  const mileage = l.mileage ? ` with ${A.fmtMiles(l.mileage)} on the clock` : '';
-  const questions = [];
-  if(l.abs==='unknown') questions.push('Can you confirm whether this exact bike has ABS?');
-  else if(l.abs==='likely') questions.push('The model/year may have ABS fitted. Can you confirm it is fitted and the ABS warning light goes out?');
-  else if(l.abs==='yes') questions.push('Can you confirm the ABS works correctly and the warning light goes out?');
-  questions.push('Is there any outstanding mechanical work, damage or known faults?');
-  questions.push('Is there service history, and when was the last service?');
-  questions.push('How much MOT is remaining, and are there any advisories I should know about?');
-  if(!l.reg) questions.push('Could you provide the registration so I can check the MOT history?');
-  questions.push('Are you happy for me to view it and, subject to insurance, take a short test ride?');
-  return `Hi, I’m interested in your ${l.title}${price}${mileage}. Is it still available?\n\n${questions.map((q,i)=>`${i+1}. ${q}`).join('\n')}\n\nThanks.`;
-}
-function openSheet(l){
-  const s = document.createElement('div'); s.className='sheet';
-  s.innerHTML = `<div class="bk"><button class="btn" data-x>‹ Back</button><b style="flex:1" class="small">${esc(l.sellerName||'')}</b></div>
-    <div style="max-width:760px;margin:0 auto;padding:12px 14px">
-      ${l.images?.length?`<div class="gallery">${l.images.map(u=>`<img src="${esc(u)}" loading="lazy" alt="">`).join('')}</div>`:''}
-      ${l.alsoOn?.length?`<div class="small mute" style="margin-bottom:8px">Also listed on ${l.alsoOn.map(a=>`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.source)}</a>`).join(', ')}</div>`:''}
-      ${l.reg?`<div class="small mute" style="margin-bottom:8px">Reg ${esc(l.reg)} found in the ${esc(l.regSource||'')}</div>`:'<div class="small mute" style="margin-bottom:8px">No reg found – ask the seller for it</div>'}
-      ${!l.mot?`<button class="btn blue wide" style="margin-bottom:12px" data-attach>Add MOT history PDF for this bike</button>`:''}
-      <div class="card"><h2>Message seller</h2><p class="small mute">Draft generated from this advert. Review it, copy it, then open the advert and send it yourself.</p><textarea id="sellerMessage" rows="9" style="width:100%;box-sizing:border-box">${esc(sellerMessageDraft(l))}</textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn blue" data-copy-message>Copy message</button>${l.url?`<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">Open advert to send</a>`:''}</div></div>
-      <div class="rep">${repliesCard(l)}</div>
-      <div class="res">${renderResult(l)}</div>
-      ${l.desc?`<div class="card"><h2>Advert text</h2><p class="small mute" style="white-space:pre-wrap">${esc(l.desc)}</p></div>`:''}
-    </div>`;
-  document.body.append(s); document.body.style.overflow='hidden';
-  s.querySelector('[data-x]').onclick = () => { s.remove(); document.body.style.overflow=''; if(!$('#v-short').hidden) renderShort(); };
-  s.querySelector('[data-copy-message]')?.addEventListener('click', async () => {
-    const box = s.querySelector('#sellerMessage');
-    try { await navigator.clipboard.writeText(box.value); toast('Message copied. Open the advert to send it.'); }
-    catch { box.focus(); box.select(); toast('Message selected. Copy it, then open the advert to send it.'); }
-  });
-  s.querySelector('[data-attach]')?.addEventListener('click', () => { s.remove(); document.body.style.overflow=''; attachTo(l); });
-  const rep = s.querySelector('.rep');
-  // the advert as scanned (never the merged view, so nothing links back to itself when saved)
-  const raw = (({ _raw, replyReview, replies, advertPrice, ...rest }) => rest)((FINDS?.items||[]).find(i=>i.id===l.id) || getBikes()[l.id]?.listing || l);
-  const refresh = () => { const fresh = mergedListing(raw); rep.innerHTML = repliesCard(fresh); s.querySelector('.res').innerHTML = renderResult(fresh); bindResult(s.querySelector('.res'), fresh); };
-  rep.addEventListener('click', async e => {
-    if(e.target.closest('[data-addreply]')){ const txt = rep.querySelector('#replyText').value.trim(); if(!txt){ toast('Paste the seller’s reply first'); return; }
-      const b = getBikes()[l.id] || {}; setBike(l.id, { replies: [...(b.replies||[]), { at:new Date().toISOString(), text:txt }], listing: b.listing || raw });
-      const r = analyseConversation(l.id, raw); toast(r ? r.verdictText : 'Saved'); refresh(); if(!$('#v-finds').hidden) renderFinds(); return; }
-    const del = e.target.closest('[data-delreply]'); if(del){ const b = getBikes()[l.id] || {}; const arr = [...(b.replies||[])]; arr.splice(+del.dataset.delreply,1); setBike(l.id, { replies: arr }); analyseConversation(l.id, raw); refresh(); return; }
-    if(e.target.closest('[data-copyfollow]')){ const box = rep.querySelector('#followUp'); try{ await navigator.clipboard.writeText(box.value); toast('Copied – open the advert to send it'); }catch{ box.focus(); box.select(); } return; }
-    if(e.target.closest('[data-act="sold"]')){ setBike(l.id, { status:'sold', soldAt:new Date().toISOString(), listing: raw }); toast('Marked as sold'); s.remove(); document.body.style.overflow=''; if(!$('#v-finds').hidden) renderFinds(); if(!$('#v-short').hidden) renderShort(); }
-  });
-  bindResult(s.querySelector('.res'), l);
-}
-function attachTo(l){
-  show('check'); ATTACH = l.id; MOT = null;
-  $('#reg').value = l.reg || ''; $('#reg').oninput();
-  $('#title').value = l.title; $('#price').value = l.price||''; $('#miles').value = l.mileage||''; $('#abs').value = ['yes','no'].includes(l.abs)?l.abs:'';
-  $('#wo').value = l.writeOff||''; $('#dist').value = l.distance??''; $('#seller').value = l.seller||'private'; $('#link').value = l.url||'';
-  for(const i of document.querySelectorAll('#extrasPick input')) i.checked = (l.extras||[]).some(e=>e.key===i.value);
-  $('#dropT').textContent = 'Tap to choose the MOT history PDF'; $('#dropS').textContent = 'for '+(l.reg||l.title); drop.classList.remove('ok');
-  toast('Now open the gov.uk check, save as PDF and upload');
-}
-
-// ---------- shortlist funnel ----------
-async function ensureFinds(){ if(!FINDS){ try{ const r = await fetch('./data/listings.json?'+Date.now()); FINDS = r.ok ? await r.json() : null; }catch{ FINDS = null; } } return FINDS; }
-function allBikes(){
-  const B = getBikes(), map = new Map();
-  for(const it of (FINDS?.items||[])) map.set(it.id, it);
-  for(const [id,b] of Object.entries(B)) if(b.listing && !map.has(id)) map.set(id, b.listing);
-  return [...map.values()].map(it=>{ const l = mergedListing(it); const rv = l.mot ? A.reviewMot(l.mot) : null; return { l, rv, sc: A.scoreListing(l, rv, REQ), st: B[l.id]?.status || null, fy: A.firstYearCost(l, rv, REQ) }; });
-}
-async function renderShort(){
-  await ensureFinds();
-  const all = allBikes();
-  const rejected = all.filter(x=>x.st==='rejected'), sold = all.filter(x=>x.st==='sold'), live = all.filter(x=>x.st!=='rejected' && x.st!=='sold');
-  const eligible = x => !x.sc.fit.dealbreakers.length && x.sc.fit.score >= REQ.minFit && x.l.price!=null && x.l.price<=Math.min(REQ.budget,2500) && (!REQ.absRequired || x.l.abs!=='no') && !x.l.writeOff;
-  const kept = live.filter(x=>x.st==='kept' && eligible(x));
-  const auto = live.filter(x=>x.st!=='kept' && eligible(x)).sort((a,b)=>b.sc.score-a.sc.score).slice(0, Math.max(0, REQ.picks - kept.length));
-  const picks = [...kept, ...auto];
-  const done = x => x.l.mot && x.l.quote;
-  const need = picks.filter(x=>!done(x)).sort((a,b)=>b.sc.score-a.sc.score);
-  const ready = picks.filter(done).sort((a,b)=>b.sc.score-a.sc.score);
-  const considered = live.length;
-  let h = `<div class="card"><h2>Your shortlist</h2>
-    <p class="small mute" style="margin:0">Picked automatically: the top ${REQ.picks} of <b style="color:var(--ink)">${considered}</b> bikes that fit at least ${REQ.minFit}/100, are within £2,500 and are not known to be non-ABS. Unknown or likely ABS stays in as a potential match and must be verified before purchase. Add MOT history and an insurance quote for each one to complete the ranking.</p>
-    <div class="chips" style="margin-top:10px"><span class="chip a">${need.length} need info</span><span class="chip g">${ready.length} ready</span>${rejected.length?`<span class="chip">${rejected.length} ruled out</span>`:''}${sold.length?`<span class="chip">${sold.length} sold</span>`:''}</div></div>`;
-  if(!picks.length) h += `<div class="card mute">Nothing to pick yet. Check a bike on the <b>Check</b> tab and tap <b>＋ Shortlist</b>, or wait for the eBay scan. You can lower the minimum fit under <b>Your wants</b>.</div>`;
-
-  if(ready.length){
-    h += `<div class="sec">Final ranking</div><div class="card" style="overflow-x:auto"><table class="cmp">`;
-    const cell = fn => ready.map(r=>`<td>${fn(r)}</td>`).join('');
-    h += `<tr><th></th>${cell((r,i)=>`<b>${esc(r.l.title)}</b>`)}</tr>
-      <tr><th>Rank</th>${ready.map((r,i)=>`<td><b class="num" style="font-size:22px;color:${i===0?'var(--vis)':'var(--ink)'}">#${i+1}</b></td>`).join('')}</tr>
-      <tr><th>Overall</th>${cell(r=>`<b class="num" style="font-size:20px;color:${col(r.sc.score)}">${r.sc.score}</b> ${r.sc.verdict}`)}</tr>
-      <tr><th>Fits you</th>${cell(r=>r.sc.fit.score)}</tr>
-      <tr><th>Deal</th>${cell(r=>r.sc.deal.score)}</tr>
-      <tr><th>First-year cost</th>${cell(r=>`<b>£${r.fy.total.toLocaleString('en-GB')}</b>`)}</tr>
-      <tr><th>Price</th>${cell(r=>'£'+(r.l.price||0).toLocaleString('en-GB'))}</tr>
-      <tr><th>Insurance</th>${cell(r=>`£${Math.round(r.l.quote).toLocaleString('en-GB')}/yr`)}</tr>
-      <tr><th>Year · miles</th>${cell(r=>`${r.l.year||'?'} · ${A.fmtMiles(r.l.mileage??r.rv?.stats?.lastMiles)}`)}</tr>
-      <tr><th>MOT flags</th>${cell(r=>r.rv.checks.filter(c=>c.level==='bad'||c.level==='warn').map(c=>esc(c.title)).join('<br>')||'<span style="color:var(--green)">Clean</span>')}</tr>
-      <tr><th></th>${cell(r=>`<div class="acts" style="margin:0"><button class="btn" data-open="${esc(r.l.id)}">View</button><button class="btn" data-rej="${esc(r.l.id)}" title="Not for me">✕</button><button class="btn" data-sold="${esc(r.l.id)}">Sold</button></div>`)}</tr>`;
-    h += `</table></div>`;
-  }
-
-  if(need.length){
-    h += `<div class="sec">Needs your info</div>`;
-    for(const {l,sc,st} of need){
-      const id = esc(l.id);
-      h += `<div class="card" data-id="${id}">
-        <div class="listing" style="padding:0" data-open="${id}">
-          ${l.image?`<img src="${esc(l.image)}" alt="" loading="lazy">`:'<div style="background:var(--s2);border-radius:10px;min-height:80px"></div>'}
-          <div><div class="ti">${st==='kept'?'📌 ':''}${esc(l.title)}</div>
-            <div class="meta">${l.price?'£'+l.price.toLocaleString('en-GB'):'£?'} · ${l.year||'?'} · ${l.mileage?A.fmtMiles(l.mileage):'? mi'}${l.distance!=null?' · '+l.distance+' mi away':''}</div>
-            <div class="minis"><span class="mini" style="color:${col(sc.score)}">${sc.score} ${sc.verdict}</span><span class="mini">Fit ${sc.fit.score}</span><span class="mini">Deal ${sc.deal.score}</span></div></div></div>
-        <div class="todo">
-          <div class="td ${l.mot?'ok':''}"><b>${l.mot?'✓':'1'}</b><div><div class="t">MOT history</div>
-            ${l.mot ? `<div class="small mute">${l.mot.tests.length} tests read${l.mot.reg?' for '+esc(l.mot.reg):''}</div>`
-              : `<div class="ctl">${l.reg ? `<a class="btn blue" href="${govUrl(l.reg)}" target="_blank" rel="noopener">gov.uk: ${esc(l.reg)}</a>` : `<input data-reg="${id}" placeholder="Reg" autocapitalize="characters">`}<label class="btn pri">Upload PDF<input type="file" accept="application/pdf,.pdf" hidden data-mot="${id}"></label></div>`}</div></div>
-          <div class="td ${l.quote?'ok':''}"><b>${l.quote?'✓':'2'}</b><div><div class="t">Insurance quote</div>
-            <div class="ctl"><input data-quote="${id}" inputmode="numeric" placeholder="£ per year" value="${l.quote||''}"><button class="btn" data-savequote="${id}">${l.quote?'Update':'Save'}</button></div></div></div>
-          ${l.abs!=='yes'?`<div class="td"><b>?</b><div><div class="t">ABS ${l.abs==='likely'?'(probably – confirm)':'not confirmed'}</div><div class="ctl"><button class="btn" data-abs="${id}" data-v="yes">Has ABS</button><button class="btn" data-abs="${id}" data-v="no">No ABS</button></div></div></div>`:''}
-        </div>
-        <div class="acts">${st==='kept'?`<button class="btn" data-unpin="${id}">Unpin</button>`:`<button class="btn" data-pin="${id}">📌 Pin</button>`}<button class="btn" data-rej="${id}">✕ Not for me</button><button class="btn" data-sold="${id}">Sold / gone</button><button class="btn" data-open="${id}">Full report</button></div>
-      </div>`;
-    }
-  }
-  if(sold.length) h += `<details class="card"><summary>Sold / no longer available (${sold.length})</summary>${sold.map(({l})=>`<div class="toggle"><span class="small">${esc(l.title)}</span><button class="btn" data-restore="${esc(l.id)}">Undo</button></div>`).join('')}</details>`;
-  if(rejected.length) h += `<details class="card"><summary>Ruled out (${rejected.length})</summary>${rejected.map(({l})=>`<div class="toggle"><span class="small">${esc(l.title)}</span><button class="btn" data-restore="${esc(l.id)}">Restore</button></div>`).join('')}</details>`;
-  $('#short').innerHTML = h;
-  const find = id => all.find(x=>x.l.id===id);
-  const S = $('#short');
-  S.onclick = e => {
-    const t = e.target.closest('[data-open],[data-rej],[data-sold],[data-pin],[data-unpin],[data-restore],[data-savequote],[data-abs]'); if(!t || t.tagName==='INPUT') return;
-    const d = t.dataset, x = find(d.open||d.rej||d.sold||d.pin||d.unpin||d.restore||d.savequote||d.abs);
-    if(d.open){ if(e.target.closest('label,input,button:not([data-open]),a')) return; openSheet(x.l); return; }
-    if(d.rej){ setBike(d.rej, { status:'rejected', listing: x.l }); toast('Ruled out – next best moves up'); }
-    if(d.sold){ setBike(d.sold, { status:'sold', soldAt:new Date().toISOString(), listing: x.l }); toast('Marked as sold – next best moves up'); }
-    if(d.pin){ setBike(d.pin, { status:'kept', listing: x.l }); toast('Pinned'); }
-    if(d.unpin){ setBike(d.unpin, { status:null }); }
-    if(d.restore){ setBike(d.restore, { status:null, soldAt:null }); }
-    if(d.savequote){ const v = num(S.querySelector(`[data-quote="${CSS.escape(d.savequote)}"]`).value); if(!v){ toast('Type the yearly price'); return; } setBike(d.savequote, { quote: v < 150 ? v*12 : v, listing: x.l }); toast(v<150?`Saved as £${v*12}/yr (monthly × 12)`:'Quote saved'); }
-    if(d.abs){ setBike(d.abs, { abs: d.v, listing: x.l }); }
-    renderShort();
-  };
-  S.onchange = async e => {
-    const f = e.target.closest('[data-mot]'), r = e.target.closest('[data-reg]');
-    if(r){ const reg = r.value.toUpperCase().replace(/[^A-Z0-9]/g,''); if(reg.length>=4){ setBike(r.dataset.reg, { reg, listing: find(r.dataset.reg).l }); renderShort(); } return; }
-    if(f && f.files[0]){ const id = f.dataset.mot, x = find(id); toast('Reading PDF…');
-      try{ const m = A.parseMotText(await pdfText(f.files[0]));
-        if(!m.tests.length){ toast('No MOT tests found in that PDF'); return; }
-        if(x.l.reg && m.reg && m.reg !== x.l.reg) toast(`Careful: PDF is for ${m.reg}, advert shows ${x.l.reg}`);
-        else toast(`✓ ${m.tests.length} MOT tests added`);
-        setBike(id, { mot: m, reg: x.l.reg || m.reg, listing: x.l }); renderShort();
-      }catch(err){ toast('Couldn\'t read that PDF'); } }
-  };
-}
-
-// ---------- alert set-up guide (built from your wants) ----------
-const SEARCH = {
-  vstrom650:  { make:'Suzuki', model:'V-Strom 650 (DL650)', kw:'v-strom 650 abs', from:2007 },
-  versys650:  { make:'Kawasaki', model:'Versys 650', kw:'versys 650', from:2010 },
-  deauville:  { make:'Honda', model:'NT700V Deauville', kw:'deauville 700 abs', from:2006 },
-  ncx:        { make:'Honda', model:'NC700X / NC750X', kw:'nc700x OR nc750x', from:2012 },
-  bmwfgs:     { make:'BMW', model:'F 650 GS / F 700 GS', kw:'f650gs twin OR f700gs', from:2008 },
-  transalp700:{ make:'Honda', model:'XL700V Transalp', kw:'transalp 700 abs', from:2008 },
-  cbf1000:    { make:'Honda', model:'CBF1000', kw:'cbf1000 abs', from:2006 },
-  tracer700:  { make:'Yamaha', model:'Tracer 700', kw:'tracer 700', from:2016 },
-  cfmoto800:  { make:'CFMoto', model:'800MT', kw:'cfmoto 800mt', from:2021 },
-  er6:        { make:'Kawasaki', model:'ER-6n / ER-6f', kw:'er6 abs', from:2009 },
-  cb500x:     { make:'Honda', model:'CB500X', kw:'cb500x', from:2013 },
-  sv650:      { make:'Suzuki', model:'SV650', kw:'sv650 abs', from:2007 },
+$('#short').onclick = e => {
+  const t = e.target.closest('[data-open],[data-set],[data-view]'); if (!t) return; if (t.dataset.view) return show(t.dataset.view); if (t.dataset.open) return openSheet(t.dataset.open, t.dataset.tab);
+  const id = t.dataset.set, to = t.dataset.to || null; setBike(id, { status: to, soldAt: null, listing: bikes()[id]?.listing || snapshot(rawOf(id)) }); toast(to === 'kept' ? 'Kept' : to === 'rejected' ? 'Ruled out, so the next best moves up' : 'Done'); render();
 };
-function alertSearches(){
-  // models that fit you well and can realistically be found near your budget
-  return A.MODELS.filter(m=>m.fit>=7 && SEARCH[m.key]).map(m=>{
-    const band = m.prices.find(([a,b,lo])=>lo <= REQ.budget*1.1);
-    return band ? { ...SEARCH[m.key], name:m.name, fit:m.fit, from: Math.max(SEARCH[m.key].from, band[0]) } : null;
-  }).filter(Boolean).sort((a,b)=>b.fit-a.fit);
-}
-function renderAlertsGuide(){
-  const S = alertSearches(), maxP = REQ.budget, minP = 800, email = store.get('alertsEmail','');
-  const rows = S.map(x=>`<tr><td><b>${esc(x.make)}</b> ${esc(x.model)}</td><td>${x.from}+</td><td><button class="btn" style="padding:5px 9px;font-size:12px" data-copy="${esc(x.kw)}">Copy “${esc(x.kw)}”</button></td></tr>`).join('');
-  $('#alertsGuide').innerHTML = `<h2>Set up scanning</h2>
-    <h3>1 · Automatic sweep: Gumtree and Facebook (Apify)</h3>
-    <p class="small mute" style="margin:0 0 6px">The scanner can search Gumtree and Facebook Marketplace for the models below when your Apify account has available free usage. Auto Trader is not part of the automated sweep; use the manual importer on the Check tab.</p>
-    <ol class="small" style="padding-left:18px;margin:0">
-      <li>Go to <b>apify.com</b> › <b>Sign up</b> › <b>Continue with GitHub</b> (free, no card).</li>
-      <li>In Apify: <b>Settings › API &amp; Integrations</b> › copy your <b>Personal API token</b>.</li>
-      <li>GitHub › <b>Motorbike-mod2</b> › Settings › Secrets and variables › Actions › <b>New repository secret</b>: name <b>APIFY_TOKEN</b>, paste the token.</li>
-      <li>Done. The first sweep runs on the next scan (or Actions › MotoScout scan › <b>Run workflow</b>).</li>
-    </ol>
-    <h3>2 · Email alerts (backup, and the only way to get MCN)</h3>
-    <p class="small mute" style="margin-top:0">The scanner also reads alert emails sent to a spare Gmail every 3 hours, and pulls out every bike. Optional, but it catches anything the sweep misses.</p>
-    <label>Your alerts Gmail (so these steps can show it)</label><input id="alertsEmail" placeholder="e.g. billy.bikealerts@gmail.com" value="${esc(email)}">
-    <h3>The searches to save, on every site</h3>
-    <p class="small mute" style="margin:0 0 6px">One saved search per bike. These are the models that fit you and can be found for about £${maxP.toLocaleString('en-GB')}, best first:</p>
-    <table class="cmp"><tr><th>Make / model</th><th>Year</th><th>Keywords</th></tr>${rows}</table>
-    <h3>Filters for every search</h3>
-    <ul class="list small">
-      <li><span class="ic" style="background:var(--vis)">£</span><div><b>Price:</b> £${minP} to £${maxP.toLocaleString('en-GB')}</div><span></span></li>
-      <li><span class="ic" style="background:var(--vis)">📍</span><div><b>Location:</b> postcode <b>CO5 0</b> (Tiptree), within <b>100 miles</b></div><span></span></li>
-      <li><span class="ic" style="background:var(--vis)">📅</span><div><b>Year:</b> from the year in the table (ABS models)</div><span></span></li>
-      <li><span class="ic" style="background:var(--vis)">⏲</span><div><b>Mileage:</b> up to 40,000</div><span></span></li>
-      <li><span class="ic" style="background:var(--vis)">✉</span><div><b>Alerts:</b> email, as often as allowed (instant or daily), sent to <b>${esc(email||'your alerts Gmail')}</b></div><span></span></li>
-    </ul>
-    <details><summary>AutoTrader (bikes)</summary><ol class="small" style="padding-left:18px">
-      <li>Sign in to autotrader.co.uk with ${esc(email||'the alerts Gmail')}.</li>
-      <li>Tap <b>Bikes</b>, enter postcode <b>CO5 0</b>, distance <b>100 miles</b>.</li>
-      <li>Pick the <b>Make</b> and <b>Model</b> from the table, then set price <b>£${minP}–£${maxP.toLocaleString('en-GB')}</b>, year <b>from</b> the table, mileage <b>up to 40,000</b>.</li>
-      <li>Tap <b>Save search</b> and turn on <b>email alerts</b>. Repeat for each model.</li></ol></details>
-    <details><summary>Gumtree</summary><ol class="small" style="padding-left:18px">
-      <li>Sign in to gumtree.com with ${esc(email||'the alerts Gmail')}.</li>
-      <li>Category <b>Motors › Motorbikes &amp; Scooters</b>, location <b>Tiptree</b>, distance <b>100 miles</b> (or the widest offered).</li>
-      <li>Search with the <b>keywords</b> from the table (copy button), set max price <b>£${maxP.toLocaleString('en-GB')}</b>.</li>
-      <li>Tap <b>Save search / Get alerts</b> and choose <b>email</b>. Repeat for each model.</li></ol></details>
-    <details><summary>MCN Bikes For Sale</summary><ol class="small" style="padding-left:18px">
-      <li>Go to motorcyclenews.com › <b>Bikes for sale</b> and sign in with ${esc(email||'the alerts Gmail')}.</li>
-      <li>Choose make and model, postcode <b>CO5 0</b>, max price <b>£${maxP.toLocaleString('en-GB')}</b>, year from the table.</li>
-      <li>If an <b>email alert / save search</b> option is shown, turn it on. If not, skip MCN – AutoTrader and Gumtree cover most of the same bikes.</li></ol></details>
-    <details><summary>Facebook Marketplace</summary><ol class="small" style="padding-left:18px">
-      <li>Facebook mainly sends Marketplace alerts as app notifications, not emails, so most won't reach the scanner.</li>
-      <li>Still worth doing: search the keywords, set location <b>Tiptree, 60 miles</b> and max price, then tap <b>Notify me</b> / follow the search.</li>
-      <li>When one pops up, use the <b>Check</b> tab (reg → MOT PDF), then <b>＋ Shortlist</b>.</li></ol></details>
-    <details><summary>Make the spare Gmail and connect it (once)</summary><ol class="small" style="padding-left:18px">
-      <li>Create a new Gmail, e.g. <i>yourname.bikealerts@gmail.com</i>.</li>
-      <li>Turn on <b>2-Step Verification</b>: myaccount.google.com › Security.</li>
-      <li>Create an <b>app password</b>: myaccount.google.com/apppasswords › name it “MotoScout” › copy the 16-letter code.</li>
-      <li>In GitHub › your <b>Motorbike-mod2</b> repo › Settings › Secrets and variables › Actions, add <b>ALERTS_EMAIL</b> (the Gmail address) and <b>ALERTS_APP_PASSWORD</b> (the 16-letter code).</li>
-      <li>Optional: if alerts go to your normal email, add a filter there that forwards anything from AutoTrader, Gumtree or MCN to the alerts Gmail.</li></ol></details>`;
-  $('#alertsEmail').onchange = e => { store.set('alertsEmail', e.target.value.trim()); renderAlertsGuide(); };
-  $('#alertsGuide').onclick = async e => { const b = e.target.closest('[data-copy]'); if(!b) return; try{ await navigator.clipboard.writeText(b.dataset.copy); toast('Copied'); }catch{ prompt('Copy', b.dataset.copy); } };
-}
 
-// ---------- wants ----------
-function renderWants(){
-  renderAlertsGuide();
-  const set = () => { $('#budgetV').textContent = '£'+REQ.budget.toLocaleString('en-GB'); $('#ccV').textContent = REQ.preferCc+'cc'; $('#insV').textContent = REQ.maxInsGroup; $('#insMV').textContent = '£'+REQ.insMonthly; $('#picksV').textContent = REQ.picks; $('#minFitV').textContent = REQ.minFit; };
-  $('#rBudget').value = REQ.budget; $('#rCc').value = REQ.preferCc; $('#rIns').value = REQ.maxInsGroup; $('#rAbs').checked = REQ.absRequired; if($('#rRisers')) $('#rRisers').checked = REQ.allowRisers !== false; if($('#rLeg')) $('#rLeg').checked = REQ.allowLegroom !== false; $('#rInsM').value = REQ.insMonthly; $('#rPicks').value = REQ.picks; $('#rMinFit').value = REQ.minFit; set();
-  const save = () => { REQ = { ...REQ, budget:Math.min(+$('#rBudget').value,2500), preferCc:+$('#rCc').value, maxInsGroup:+$('#rIns').value, absRequired:$('#rAbs').checked, allowRisers:$('#rRisers')?.checked !== false, allowLegroom:$('#rLeg')?.checked !== false, insMonthly:+$('#rInsM').value, picks:+$('#rPicks').value, minFit:+$('#rMinFit').value }; store.set('req', REQ); set(); renderAlertsGuide(); };
-  ['#rBudget','#rCc','#rIns','#rAbs','#rRisers','#rLeg','#rInsM','#rPicks','#rMinFit'].forEach(s=>$(s).oninput = save);
-  fetch('./data/listings.json?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
-    $('#scanStatus').innerHTML = !j ? 'Not set up yet – the scanner hasn\'t run.' : j.status==='needs-keys' ? `<span style="color:var(--amber)">${esc(j.message)}</span>` :
-      `✓ Last scan ${new Date(j.updated).toLocaleString('en-GB')} · ${j.items.length} bikes · MOT API ${j.motApi?'on':'off (upload PDFs instead)'}`;
-  });
-}
+// ---------- Your wants ----------
+const SLIDERS = [['rBudget', 'budget', 'budgetV', gbp], ['rCc', 'preferCc', 'ccV', v => `${v}cc`], ['rIns', 'maxInsGroup', 'insV', String], ['rInsM', 'insMonthly', 'insMV', gbp], ['rPicks', 'picks', 'picksV', String], ['rMinFit', 'minFit', 'minFitV', String]], SWITCHES = [['rAbs', 'absRequired'], ['rRisers', 'allowRisers'], ['rLeg', 'allowLegroom']];
+function syncWants() { for (const [i, k, o, f] of SLIDERS) { $('#' + i).value = REQ[k]; $('#' + o).textContent = f(REQ[k]); } for (const [i, k] of SWITCHES) $('#' + i).checked = REQ[k] !== false; }
+function saveWants() { for (const [i, k, o, f] of SLIDERS) { REQ[k] = +$('#' + i).value; $('#' + o).textContent = f(REQ[k]); } for (const [i, k] of SWITCHES) REQ[k] = $('#' + i).checked; REQ.budget = Math.min(REQ.budget, 2500); store.set('req', REQ); store.set('reqAt', Date.now()); CODE = null; codeRun++; clearTimeout(typing); typing = setTimeout(readyCode, 250); }
+for (const [i] of [...SLIDERS, ...SWITCHES]) $('#' + i).oninput = saveWants;
 
-// Load discovery only after saved-bike state and scanner data are initialised.
-loadFinds();
+// the saved searches worth setting up on each site: models that suit you and turn up near your budget
+const SEARCH = { vstrom650: ['V-Strom 650 (DL650)', 'v-strom 650 abs', 2007], versys650: ['Versys 650', 'versys 650', 2010], deauville: ['NT700V Deauville', 'deauville 700 abs', 2006], ncx: ['NC700X or NC750X', 'nc700x', 2012], bmwfgs: ['F 650 GS twin or F 700 GS', 'f650gs twin', 2008], transalp700: ['XL700V Transalp', 'transalp 700 abs', 2008], cbf1000: ['CBF1000', 'cbf1000 abs', 2006], tracer700: ['Tracer 700', 'tracer 700', 2016], cfmoto800: ['800MT', 'cfmoto 800mt', 2021], er6: ['ER-6n or ER-6f', 'er6 abs', 2009], cb500x: ['CB500X', 'cb500x', 2013], sv650: ['SV650', 'sv650 abs', 2007], gsx1250fa: ['GSX1250FA', 'gsx1250fa', 2010] };
+const searches = () => A.MODELS.filter(m => m.fit >= 7 && SEARCH[m.key]).map(m => { const b = m.prices.find(p => p[2] <= REQ.budget * 1.1), s = SEARCH[m.key]; return b && { fit: m.fit, make: m.make, model: s[0], kw: s[1], from: Math.max(s[2], b[0]) }; }).filter(Boolean).sort((a, b) => b.fit - a.fit);
+function renderSources() {
+  const row = (lvl, name, text) => `<li>${ic(lvl)}<span><b>${esc(name)}</b><span class="d">${text}</span></span><span></span></li>`, full = { day: 'numeric', month: 'long' };
+  const seen = (FINDS?.sources || []).filter(x => x.name !== 'Email alerts').map(x => {
+    const n = (x.text.match(/^(\d+)/) || [])[1], back = x.resumes || (x.text.match(/resumes (\d{4}-\d\d-\d\d)/) || [])[1], last = !x.checkedAt ? '' : daysAgo(x.checkedAt) < 1 ? ` Last checked at ${new Date(x.checkedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}.` : ` Last checked ${day(x.checkedAt)}.`;
+    if (x.state === 'ok') return row('g', x.name, `${plural(+n || 0, 'bike')} in range.${last}${x.name === 'eBay' ? ' It’s searched every three hours.' : ''}`);
+    if (x.state === 'paused' && /allowance/.test(x.text)) return row('a', x.name, `${plural(+n || 0, 'saved bike')}.${last} New searches start again${back ? ` on ${day(back, full)}` : ' next month'}, when the free monthly allowance resets.`);
+    return row(x.state === 'off' ? 'n' : 'a', x.name, esc(cap(x.text.replace(/ · /g, ': '))) + '.' + last);
+  }).join('');
+  const mail = (FINDS?.sources || []).find(x => x.name === 'Email alerts'), max = gbp(REQ.budget), at = `https://www.autotrader.co.uk/bike-search?postcode=CO5%200SU&radius=100&price-to=${REQ.budget}&sort=relevance`;
+  $('#sources').innerHTML = `<h2>Where bikes come from</h2><ul class="rows">${seen || row('n', 'Scanner', 'No scan results loaded yet.')}
+      ${row('n', 'Auto Trader and MCN', `Not scanned, because Auto Trader blocks it. <a href="${esc(at)}" target="_blank" rel="noopener noreferrer">Search Auto Trader near you</a>, then paste a good advert into Check.`)}
+      ${mail && mail.state !== 'off' ? row(mail.state === 'ok' ? 'g' : 'a', 'Email alerts', esc(cap(mail.text)) + '.') : ''}
+      ${row(FINDS?.motApi ? 'g' : 'n', 'MOT histories', FINDS?.motApi ? 'Looked up automatically for bikes with a reg.' : 'Add them yourself for now, from the free gov.uk page. Automatic lookups start when the free allowance resets.')}
+      ${row(FINDS?.dvla ? 'g' : 'n', 'DVLA check', FINDS?.dvla ? 'On: year, engine size, colour and MOT date come from DVLA.' : 'Off. A free key confirms the year, engine size, colour and MOT date for every reg.')}</ul>
+    ${FINDS?.dvla ? '' : `<details><summary><span>Turn on the DVLA check (free)</span></summary><ol class="qs small"><li>Fill in <a href="https://register-for-ves.driver-vehicle-licensing.api.gov.uk/" target="_blank" rel="noopener noreferrer">DVLA’s Vehicle Enquiry Service form</a> and choose personal use. They email a key, usually within a few working days.</li><li>On GitHub open Motorbike-mod2, then Settings, Secrets and variables, Actions, New repository secret.</li><li>Name it <b>DVLA_API_KEY</b>, paste the key and save. The next scan uses it.</li></ol></details>`}
+    <details><summary><span>Get Auto Trader and MCN alerts by email (optional)</span></summary>
+      <p class="small soft">Save these searches on each site and send the alerts to a spare Gmail. The scanner reads that inbox every three hours and adds the bikes.</p>
+      <table class="sum small">${searches().map(s => `<tr><td><b>${esc(s.make)}</b> ${esc(s.model)}, ${s.from} or newer</td><td><button class="btn sm" data-kw="${esc(s.kw)}">Copy</button></td></tr>`).join('')}</table>
+      <p class="small soft" style="margin-top:10px">For every search: up to ${max}, within 100 miles of CO5 0, email alerts as often as the site allows.</p>
+      <ol class="qs small"><li>Make a new Gmail just for alerts and turn on 2-Step Verification.</li><li>Create an app password at <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">myaccount.google.com/apppasswords</a>.</li><li>On GitHub, add two repository secrets: <b>ALERTS_EMAIL</b> (the address) and <b>ALERTS_APP_PASSWORD</b> (the 16 letters).</li><li>Sign in to each site with that Gmail and save the searches above.</li></ol></details>`;
+}
+$('#sources').onclick = e => { const b = e.target.closest('[data-kw]'); if (b) copy(b.dataset.kw); };
+
+// ---------- moving to another device ----------
+const pack = () => ({ app: 'motoscout', v: 1, at: Date.now(), req: REQ, reqAt: store.get('reqAt', 0), bikes: bikes() });
+const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); };
+const pipe = async (data, s) => new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(s)).arrayBuffer());
+async function encode(o) { const raw = new TextEncoder().encode(JSON.stringify(o)); return typeof CompressionStream === 'undefined' ? 'MS0:' + b64(raw) : 'MS1:' + b64(await pipe(raw, new CompressionStream('gzip'))); }
+async function decode(t) {
+  t = t.trim(); if (t.startsWith('{')) return JSON.parse(t); const m = t.match(/MS([01]):([A-Za-z0-9+/=\s]+)/); if (!m) throw new Error('not a code');
+  const u8 = Uint8Array.from(atob(m[2].replace(/\s/g, '')), c => c.charCodeAt(0)); return JSON.parse(new TextDecoder().decode(m[1] === '1' ? await pipe(u8, new DecompressionStream('gzip')) : u8));
+}
+// newest change wins for each bike, and nothing you added on either device is lost
+function mergeIn(o) {
+  if (o?.app !== 'motoscout' || !o.bikes || typeof o.bikes !== 'object') throw new Error('not MotoScout data');
+  const mine = bikes(); let n = 0;
+  for (const [id, b] of Object.entries(o.bikes)) { if (!b || typeof b !== 'object' || (b.listing && typeof b.listing.title !== 'string')) continue; const a = mine[id], [old, fresh] = (b.at || 0) >= (a?.at || 0) ? [a, b] : [b, a]; mine[id] = { ...(old || {}), ...Object.fromEntries(Object.entries(fresh || {}).filter(([k, v]) => v != null || k === 'status' || !old)) }; n++; }
+  if (!store.set('bikes', mine)) throw new Error('full');
+  if (o.req && (o.reqAt || 0) >= store.get('reqAt', 0)) { for (const k of Object.keys(A.DEFAULTS)) if (typeof o.req[k] === typeof A.DEFAULTS[k]) REQ[k] = o.req[k]; REQ.budget = Math.min(REQ.budget, 2500); store.set('req', REQ); store.set('reqAt', o.reqAt || Date.now()); syncWants(); }
+  return n;
+}
+const backupSay = t => { $('#backupStatus').textContent = t; };
+async function bringIn(text) { try { const n = mergeIn(await decode(text)); $('#pasteCode').value = ''; backupSay(`Done. ${plural(n, 'bike')} and your wants are now on this device.`); renderSources(); } catch (e) { backupSay(e.message === 'full' ? 'This device is out of storage.' : 'That isn’t a complete MotoScout code. Copy it again on the other device and paste all of it.'); } }
+let CODE = null, codeRun = 0; // made ahead of time, because iPhones only allow copying at the moment of the tap
+const readyCode = async () => { const run = ++codeRun; CODE = null; const c = await encode(pack()).catch(() => null); if (run === codeRun) CODE = c; return c; };
+$('#copyCode').onclick = async () => {
+  const n = Object.keys(bikes()).length, code = CODE || await readyCode();
+  if (await copy(code, 'Transfer code copied')) return backupSay(`Copied ${plural(n, 'bike')} and your wants. Now open MotoScout on the other device, go to Your wants and paste it.`);
+  $('#pasteCode').value = code; $('#pasteCode').select(); backupSay('This device wouldn’t copy it for you, so the code is in the box above. Select all of it, copy it, and paste it on the other device.');
+};
+$('#saveFile').onclick = async () => {
+  const f = new File([JSON.stringify(pack())], `motoscout-backup-${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' });
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+};
+$('#useCode').onclick = () => { const t = $('#pasteCode').value; if (!t.trim()) return backupSay('Paste the code first.'); bringIn(t); };
+$('#loadFile').onchange = async e => { const f = e.target.files[0]; if (f) await bringIn(await f.text()); e.target.value = ''; };
+
+// ---------- app version ----------
+let newer = null;
+async function checkBuild(asked) {
+  const s = $('#updateStatus');
+  try { const r = await fetch(`./build.json?check=${Date.now()}`, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); const b = await r.json(); newer = Number(b.build) > BUILD_NUMBER ? b : null; s.textContent = newer ? `Version ${newer.version} is ready.` : 'That’s the latest.'; $('#checkUpdates').textContent = newer ? 'Update now' : 'Check for updates'; }
+  catch { if (asked) s.textContent = 'Couldn’t check. Try again when you’re online.'; }
+  notice();
+}
+const update = () => { const u = new URL(location.href); u.searchParams.set('update', String(newer.build)); u.hash = ''; location.replace(u.href); };
+$('#checkUpdates').onclick = () => newer ? update() : checkBuild(true);
+function notice() { $('#notice').innerHTML = newer ? '<div class="bar"><span>A newer version is ready.</span><button class="btn sm" data-update>Update</button></div>' : !navigator.onLine ? '<div class="bar off">You’re offline. Showing the last saved list.</div>' : ''; }
+$('#notice').onclick = e => { if (e.target.closest('[data-update]')) update(); };
+addEventListener('online', () => { notice(); reload(); }); addEventListener('offline', notice);
+
+// ---------- moving around ----------
+let VIEW = 'finds';
+function render() { if (VIEW === 'finds') renderFinds(); if (VIEW === 'short') renderShort(); if (VIEW === 'wants') { syncWants(); renderSources(); readyCode(); } const n = Object.values(bikes()).filter(b => b.status === 'kept').length; $('#shortN').hidden = !n; $('#shortN').textContent = n || ''; }
+function show(v) { VIEW = v; for (const b of $$('#tabs button')) b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); for (const s of ['finds', 'check', 'short', 'wants']) $('#v-' + s).hidden = s !== v; render(); scrollTo(0, 0); }
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); };
+document.addEventListener('visibilitychange', async () => { if (document.hidden || Date.now() - loadedAt < 10 * 6e4) return; await load(true); if (!SHEET) render(); checkBuild(); });
+
+// marketplaces delete photos when an advert ends: show a tidy gap, not a broken picture
+document.addEventListener('error', e => { const i = e.target; if (i.tagName !== 'IMG') return; const p = i.closest('.ph'); if (p) { const n = document.createElement('span'); n.className = 'none'; n.textContent = 'No photo'; i.replaceWith(n); } else i.closest('.shots a')?.remove(); }, true);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
+syncFilters(); render(); notice();
+await load(); render(); checkBuild();
+const wanted = decodeURIComponent((location.hash.match(/^#bike=(.+)$/) || [])[1] || ''); // links in phone alerts open the bike
+if (wanted) { history.replaceState(null, '', location.pathname + location.search); if (rawOf(wanted)) openSheet(wanted); else toast('Not in the list. If it’s brand new, tap Refresh in a minute.'); }
 </script>
 </body>
 </html>

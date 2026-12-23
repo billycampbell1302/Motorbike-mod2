@@ -23,5 +23,23 @@ for (const icon of manifest.icons) {
 }
 const build = JSON.parse(readFileSync('finder/build.json', 'utf8'));
 assert.equal(String(build.build), build.version.replaceAll('.', ''), 'Build number must match the displayed version');
-assert.match(html, new RegExp(build.version.replaceAll('.', '\\.')));
+assert.match(html, new RegExp(`const BUILD_VERSION = '${build.version.replaceAll('.', '\\.')}'`), 'The app must carry the same version as build.json');
+
+// Offline support: this file was once published empty, which quietly switched offline use off
+const worker = readFileSync('sw.js', 'utf8');
+assert.ok(worker.length > 500 && /addEventListener\('fetch'/.test(worker), 'sw.js must contain the offline code');
+const swSyntax = spawnSync(process.execPath, ['--check', 'sw.js'], { encoding: 'utf8' });
+assert.equal(swSyntax.status, 0, swSyntax.stderr || 'sw.js has invalid syntax');
+for (const [, file] of worker.match(/FILES = \[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)) {
+  if (file.endsWith('/') || file.endsWith('market.json')) continue; // market.json is written by the first scan
+  assert.ok(existsSync(resolve(file)), 'sw.js lists a file that does not exist: ' + file);
+}
+
+// Every id the app looks up must exist, and older iPads can't load regular expressions with lookbehind
+const ids = new Set([...html.matchAll(/\bid="([A-Za-z][\w-]*)"/g)].map(m => m[1]));
+for (const [, id] of appScript[1].matchAll(/\$\('#([A-Za-z][\w-]*)'\)/g)) assert.ok(ids.has(id), 'The app looks for a missing element: #' + id);
+for (const file of ['finder/index.html', 'finder/analyse.js']) assert.ok(!/\(\?<[=!]/.test(readFileSync(file, 'utf8')), file + ' uses a regular expression older iPads cannot run');
+
+// This repository is public, so the saved adverts must not name private sellers (scanner.test.mjs covers each new scan)
+if (existsSync('finder/data/seed-apify.json')) for (const l of JSON.parse(readFileSync('finder/data/seed-apify.json', 'utf8')).items || []) assert.ok(l.source === 'ebay' || l.seller === 'dealer' || !l.sellerName, 'seed-apify.json holds a private seller’s name');
 console.log('MotoScout smoke checks passed.');

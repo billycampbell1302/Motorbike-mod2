@@ -2,7 +2,7 @@
 // turns their results into Bike Finder listings. Needs the APIFY_TOKEN secret.
 // Which scrapers run, and their search inputs, live in finder/config.json -> "apify" (swap one there if it breaks).
 import { createHash } from 'node:crypto';
-import { mileageFrom, identify, isWholeBikeListing, inferAbs, writeOffFrom, findRegs, extrasFrom, miles } from '../finder/analyse.js';
+import { identifyListing, isBikeAdvert, tidyText, fromMotApi, miles } from '../finder/analyse.js';
 
 const API = 'https://api.apify.com/v2';
 const hash = s => createHash('sha1').update(String(s)).digest('hex').slice(0, 12);
@@ -61,19 +61,16 @@ export function normalise(r, src) {
   const attr = re => { const a = attrs.find(x => re.test(String(x?.key || x?.name || ''))); return a ? a.value : null; };
   const descRaw = pick(r, ['description', 'subTitle', 'summary']);
   const desc = (typeof descRaw === 'string' ? descRaw : '') + (attrs.length ? ' ' + attrs.map(a => `${a?.name || a?.key}: ${a?.value}${a?.unit ? ' ' + a.unit : ''}`).join(', ') : '');
-  const text = `${title} ${desc} ${pick(r, ['subTitle']) || ''}`;
   const url = pick(r, ['url', 'link', 'listingUrl', 'portalUrl', 'adUrl', 'autotraderWebsiteLink', 'item.autotraderWebsiteLink']);
   if (!title || !url) return null;
   const imgsRaw = pick(r, ['images', 'galleryUrls', 'imageUrls', 'photos', 'galleryImages', 'media.galleryUrls']) || [];
   const images = (Array.isArray(imgsRaw) ? imgsRaw : [imgsRaw]).map(imgUrl).filter(Boolean);
   const one = imgUrl(pick(r, ['imageUrl', 'primaryImageUrl', 'image', 'thumbnail', 'mainImage', 'generationImageUri']));
   if (one && !images.includes(one)) images.unshift(one);
-  let year = toNum(pick(r, ['year', 'registrationYear', 'manufactureYear', 'vehicle.year']) ?? attr(/registration_year|^year/i));
-  if (!year || year < 1980 || year > 2030) year = toNum((text.match(/\b(19[89]\d|20[0-2]\d)\b/) || [])[1]);
-  const mStruct = toNum(pick(r, ['mileage.value', 'odometer.value', 'mileage', 'odometer', 'vehicle.mileage', 'specs.mileage']) ?? attr(/mileage/i));
-  const mileage = mStruct ?? mileageFrom(title, desc);
-  const model = identify(title);
-  const regs = findRegs(text);
+  // facts the marketplace states itself; everything else is read from the advert text by enrich()
+  const y = toNum(pick(r, ['year', 'registrationYear', 'manufactureYear', 'vehicle.year']) ?? attr(/registration_year|^year/i));
+  const mi = toNum(pick(r, ['mileage.value', 'odometer.value', 'mileage', 'odometer', 'vehicle.mileage', 'specs.mileage']) ?? attr(/^mileage$/i) ?? attr(/^(?!.*estimat).*mileage/i));
+  const given = { ...(y >= 1980 && y <= 2030 ? { year: y } : {}), ...(mi >= 100 ? { mileage: mi } : {}) };
   const sellerRaw = String(pick(r, ['sellerType', 'seller_type', 'seller.type', 'seller.sellerType', 'dealer.type', 'dealer.name']) || '') + (r.is_trade ? ' trade' : '');
   return {
     id: 'ap-' + hash(String(url).split(/[?#]/)[0]),
@@ -83,10 +80,10 @@ export function normalise(r, src) {
     location: String(pick(r, ['vehicleLocation', 'locationText', 'location', 'city', 'area', 'town', 'sellerTown', 'dealer.town', 'dealer.location.town']) || '').slice(0, 80),
     lat: fnum(pick(r, ['latitude', 'lat', 'location.latitude', 'dealer.location.latitude'])), lon: fnum(pick(r, ['longitude', 'lng', 'lon', 'location.longitude', 'dealer.location.longitude'])),
     distance: src.trustDistance ? toNum(pick(r, ['distanceMiles', 'distance', 'dealer.location.distance.value'])) : null, // AutoTrader-provided distance
-    year, mileage, mileageStructured: mStruct != null, modelKey: model?.key || null, abs: inferAbs(text, model, year), writeOff: writeOffFrom(text),
+    given,
     seller: /trade|business|dealer/i.test(sellerRaw) ? 'dealer' : 'private', sellerName: String(pick(r, ['sellerName', 'seller_name', 'seller.name', 'dealer.name']) || ''),
     listed: pick(r, ['publishedAt', 'postedAt', 'datePosted', 'createdAt', 'listedAt']) || null,
-    reg: regs[0] || null, regSource: regs[0] ? 'advert text' : null, desc: desc.slice(0, 1200), extras: extrasFrom(text),
+    desc: tidyText(desc).slice(0, 3200), modelKey: identifyListing(title, desc, given.year)?.key || null,
   };
 }
 
@@ -163,10 +160,10 @@ export async function sweep(state, cfg, home, env = process.env) {
     let kept = 0;
     for (const raw of r.items) {
       const it = normalise(raw, src);
-      if (!it || !it.modelKey || !isWholeBikeListing(it.title)) continue;                       // not a bike on your list
+      if (!it || !isBikeAdvert(it)) continue;                   // not a bike on your list (short titles are settled by the text)
       if (it.price && it.price > ctx.budget * 1.3) continue;    // way over budget
       const prev = state.apifyItems[it.id];
-      state.apifyItems[it.id] = { ...it, firstSeen: prev?.firstSeen || new Date().toISOString(), lastSeen: new Date().toISOString() };
+      state.apifyItems[it.id] = { ...it, ...(prev?.plateRead ? { plateRead: true, plates: prev.plates } : {}), firstSeen: prev?.firstSeen || new Date().toISOString(), lastSeen: new Date().toISOString() };
       kept++;
     }
     if (r.status === 'SUCCEEDED' || r.items.length) state.apifyLastBySource[src.key] = new Date().toISOString(); // failed ones retry next scan
@@ -181,8 +178,6 @@ export async function sweep(state, cfg, home, env = process.env) {
     console.log(msg); notes.push(msg.slice(0, 220));
   });
   if (!dueSrc.length) notes.push(`Apify sweep not due yet (every ${A.everyHours || 24}h)`);
-  // re-read mileage from text for listings saved before the smarter reader
-  for (const it of Object.values(state.apifyItems)) if (!it.mileageStructured && !it.mileageV2) { it.mileage = mileageFrom(it.title, it.desc); it.mileageV2 = true; }
   // distances for anything that doesn't have one
   for (const it of Object.values(state.apifyItems)) {
     if (!home || it.distanceCalc || (it.distance != null && it.source === 'autotrader')) continue;
@@ -199,4 +194,24 @@ export async function sweep(state, cfg, home, env = process.env) {
   const inRadius = all.filter(it => it.distance == null || it.distance <= radius);
   notes.push(`Radius ${radius}mi: ${inRadius.length} kept (${outside} outside excluded, ${unknownDistance} distance unknown)`);
   return { items: inRadius, note: notes.join('; '), usage, paused };
+}
+
+// Full MOT histories by registration (DVSA data through an Apify actor, about a third of a US cent per bike).
+// Only runs inside the free monthly allowance, and never when the spend so far couldn't be checked.
+export async function motHistories(regs, state, cfg, env = process.env, run = runActor) {
+  const M = cfg.apify?.mot, u = state.apifyUsage, out = {};
+  if (!M || M.enabled === false || !env.APIFY_TOKEN || !regs.length || !u) return out;
+  const cap = Number(cfg.apify.monthlyBudgetUsd || 4.5), month = new Date().toISOString().slice(0, 7);
+  if (u.used >= cap) { console.log(`MOT histories wait for the Apify allowance to reset on ${String(u.resetAt).slice(0, 10)} (${regs.length} bikes queued)`); return out; }
+  const spend = state.motSpend?.month === month ? state.motSpend : (state.motSpend = { month, usd: 0 });
+  const room = Math.floor((Number(M.monthlyUsd || 0.6) - spend.usd) / 0.003); if (room < 1) return out;
+  const batch = regs.slice(0, Math.min(room, Number(M.maxPerRun || 60)));
+  const r = await run({ actor: M.actor, name: 'MOT history', maxItems: batch.length, maxChargeUsd: Math.max(0.05, +(batch.length * 0.004).toFixed(2)) }, { registrations: batch }, env.APIFY_TOKEN);
+  for (const row of r.items || []) {
+    const reg = String(row.registration || row.query || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!batch.includes(reg)) continue;
+    if (row.found === false) { if (row.lookupStatus !== 'failed') out[reg] = null; continue; }
+    out[reg] = fromMotApi(row); spend.usd = +(spend.usd + 0.003).toFixed(4);
+  }
+  console.log(`MOT histories: ${Object.values(out).filter(Boolean).length} of ${batch.length} read ($${spend.usd} this month)`);
+  return out;
 }

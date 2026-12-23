@@ -1,32 +1,57 @@
 # MotoScout
 
-A UK-focused motorbike discovery and buying-intelligence app. Find, filter, compare and shortlist used bikes across marketplace sources, then assess advert details and MOT history before contacting a seller.
+A UK used-motorbike finder. It searches the marketplaces, reads each advert, works out what the bike is really worth and how well it fits the rider, then helps with the MOT history, the seller, the viewing and the offer.
 
 **Open the app:** https://billycampbell1302.github.io/Motorbike-mod2/
 
-## Core features
-- Marketplace discovery and scanner diagnostics.
-- Search, filters, newest listings and duplicate handling.
-- Bike fit, deal and condition scoring.
-- MOT history review from a GOV.UK PDF or pasted text.
-- ABS status checks, with unknown status clearly treated as unconfirmed.
-- Shortlists, saved searches, seller-message drafts and alerts.
+## What it does
+- **Discover:** bikes from eBay, Gumtree and Facebook within range, scored and sorted. Filters say how many bikes they hide and why.
+- **Bike page:** a plain summary, which facts are confirmed and which are still missing, price against similar adverts, what to offer, first-year cost, MOT review, seller messages and replies, and a viewing checklist that changes the score and the offer.
+- **Check:** paste any advert (Auto Trader, MCN, Facebook) and the app fills in the details.
+- **Shortlist:** your picks, topped up with the best matches, compared side by side.
+- **Your wants:** budget, ABS, engine size, insurance and which fixes count, plus moving everything to another device.
 
-## Current discovery settings
-- Search centre: CO5; maximum radius: 100 miles.
-- Budget: £500–£2,500.
-- Known prices above £2,500 and known distances beyond 100 miles are excluded.
-- Unknown price/location details are flagged for manual checking rather than silently treated as confirmed.
-- ABS is a key requirement; an advert that does not confirm ABS must not be presented as ABS-confirmed.
-- Seller messages are drafted for review. The app does not send messages automatically.
+## Rules it keeps to
+- Search centre CO5, 100 miles at most, £500 to £2,500. Known prices or distances outside that are left out; unknown ones are flagged.
+- ABS is a key requirement. A bike only counts as having ABS when the advert says so, or when every UK bike of that model and year had it. The app shows which of the two it is. Anything else is marked as unconfirmed.
+- A write-off is judged against write-off prices. A price 30% or more under the usual one is a warning, not a bargain.
+- Bikes that are reserved, not running or sold as spares can't score above 25.
+- Seller messages are drafts. The app never sends anything.
+- Everything you add (MOT histories, quotes, notes, replies) stays on your device.
+- This repository is public, so scans leave out private sellers' names, phone numbers and email addresses.
 
-## Marketplace sources
-- eBay scanning runs every three hours when `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET` are configured.
-- Apify marketplace sweeps can run when `APIFY_TOKEN` is configured and the selected actors have available free usage.
-- Auto Trader automated scraping is paused because the previous source returned HTTP 403 and replacement actors incur charges. Manual advert import remains available in the app.
-- Optional notifications and MOT API integration are configured through repository Actions secrets. See the scanner workflow for the exact secret names.
+## Where the information comes from
+| Source | How | Needs |
+|---|---|---|
+| eBay | Official Browse API, every three hours | `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET` |
+| Gumtree, Facebook | Apify searches, only inside the free monthly allowance | `APIFY_TOKEN` |
+| MOT histories | Apify lookup for bikes with a reg, capped at $0.60 a month inside the same allowance; or a gov.uk PDF added in the app | `APIFY_TOKEN` |
+| Year, engine size, colour, MOT date | DVLA Vehicle Enquiry Service (free key, optional) | `DVLA_API_KEY` |
+| Auto Trader, MCN | Not scanned: paste adverts into Check, or save email alerts (optional) | `ALERTS_EMAIL`, `ALERTS_APP_PASSWORD` |
+| Phone alerts | ntfy.sh (optional) | `NTFY_TOPIC` |
 
-## Development
-The marketplace app lives in `finder/`. Scanner automation lives in `.github/workflows/bike-finder.yml` and `tools/`.
+Secrets go in Settings, Secrets and variables, Actions.
 
-The root URL opens the marketplace app directly. The former Mod 2 route simulator, route data, examiner audio and their build workflows have been retired from the active project.
+**Usual prices** come from every sound advert the scanner has seen in the last 90 days, near or far, up to £6,000. They are asking prices. With fewer than six similar adverts the app uses a rough guide and says so.
+
+## How it is put together
+- `finder/index.html`: the app. `finder/analyse.js`: reads and scores adverts; the app and the scanner share it, so both always agree.
+- `tools/finder.mjs`, `tools/apify.mjs`, `tools/email-alerts.mjs`, `tools/plates.py`: the scanner, run by `.github/workflows/bike-finder.yml`.
+- `finder/data/listings.json` and `market.json`: the latest results and price points, written by the scanner.
+- `sw.js`: offline support.
+- `cloudflare/`: answers eBay's account-deletion notices.
+
+## Tests
+```
+npm install --prefix tools
+node tools/smoke-test.mjs
+node --test tools/engine.test.mjs tools/scanner.test.mjs
+```
+The engine tests use wording from real adverts. The scanner tests run a whole scan against stand-ins for eBay, Apify and DVLA, so they need no keys and cost nothing. Both run on every push.
+
+When you change how adverts are read, raise `ENGINE` in `finder/analyse.js` and every saved bike is read again.
+
+## Credits
+Ideas, not code, from public projects: [undercut](https://github.com/Chr1spu/undercut) (price history, spotting ended adverts, not guessing from too few prices), [used-car-deal-finder](https://github.com/Dropio12/used-car-deal-finder) (reading "no damage" correctly, alerting again on a price drop), [used-car-finder](https://github.com/pjdoland/used-car-finder) (treating far-too-cheap as a warning, offers built from known faults) and [ai-marketplace-monitor](https://github.com/BoPeng/ai-marketplace-monitor) (saying what hasn't been checked).
+
+MOT data contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).

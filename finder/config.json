@@ -7,7 +7,8 @@
     "budget": 2500,
     "absRequired": true,
     "preferCc": 800,
-    "maxInsGroup": 11
+    "maxInsGroup": 11,
+    "minFit": 65
   },
   "searches": [
     "suzuki v-strom 650",
@@ -20,7 +21,7 @@
     "honda nt700v",
     "honda nc750x",
     "honda nc700x",
-    "bmw f800gs",
+    "bmw f650gs",
     "bmw f700gs",
     "bmw f650gs twin",
     "honda transalp xl700v",
@@ -40,7 +41,8 @@
     "honda cbf500",
     "suzuki gladius",
     "honda hornet 600",
-    "honda cb500x"
+    "honda cb500x",
+    "suzuki gsx1250fa"
   ],
   "apify": {
     "everyHours": 24,
@@ -56,7 +58,6 @@
       "honda nc750x",
       "bmw f650gs twin",
       "bmw f700gs",
-      "bmw f800gs",
       "honda transalp xl700v",
       "honda cbf1000",
       "suzuki bandit 1250",
@@ -121,7 +122,6 @@
           "nc750x",
           "f650gs twin",
           "f700gs",
-          "f800gs",
           "transalp xl700v",
           "cbf1000",
           "bandit 1250",
@@ -160,7 +160,6 @@
           "nc750x",
           "f650gs twin",
           "f700gs",
-          "f800gs",
           "transalp xl700v",
           "cbf1000",
           "bandit 1250",
@@ -173,13 +172,22 @@
       }
     ],
     "retryHours": 6,
-    "monthlyBudgetUsd": 4.5
+    "monthlyBudgetUsd": 4.5,
+    "mot": {
+      "enabled": true,
+      "actor": "onibaku/uk-mot-history",
+      "maxPerRun": 60,
+      "monthlyUsd": 0.6,
+      "note": "Full MOT history for every bike with a reg, about $0.003 each, only inside the free monthly allowance."
+    }
   },
   "searchRadiusMiles": 100,
   "ebayCategories": [
     "422"
   ],
-  "ebayPageSize": 50,
+  "ebayPageSize": 200,
   "ebayMaxPages": 1,
-  "ebayMaxNewDetailsPerScan": 250
+  "ebayMaxNewDetailsPerScan": 250,
+  "marketMaxPrice": 6000,
+  "ebayMaxRechecks": 60
 }
