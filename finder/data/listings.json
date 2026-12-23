@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-23T09:50:12.535Z",
+ "updated": "2026-12-23T09:53:58.656Z",
  "status": "ok",
- "message": "Email alerts skipped: ALERTS_EMAIL / ALERTS_APP_PASSWORD not configured · 77 on eBay · 50 from AutoTrader/Gumtree/Facebook (Apify paused: allowance used ($5.01 of $5) – resumes 2027-01-20; Apify sweep not due yet (every 24h); Radius 100mi: 50 kept (40 outside excluded, 0 distance unknown))",
+ "message": "Email alerts skipped: ALERTS_EMAIL / ALERTS_APP_PASSWORD not configured · 105 on eBay · 50 from AutoTrader/Gumtree/Facebook (Apify paused: allowance used ($5.01 of $5) – resumes 2027-01-20; Apify sweep not due yet (every 24h); Radius 100mi: 50 kept (40 outside excluded, 0 distance unknown))",
  "apifyUsage": {
   "used": 5.01,
   "limit": 5,
@@ -11,7 +11,7 @@
   {
    "name": "eBay",
    "state": "ok",
-   "text": "77 bikes"
+   "text": "105 bikes"
   },
   {
    "name": "Gumtree",
@@ -30,7 +30,7 @@
   }
  ],
  "motApi": false,
- "count": 38,
+ "count": 44,
  "items": [
   {
    "id": "v1|198885837044|0",
@@ -60,7 +60,7 @@
    "sellerName": "pinsup",
    "listed": "2026-12-22T17:56:12.000Z",
    "firstSeen": "2026-12-23T09:22:44.424Z",
-   "lastSeen": "2026-12-23T09:49:02.467Z",
+   "lastSeen": "2026-12-23T09:52:20.078Z",
    "reg": null,
    "regSource": null,
    "desc": " Good overall condition Rides, pulls well, breaks and suspensions are decent as well MOT expires in December 2027, no advisory or even a bad comment on MOT Recent chain and sprocket changed Tyres in good condition Rebuilt front suspension less than 2000 miles ago 2 keys V5 on my name MOT till December 2027. no advisory on the last one Doesnt need anything apart from a new owner as it has made less than 100 miles in the last 5 months ",
@@ -105,7 +105,7 @@
    "sellerName": "ac-motoz",
    "listed": "2026-12-22T16:33:20.000Z",
    "firstSeen": "2026-12-23T09:23:07.676Z",
-   "lastSeen": "2026-12-23T09:49:24.733Z",
+   "lastSeen": "2026-12-23T09:52:38.438Z",
    "reg": "SV10LEF",
    "regSource": "photo (96% sure)",
    "desc": " Honda CBF 600, ABS, 2010. Mechanicalls- The bike starts, runs and rides well. Engages gears well and clutch feels good. Engine sounds healthy. I highly recommend viewing. Cosmeticalls- the bike is used, so comes with marks and paint blemishes, consistent with age and mileage. Good overall condition. Viewing highly recommended. V5 present. HPI CLEAR. 38360 miles on clock. MOT till 11th December, 2027. Fuel Injection. 2 keys Extras- Rear top box and tank bag ( givi ). 3 previous owners. Will be serviced before sale. New front tire. Viewing highly recommended. VIEWINGS VIA APPOINTMENTS ONLY. Delivery available. Message for a quote. Cash or Bank Transfer on collection/ delivery ",
@@ -176,7 +176,7 @@
    "deal": 54,
    "shortlistEligible": true,
    "shortlistReasons": [],
-   "lastSeen": "2026-12-23T09:48:57.395Z"
+   "lastSeen": "2026-12-23T09:52:15.901Z"
   },
   {
    "id": "ap-4afe8ce1d573",
@@ -479,6 +479,60 @@
    "deal": 62
   },
   {
+   "id": "v1|287805343540|0",
+   "source": "ebay",
+   "url": "https://www.ebay.co.uk/itm/287805343540?_skw=yamaha+fz6+fazer&hash=item4302890734:g:5PAAAeSw8OprJWq2",
+   "title": "Yamaha fazer fz6 s1 motorcycle",
+   "price": 2195,
+   "priceKind": "classified",
+   "image": "https://i.ebayimg.com/images/g/5PAAAeSw8OprJWq2/s-l1600.jpg",
+   "images": [
+    "https://i.ebayimg.com/images/g/5PAAAeSw8OprJWq2/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/v7QAAeSwsddrJWq1/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/trYAAeSwG9hrJWq1/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/tcoAAeSw2NVrJWq2/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/50cAAeSwG2BrJWq2/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/BHsAAeSw0UBrJW6b/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/t~0AAeSwoYNrJWq2/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/tAgAAeSwWZRrJWq2/s-l1600.jpg"
+   ],
+   "location": "Brentwood",
+   "outcode": "CM15",
+   "distance": 25,
+   "year": 2007,
+   "mileage": 18613,
+   "modelKey": "fz6",
+   "abs": "unknown",
+   "writeOff": null,
+   "seller": "private",
+   "sellerName": "jamedobbi_1",
+   "listed": "2026-12-18T17:31:06.000Z",
+   "firstSeen": "2026-12-23T09:52:39.652Z",
+   "lastSeen": "2026-12-23T09:52:39.652Z",
+   "reg": null,
+   "regSource": null,
+   "desc": " For sale is my 2007 Yamaha FZ6 Fazer with genuine low mileage of just 18,613 miles, correct at time of advert. It is a great-running, reliable middleweight all-rounder that is ready to commute or tour straight away. Key Features & Extras Included: Givi Monokey rear rack & mounting plate (ready for a Givi top box) Aftermarket black belly pan Handlebar-mounted 12V + 2USBs charger for phone or sat-nav Part service history last service 01 September 2026. 3 Keys including master red key. 5 Previous Owners (My father owned this prior to myself). Viewing & Sale Terms: HPI clear and V5C present in my name. MOT valid until 31 August 2027 Viewings welcome in Shenfield Essex area. Test rides only with full asking price cash/cleared bank transfer in my hand and proof of valid motorcycle insurance. Bank transfer or Cash on collection only. Genuine reason for sale (upgrading to a new bike). Priced fairly at £2,195 ovno to reflect the low mileage, fitted extras, and minor tank dent. Message me to arrange a viewing. ",
+   "extras": [
+    {
+     "key": "luggage",
+     "label": "Luggage"
+    },
+    {
+     "key": "history",
+     "label": "Service history"
+    }
+   ],
+   "detailComplete": true,
+   "score": 66,
+   "verdict": "Check ABS",
+   "fit": 73,
+   "deal": 59,
+   "shortlistEligible": true,
+   "shortlistReasons": [
+    "ABS not stated – ask seller"
+   ]
+  },
+  {
    "id": "v1|840229408809|0",
    "source": "ebay",
    "url": "https://www.ebay.co.uk/itm/840229408809?_skw=honda+deauville&hash=itemc3a1935029:g:ZbMAAeSw8D1qM8Er",
@@ -520,7 +574,7 @@
    "shortlistReasons": [
     "ABS not stated – ask seller"
    ],
-   "lastSeen": "2026-12-23T09:49:01.982Z"
+   "lastSeen": "2026-12-23T09:52:19.670Z"
   },
   {
    "id": "v1|257900412924|0",
@@ -552,7 +606,7 @@
    "sellerName": "jandax95",
    "listed": "2026-12-16T11:44:31.000Z",
    "firstSeen": "2026-12-23T09:22:48.384Z",
-   "lastSeen": "2026-12-23T09:49:05.019Z",
+   "lastSeen": "2026-12-23T09:52:22.110Z",
    "reg": null,
    "regSource": null,
    "desc": "Here is my much loved 2010 registered Honda CBF 1000 Regrettably selling due to saving up for a house, this is a brilliant bike and i'm very sad to see it go Bike has around 36,700 miles on it and i've done a lot to it in my ownership to make sure it keeps on going! Has a fresh MOT until 3rd December 2027 Bike includes Genuine Honda luggage, so top box and panniers In my ownership i have done the following: -Multiple oil services every 3000 miles or so -Chain and sprockets replaced -New set of tyres - maybe 2500 miles done on them -New generator from West county windings - seen as the best company for these bikes and it was a future proofing cause they are known to fail, also new reg/rec -New spark plugs, air filter, brake fluid and coolant all fairly recently -New battery maybe a year ago -Black widow End cans which sound lovely Bike also has oxford heated grips and usb socket Currently has a private number plate ending in CBF and can be left on if reasonable deal on the bike is made I've used this bike to get to work on for the most part, and also this year, it took me up to the lake district for a short trip and it didn't miss a beat and was super comfortable, really was the per",
@@ -606,7 +660,7 @@
    "sellerName": "hondacr4",
    "listed": "2026-12-16T09:57:32.000Z",
    "firstSeen": "2026-12-23T09:22:39.440Z",
-   "lastSeen": "2026-12-23T09:48:57.395Z",
+   "lastSeen": "2026-12-23T09:52:15.901Z",
    "reg": "WJ59MPE",
    "regSource": "photo (100% sure)",
    "desc": " LISTED FOR SALE IS THIS NICE CLEAN HONDA NT700 IN BLACK THE BIKE FEATURES OXFORD HEATED GRIPS HAS A NEW REAR TYRE ALSO HAS HAD NEW HONDA FRONT AND REAR BRAKE PADS THE BIKE IS IN NICE CONDITION AND HAS COVERED 27,467 MILES THE BIKE WILL COME WITH A NEW 12 MONTH MOT AND ALSO 3 MONTHS WARRANTY WHICH IS EXTENDABLE AND CAN BE ARRANGED WITH A BLUE CHIP WARRANTY AT BUYER COST ANY ENQUIRIES PLEASE DO NOT HESITATE TO MESSAGE OR CALL 0208 648 5395 ",
@@ -621,6 +675,96 @@
    "verdict": "Check ABS",
    "fit": 87,
    "deal": 69,
+   "shortlistEligible": true,
+   "shortlistReasons": [
+    "ABS not stated – ask seller"
+   ]
+  },
+  {
+   "id": "v1|820485155451|0",
+   "source": "ebay",
+   "url": "https://www.ebay.co.uk/itm/820485155451?_skw=honda+cb500x&hash=itembf08b9ea7b:g:REIAAeSwdkRrKCDz",
+   "title": "HONDA CB500X ABS BLACK 2020 HPI CLEAR",
+   "price": 2500,
+   "priceKind": "classified",
+   "image": "https://i.ebayimg.com/images/g/REIAAeSwdkRrKCDz/s-l1600.jpg",
+   "images": [
+    "https://i.ebayimg.com/images/g/REIAAeSwdkRrKCDz/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/xoEAAeSwZ0NrKCD0/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/OkUAAeSwvQtrKCD0/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/zAUAAeSw879rKCD1/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/0MUAAeSwFZlrKCD0/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/vlUAAeSw5GlrKCD1/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/QpwAAeSwER9rKCD1/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/Rx0AAeSwctNrKCDz/s-l1600.jpg"
+   ],
+   "location": "Buckinghamshire",
+   "outcode": "UB9",
+   "distance": 58,
+   "year": 2020,
+   "mileage": 32000,
+   "modelKey": "cb500x",
+   "abs": "yes",
+   "writeOff": null,
+   "seller": "private",
+   "sellerName": "takkou-96",
+   "listed": "2026-12-15T15:54:37.000Z",
+   "firstSeen": "2026-12-23T09:52:50.454Z",
+   "lastSeen": "2026-12-23T09:52:50.454Z",
+   "reg": "GM69BWH",
+   "regSource": "photo (100% sure)",
+   "desc": " HONDA CB500X BLACK 2020 ABS 32k miles FULLY SERVICED START & DRIVE SPOT ON NO ISSUE WHATSOEVER V5 & 2 KEYS AVAILABLE MOT EXPIRED MARCH 27 NO PX OR SWAP ETC…. UXBRIDGE AREA DELIVERY AVAILABLE ",
+   "extras": [],
+   "detailComplete": true,
+   "score": 70,
+   "verdict": "Worth a look",
+   "fit": 85,
+   "deal": 54,
+   "shortlistEligible": true,
+   "shortlistReasons": []
+  },
+  {
+   "id": "v1|198870350994|0",
+   "source": "ebay",
+   "url": "https://www.ebay.co.uk/itm/198870350994?_skw=suzuki+gladius&hash=item2e4d98bc92:g:9vkAAeSw6GZrIU8A",
+   "title": "Suzuki Gladius",
+   "price": 999,
+   "priceKind": "offers",
+   "image": "https://i.ebayimg.com/images/g/9vkAAeSw6GZrIU8A/s-l1600.jpg",
+   "images": [
+    "https://i.ebayimg.com/images/g/9vkAAeSw6GZrIU8A/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/t4AAAeSwbuFrIU7-/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/zasAAeSwPkZrIU8B/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/JnQAAeSwyPlrIU8A/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/Ma8AAeSw4lxrIU8B/s-l1600.jpg"
+   ],
+   "location": "Hackney",
+   "outcode": "N16",
+   "distance": 42,
+   "year": null,
+   "mileage": 52000,
+   "modelKey": "gladius",
+   "abs": "unknown",
+   "writeOff": null,
+   "seller": "private",
+   "sellerName": "h_1208",
+   "listed": "2026-12-15T14:39:35.000Z",
+   "firstSeen": "2026-12-23T09:52:48.482Z",
+   "lastSeen": "2026-12-23T09:52:48.482Z",
+   "reg": "YR63BDU",
+   "regSource": "photo (100% sure)",
+   "desc": "MOT exp 05/27Engine damage - non runner52,000 milesNew tyres done for MOT in May Chain and sprockets were changed.Collection from Kent - RochesterCall me on 07419126506",
+   "extras": [
+    {
+     "key": "tyres",
+     "label": "New tyres"
+    }
+   ],
+   "detailComplete": true,
+   "score": 65,
+   "verdict": "Check ABS",
+   "fit": 77,
+   "deal": 52,
    "shortlistEligible": true,
    "shortlistReasons": [
     "ABS not stated – ask seller"
@@ -656,7 +800,7 @@
    "sellerName": "ac-motoz",
    "listed": "2026-12-15T12:54:56.000Z",
    "firstSeen": "2026-12-23T09:22:48.873Z",
-   "lastSeen": "2026-12-23T09:49:05.019Z",
+   "lastSeen": "2026-12-23T09:52:22.110Z",
    "reg": "PX07EDK",
    "regSource": "photo (99% sure)",
    "desc": " Honda CBF 1000, ABS, 2007. DEPOSIT NOW TAKEN AND PENDING DELIVERY. Mechanicalls- The bike starts, runs and rides well. Engages gears well and clutch feels good. Engine sounds healthy. I highly recommend viewing. Cosmeticalls- the bike is used, so comes with marks and blemishes, consistent with age and mileage. Presentable good overall condition. Viewing highly recommended. V5 present. HPI CLEAR. miles on clock. MOT till 26th April, 2027. Will come with 12 Months MOT before sale. 2 keys. Extras- genuine honda rear top box and side boxes. 8 previous owners. Good amount of service history. Will be serviced before sale. Viewing highly recommended. VIEWINGS VIA APPOINTMENTS ONLY. Delivery available. Message for a quote. Cash or Bank Transfer on collection/ delivery ",
@@ -708,7 +852,7 @@
    "sellerName": "eestiguy",
    "listed": "2026-12-14T13:54:37.000Z",
    "firstSeen": "2026-12-23T09:23:08.105Z",
-   "lastSeen": "2026-12-23T09:49:24.733Z",
+   "lastSeen": "2026-12-23T09:52:38.438Z",
    "reg": null,
    "regSource": null,
    "desc": " Selling my 2004 Honda CBF600. The Swiss army knife of motorcycles. Simple and reliable and dead easy to service yourself. No wasted money taking it to a dealer like newer bikes to fix computer malfunctions that require special diagnostic tools and leave you dead on the side of the road. And it only has one ride mode - YOU! You ride the motorcycle, it doesn't ride you. The way it should be. I completed a 400-mile trip to Wales on this bike in August and it didn’t miss a beat. The boring stuff: ● MOT until July 2027 ● Fresh oil and filter service ● New chain and sprockets ● Six MOTs in a row with no advisories ● Two keys ● Colour-matched Honda top box ● USB and USB-C charging sockets ● 35,000 miles - nothing for a Honda A great all-rounder for commuting, touring or getting into biking without spending silly money. Viewing in Fleet, Hampshire. Test rides with a refundable cash security deposit equal to the asking price. ",
@@ -885,6 +1029,56 @@
    "deal": 65
   },
   {
+   "id": "v1|366854257021|0",
+   "source": "ebay",
+   "url": "https://www.ebay.co.uk/itm/366854257021?_skw=kawasaki+er6&hash=item556a37b97d:g:mhgAAeSwlqVrEBJc",
+   "title": "Kawasaki Er6f Great Condition Full Service History 2 Keys",
+   "price": 2200,
+   "priceKind": "classified",
+   "image": "https://i.ebayimg.com/images/g/mhgAAeSwlqVrEBJc/s-l1600.jpg",
+   "images": [
+    "https://i.ebayimg.com/images/g/mhgAAeSwlqVrEBJc/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/ArEAAeSwgiprEBJa/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/BpkAAeSwWrJrEBJb/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/BhYAAeSwB1NrEBJb/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/BTAAAeSwJ2lrEBJc/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/BzYAAeSwZNNrEBJc/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/CkUAAeSwZ-RrEBJd/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/B58AAeSwtvJrEBJd/s-l1600.jpg"
+   ],
+   "location": "Bedford",
+   "outcode": "MK42",
+   "distance": 59,
+   "year": 2013,
+   "mileage": 21117,
+   "modelKey": "er6",
+   "abs": "unknown",
+   "writeOff": null,
+   "seller": "private",
+   "sellerName": "sneakers2024",
+   "listed": "2026-12-02T12:55:46.000Z",
+   "firstSeen": "2026-12-23T09:52:44.246Z",
+   "lastSeen": "2026-12-23T09:52:44.246Z",
+   "reg": null,
+   "regSource": null,
+   "desc": "Kawasaki Er6f Great Condition Full Service History 2 Keys",
+   "extras": [
+    {
+     "key": "history",
+     "label": "Service history"
+    }
+   ],
+   "detailComplete": true,
+   "score": 72,
+   "verdict": "Check ABS",
+   "fit": 78,
+   "deal": 66,
+   "shortlistEligible": true,
+   "shortlistReasons": [
+    "ABS not stated – ask seller"
+   ]
+  },
+  {
    "id": "ap-1258f90c6b42",
    "source": "facebook",
    "sourceName": "Facebook",
@@ -927,6 +1121,56 @@
    "verdict": "Check ABS",
    "fit": 88,
    "deal": 70
+  },
+  {
+   "id": "v1|860185479278|0",
+   "source": "ebay",
+   "url": "https://www.ebay.co.uk/itm/860185479278?_skw=yamaha+xj6&hash=itemc8470cc86e:g:ZA0AAeSwldpq45se",
+   "title": "2013 63 YAMAHA XJ6F XJ 6 F DIVERSION 600CC MOTORCYCLE MOTOR BIKE ",
+   "price": 2000,
+   "priceKind": "classified",
+   "image": "https://i.ebayimg.com/images/g/ZA0AAeSwldpq45se/s-l1600.jpg",
+   "images": [
+    "https://i.ebayimg.com/images/g/ZA0AAeSwldpq45se/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/WaEAAeSwj1Fq45sd/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/EOsAAeSwcJxq45u8/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/7pcAAeSw8dVq45uk/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/NcIAAeSwfvxq45t2/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/xscAAeSwFiVq45vD/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/49oAAeSwq8pq45tu/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/TwcAAeSwIJBq45sZ/s-l1600.jpg"
+   ],
+   "location": "Broadland",
+   "outcode": "NR12",
+   "distance": 71,
+   "year": 2013,
+   "mileage": null,
+   "modelKey": "xj6",
+   "abs": "unknown",
+   "writeOff": null,
+   "seller": "private",
+   "sellerName": "broadlandvans",
+   "listed": "2026-11-28T19:39:20.000Z",
+   "firstSeen": "2026-12-23T09:52:39.210Z",
+   "lastSeen": "2026-12-23T09:52:39.210Z",
+   "reg": "AU63CFY",
+   "regSource": "photo (100% sure)",
+   "desc": "2013 63 YAMAHA XJ6F XJ 6 F DIVERSION 600CC MOTORCYCLE MOTOR BIKE. IN GOOD USED CONDITION. ONE PREVIOUS KEEPER. MILEAGE 46000. MOT’D TILL 15/02/2027. FULL SERVICE HISTORY. SLIGHT BLOW ON EXHAUST. V5 PRESENT. ",
+   "extras": [
+    {
+     "key": "history",
+     "label": "Service history"
+    }
+   ],
+   "detailComplete": true,
+   "score": 71,
+   "verdict": "Check ABS",
+   "fit": 75,
+   "deal": 66,
+   "shortlistEligible": true,
+   "shortlistReasons": [
+    "ABS not stated – ask seller"
+   ]
   },
   {
    "id": "ap-5f2b8495a237",
@@ -1776,7 +2020,7 @@
    "sellerName": "pettieboo",
    "listed": "2026-12-20T18:25:07.000Z",
    "firstSeen": "2026-12-23T09:22:45.380Z",
-   "lastSeen": "2026-12-23T09:49:02.467Z",
+   "lastSeen": "2026-12-23T09:52:20.078Z",
    "reg": "VN16UBM",
    "regSource": "photo (100% sure)",
    "desc": "nc750x for sale 25545 miles New front tyre Oxford Heated grips just had a oil and filter change New MOT Black widow exhaust all in great condition ready for the road",
@@ -1841,7 +2085,7 @@
     "ABS not stated – ask seller",
     "Write-off history flagged"
    ],
-   "lastSeen": "2026-12-23T09:49:15.178Z"
+   "lastSeen": "2026-12-23T09:52:30.602Z"
   },
   {
    "id": "v1|267876340612|0",
@@ -1873,7 +2117,7 @@
    "sellerName": "ridedmcmotorbikes",
    "listed": "2026-12-19T00:20:44.000Z",
    "firstSeen": "2026-12-23T09:22:33.573Z",
-   "lastSeen": "2026-12-23T09:48:51.120Z",
+   "lastSeen": "2026-12-23T09:52:10.854Z",
    "reg": "AM69QFB",
    "regSource": "advert text",
    "desc": " a,abbr,acronym,address,applet,article,aside,audio,b,big,blockquote,body,canvas,caption,center,cite,code,dd,del,details,dfn,div,dl,dt,em,embed,fieldset,figcaption,figure,footer,form,h1,h2,h3,h4,h5,h6,header,html,i,iframe,img,ins,kbd,label,legend,li,mark,menu,nav,object,ol,output,p,pre,q,ruby,s,samp,section,small,span,strike,strong,sub,summary,sup,table,tbody,td,tfoot,th,thead,time,tr,tt,u,ul,var,video{font:inherit;margin:0;padding:0;vertical-align:baseline;border:0}article,aside,details,figcaption,figure,footer,header,menu,nav,section{display:block}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:after,blockquote:before,q:after,q:before{content:'';content:none}table{border-spacing:0;border-collapse:collapse}.clearfix:after{content:'';display:block;clear:both;height:0}html{-webkit-text-size-adjust:100%}a{text-decoration:none;color:#0654ba}a:active,a:focus,a:hover,a:link,a:visited{color:#0654ba}.emp--jsRequired,.emp--nonAndroidAppOnly{display:none}table .emp__ad .emp--androidAppOnly{display:none}table .emp__ad .emp--jsRequired,table .emp__ad .emp--nonAndroidAppOnly{display:block}.x-item-description-child .emp__ad .emp--androidAppOnly{display:none}.x-item-d",
@@ -2092,6 +2336,74 @@
     {
      "source": "ebay",
      "url": "https://www.ebay.co.uk/itm/227486648470?_skw=suzuki+gsf650&hash=item34f742c896:g:nEYAAeSw--hrDWVH"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/198651003759?_skw=suzuki+v-strom+650&hash=item2e4085c36f:g:RGUAAeSwbN1rEISA"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/267854244998?_skw=kawasaki+versys+650&hash=item3e5d5b6c86:g:uTwAAeSwPP9rJ8NP"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/237197171825?_skw=honda+cbf1000&hash=item373a0d9c71:g:J~sAAeSwPWlrIr8K"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/267818816580?_skw=honda+cbf1000&hash=item3e5b3ed444:g:0KIAAeSwtpBrGW9Z"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/267815552313?_skw=honda+cbf1000&hash=item3e5b0d0539:g:bjoAAeSwxKJrGqu-"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/168555367933?_skw=honda+cbf1000&hash=item273eaecdfd:g:JJAAAeSw9k9rEW26"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/940173745305?_skw=suzuki+sv650&hash=itemdae6b8dc99:g:E2EAAeSwPWlrIrcY"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/940164648781?_skw=suzuki+sv650&hash=itemdae62e0f4d:g:z~8AAeSwB~trKYVd"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/168855324449?_skw=suzuki+bandit+650&hash=item27508fc721:g:UB4AAeSwpSVrEW-D"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/327382978410?_skw=suzuki+bandit+650&hash=item4c398bcf6a:g:VTwAAeSwRLBrD~pI"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/227486648470?_skw=suzuki+gsf650&hash=item34f742c896:g:nEYAAeSw--hrDWVH"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/267873182785?_skw=yamaha+fz6+fazer&hash=item3e5e7c6441:g:wwQAAeSwS2hrITEx"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/267867954948?_skw=yamaha+fz6+fazer&hash=item3e5e2c9f04:g:j5QAAeSwPwVrGVhg"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/920130295874?_skw=yamaha+fz6+fazer&hash=itemd63c0a1842:g:f8IAAeSwSh5rIUfq"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/940023354760?_skw=yamaha+fz6+fazer&hash=itemdaddc21588:g:1R4AAeSwngJrFwlT"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/267787007855?_skw=yamaha+fz6+fazer&hash=item3e5959776f:g:fh0AAeSwnZJrDWL9"
+    },
+    {
+     "source": "ebay",
+     "url": "https://www.ebay.co.uk/itm/257841878276?_skw=kawasaki+er6&hash=item3c0892d504:g:OWAAAeSw9LhrJDOV"
     }
    ],
    "score": 75,
@@ -2101,6 +2413,61 @@
    "shortlistEligible": false,
    "shortlistReasons": [
     "ABS likely – verify before purchase",
+    "Write-off history flagged"
+   ]
+  },
+  {
+   "id": "v1|198877648195|0",
+   "source": "ebay",
+   "url": "https://www.ebay.co.uk/itm/198877648195?_skw=yamaha+fz6+fazer&hash=item2e4e081543:g:HTEAAeSwp9Fqow70",
+   "title": "2008 YAMAHA FAZER FZ6 S2  Silver Excellent riding bike that's been well looked",
+   "price": 2495,
+   "priceKind": "classified",
+   "image": "https://i.ebayimg.com/images/g/HTEAAeSwp9Fqow70/s-l1600.jpg",
+   "images": [
+    "https://i.ebayimg.com/images/g/HTEAAeSwp9Fqow70/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/K-QAAeSwPP9qow70/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/Gq0AAeSwoUBqow70/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/NbEAAeSwnPhqow70/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/PqkAAeSwn91qow70/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/VaUAAeSw9ltqow70/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/nB8AAeSwPTBqow7z/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/dXUAAeSwPK5qow70/s-l1600.jpg"
+   ],
+   "location": "Merton",
+   "outcode": "SM4",
+   "distance": 53,
+   "year": 2008,
+   "mileage": 40044,
+   "modelKey": "fz6",
+   "abs": "unknown",
+   "writeOff": "N",
+   "seller": "private",
+   "sellerName": "beedeesbazaar",
+   "listed": "2026-12-18T18:30:56.000Z",
+   "firstSeen": "2026-12-23T09:52:43.838Z",
+   "lastSeen": "2026-12-23T09:52:43.838Z",
+   "reg": "YY08VCX",
+   "regSource": "photo (100% sure)",
+   "desc": " 2008 Yamaha Fazer FZ6 S2 With Givi Top Box In Met Silver it is a sports touring bike with a 599cc capacity, featuring a six-speed manual transmission and chain drive. It comes with a 3 month warranty and has just had service and will come with new 1 year MOT,with heated grips, electric start, and a V5 registration document, this Yamaha bike also boasts a silver metallic paint job that makes it stand out on the road. Perfect for riders looking for a well-maintained and high-quality motorcycle with a promising future. All Keys with bike. The Only Drama is bike was knocked over YES Knocked over photos on net to prove via HPI and got a cat N ( NON STRUCTURAL DAMAGE). Call me prior any bids or offers. on 07957777150 Please so any issues or questions can be sorted. Collection and competitive Delivery available by excellent M/C courier. ",
+   "extras": [
+    {
+     "key": "luggage",
+     "label": "Luggage"
+    },
+    {
+     "key": "grips",
+     "label": "Heated grips"
+    }
+   ],
+   "detailComplete": true,
+   "score": 59,
+   "verdict": "Check ABS",
+   "fit": 74,
+   "deal": 43,
+   "shortlistEligible": false,
+   "shortlistReasons": [
+    "ABS not stated – ask seller",
     "Write-off history flagged"
    ]
   },
