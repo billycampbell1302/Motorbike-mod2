@@ -415,16 +415,21 @@ export function fitScore(l, req={}){
   const m = model || { comfort:3, touring:3, reliable:3, tall:3, fun:3, cc:null, hp:null, ins:null };
 
   const POS = ['','Sporty – leans you onto your wrists','Slight lean forward','Neutral, a little lean','Upright','Very upright, relaxed'];
-  const rmod = R.allowRisers ? riserMod(model, (l.title||'')+' '+(l.desc||'')) : null;
-  if(rmod && rmod.comfort > m.comfort){
-    // credit for the modified position, a little below a bike that's like that from the factory
-    add('Upright, back-friendly riding position', 20, (rmod.comfort - 0.4)/5*20, `Standard: ${POS[m.comfort].toLowerCase()} → ${POS[rmod.comfort].toLowerCase()} after fitting ${rmod.note}`);
-  } else add('Upright, back-friendly riding position', 20, m.comfort/5*20, unknownModel ? 'Unknown model – sit on it first' : POS[m.comfort] + (model?.mod && !R.allowRisers ? ' (bar risers would help – turned off in Your wants)' : ''));
+  // Bikes that can be made to fit (bar risers, lowered pegs / taller seat) count as fitting; the parts go on the price.
+  const rmodRaw = R.allowRisers ? riserMod(model, (l.title||'')+' '+(l.desc||'')) : null;
+  const rmod = rmodRaw && rmodRaw.comfort > m.comfort ? rmodRaw : null;
+  const lmodRaw = R.allowLegroom ? legroomMod(model) : null;
+  const lmod = lmodRaw && lmodRaw.tall > m.tall ? lmodRaw : null;
+  const modParts = [rmod && { what: rmod.note.replace(/\s*\(.*\)$/,'').replace(/, as the.*$/,''), cost: rmod.cost }, lmod && { what: 'lowered pegs or a taller seat', cost: lmod.cost }].filter(Boolean);
+  const modCost = modParts.reduce((a,x)=>a+x.cost,0);
+  if(rmod) add('Upright, back-friendly riding position', 20, 20, `Fits once you fit ${rmod.note} – cost added to the price (standard: ${POS[m.comfort].toLowerCase()})`);
+  else add('Upright, back-friendly riding position', 20, m.comfort/5*20, unknownModel ? 'Unknown model – sit on it first' : POS[m.comfort] + (model?.mod && !R.allowRisers ? ' (bar risers would help – turned off in Your wants)' : ''));
   const abs = l.abs || 'unknown';
   add('ABS', 15, abs==='yes'?15:abs==='likely'?13:abs==='unknown'?9:0, abs==='yes'?'Advert states ABS – verify the warning light goes out':abs==='likely'?'Likely for this model/year – verify on the bike':abs==='no'?'Not fitted'+(R.absRequired?' – your must-have':''):'Not stated – potential match; ask the seller');
-  const price = l.price;
+  const price = l.price == null ? null : l.price + modCost; // bike + any parts needed to make it fit you
+  const priceTxt = modCost && l.price != null ? ` (£${l.price.toLocaleString()} + £${modCost} for ${modParts.map(x=>x.what).join(' and ')})` : '';
   add(`Within £${R.budget.toLocaleString()} budget`, 15, price==null?8: price<=R.budget?15: price<=R.budget*1.1?8: price<=R.budget*1.25?3:0,
-      price==null?'No price':price<=R.budget?`£${(R.budget-price).toLocaleString()} under – spare for tyres, kit, insurance`:`£${(price-R.budget).toLocaleString()} over`);
+      price==null?'No price':(price<=R.budget?`£${(R.budget-price).toLocaleString()} under – spare for tyres, kit, insurance`:`£${(price-R.budget).toLocaleString()} over`) + priceTxt);
   const g = m.ins, q = l.quote;
   if(q){
     const mo = q/12, tgt = R.insMonthly;
@@ -435,11 +440,10 @@ export function fitScore(l, req={}){
   add('Touring ready', 10, tourPts, [has('luggage')&&'luggage included', has('screen')&&'taller screen', has('grips')&&'heated grips'].filter(Boolean).join(', ') || (m.touring>=4?'Good tourer – add luggage':'Basic for touring'));
   add('Reliable & cheap to run', 10, m.reliable/5*10 + (has('history')?0.5:0), ['','Known issues','Average','Decent','Very reliable','Bulletproof reputation'][m.reliable] + (has('history')?' · service history mentioned':''));
   const hpPts = m.hp==null?2: m.hp>=65?4: m.hp>=55?2.5: 1;
-  const lmod = R.allowLegroom ? legroomMod(model) : null;
-  const tallEff = lmod && lmod.tall > m.tall ? lmod.tall - 0.3 : m.tall;
+  const tallEff = lmod ? 5 : m.tall;
   const roomWord = t => t>=5?'roomy':t>=4?'good legroom':'a bit cramped';
   add('Room & power for 6ft, 115kg', 10, tallEff/5*6 + hpPts, (m.hp ? `${m.hp}bhp${m.hp<60?' – may feel stretched two-up':''}; ` : '') +
-    (lmod && lmod.tall > m.tall ? `${roomWord(m.tall)} as standard → ${roomWord(lmod.tall)} after fitting ${lmod.note}` : (unknownModel ? 'Check legroom when you sit on it' : roomWord(m.tall) + (model?.leg && !R.allowLegroom ? ' (lowered pegs or a taller seat would help – turned off in Your wants)' : ''))));
+    (lmod ? `fits once you fit ${lmod.note} – cost added to the price (standard: ${roomWord(m.tall)})` : (unknownModel ? 'Check legroom when you sit on it' : roomWord(m.tall) + (model?.leg && !R.allowLegroom ? ' (lowered pegs or a taller seat would help – turned off in Your wants)' : ''))));
   const cc = m.cc;
   add(`${R.preferCc}cc+ (nice to have)`, 5, cc==null?2: cc>=R.preferCc?5: cc>=R.preferCc*0.8?3.5: cc>=600?2:0.5, cc?`${cc}cc`:'Unknown');
   add('Weekend fun', 5, m.fun, ['','Plain','Steady','Fun enough','Fun','Great fun'][m.fun]);
@@ -448,7 +452,7 @@ export function fitScore(l, req={}){
   const dealbreakers = [];
   if(R.absRequired && abs==='no'){ dealbreakers.push('No ABS'); score = Math.min(score, 35); }
   if(price!=null && price > R.budget){ dealbreakers.push('Over budget'); }
-  return { score: Math.round(score), items, extras: ex, model, dealbreakers };
+  return { score: Math.round(score), items, extras: ex, model, dealbreakers, modCost, modParts, totalPrice: price };
 }
 
 // Overall = 50% fits-you + 50% deal & condition

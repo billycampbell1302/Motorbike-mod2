@@ -124,7 +124,7 @@ table.cmp th{color:var(--mute);font-weight:600}
 <body>
 <header class="top">
   <div class="logo" aria-label="MotoScout"><img src="../icons/motoscout.svg" alt="" width="34" height="34"></div>
-  <div><h1>MotoScout</h1><small id="sub">UK motorbike marketplace intelligence · <span id="buildLabel">v2026.12.23.05</span></small></div>
+  <div><h1>MotoScout</h1><small id="sub">UK motorbike marketplace intelligence · <span id="buildLabel">v2026.12.23.06</span></small></div>
 </header>
 
 <main>
@@ -237,7 +237,7 @@ table.cmp th{color:var(--mute);font-weight:600}
   <div class="card" id="alertsGuide"></div>
   <div class="card" id="appUpdates">
     <h2>App version & updates</h2>
-    <p class="small mute" style="margin:0 0 8px">Installed version: <b id="buildVersion">2026.12.23.05</b></p>
+    <p class="small mute" style="margin:0 0 8px">Installed version: <b id="buildVersion">2026.12.23.06</b></p>
     <p class="small" id="updateStatus" aria-live="polite">Check whether a newer version is available.</p>
     <button class="btn pri wide" id="checkUpdates">Check for updates</button>
   </div>
@@ -257,7 +257,7 @@ table.cmp th{color:var(--mute);font-weight:600}
 </nav>
 
 <script type="module">
-const BUILD_VERSION = '2026.12.23.05';
+const BUILD_VERSION = '2026.12.23.06';
 const A = await import(`./analyse.js?v=${BUILD_VERSION}`);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -415,7 +415,7 @@ function renderResult(l){
   const saved = getBikes()[l.id]?.status==='kept';
   let h = `<div class="card">
     <h2>${esc(l.title)}</h2>
-    <div class="chips" style="margin-bottom:10px">${l.price?`<span class="chip">£${l.price.toLocaleString('en-GB')}</span>`:''}${l.year?`<span class="chip">${l.year}</span>`:''}${(l.mileage??rv?.stats?.lastMiles)!=null?`<span class="chip">${A.fmtMiles(l.mileage??rv.stats.lastMiles)}</span>`:''}${l.reg?`<span class="chip" style="background:var(--vis);color:#111;border:0">${esc(l.reg)}</span>`:''}${l.distance!=null?`<span class="chip">${l.distance} mi away</span>`:''}</div>
+    <div class="chips" style="margin-bottom:10px">${l.price?`<span class="chip">£${l.price.toLocaleString('en-GB')}</span>`:''}${sc.fit.modCost?`<span class="chip a" title="${esc(sc.fit.modParts.map(x=>x.what+' £'+x.cost).join(', '))}">+ £${sc.fit.modCost} to fit you</span>`:''}${l.year?`<span class="chip">${l.year}</span>`:''}${(l.mileage??rv?.stats?.lastMiles)!=null?`<span class="chip">${A.fmtMiles(l.mileage??rv.stats.lastMiles)}</span>`:''}${l.reg?`<span class="chip" style="background:var(--vis);color:#111;border:0">${esc(l.reg)}</span>`:''}${l.distance!=null?`<span class="chip">${l.distance} mi away</span>`:''}</div>
     <div class="scores">
       <div style="text-align:center">${ring(sc.score,'Overall')}<div class="verdict" style="background:${vcol};color:#111">${sc.verdict}</div></div>
       ${ring(sc.fit.score,'Fits you','sm')}
@@ -549,7 +549,7 @@ function renderFinds(){
   L.innerHTML = items.length ? items.map(({l,sc},i)=>`<button type="button" class="card listing" data-i="${i}" aria-label="View ${esc(l.title)}">
       ${l.image?`<img src="${esc(l.image)}" alt="" loading="lazy">`:'<div style="background:var(--s2);border-radius:10px"></div>'}
       <div><div class="ti">${esc(l.title)}</div>
-        <div class="meta"><b style="color:var(--ink)">${esc(l.sourceName||'eBay')}</b> · ${l.price!=null?'£'+l.price.toLocaleString('en-GB'):'Price not stated'}${l.priceKind==='auction'?' (bid)':''} · ${l.year||'?'} · ${l.mileage?A.fmtMiles(l.mileage):'? mi'} · ${l.distance!=null?l.distance+' mi away':(esc(l.location||'Location unknown')+' · distance unknown')}</div>
+        <div class="meta"><b style="color:var(--ink)">${esc(l.sourceName||'eBay')}</b> · ${l.price!=null?'£'+l.price.toLocaleString('en-GB'):'Price not stated'}${l.priceKind==='auction'?' (bid)':''}${sc.fit.modCost?` <span style="color:var(--amber)">+ £${sc.fit.modCost} mods</span>`:''} · ${l.year||'?'} · ${l.mileage?A.fmtMiles(l.mileage):'? mi'} · ${l.distance!=null?l.distance+' mi away':(esc(l.location||'Location unknown')+' · distance unknown')}</div>
         <div class="minis"><span class="mini" style="color:${col(sc.score)}">${sc.score} ${sc.verdict}</span><span class="mini">Fit ${sc.fit.score}</span><span class="mini">Deal ${sc.deal.score}</span>
           ${l.abs==='yes'?'<span class="chip g">ABS stated</span>':l.abs==='no'?'<span class="chip r">No ABS</span>':l.abs==='likely'?'<span class="chip a">ABS likely – check</span>':'<span class="chip a">ABS unknown – ask</span>'}
           ${l.replyReview?`<span class="chip ${l.replyReview.verdict==='good'?'g':l.replyReview.verdict==='walk'?'r':'a'}">💬 ${esc(l.replyReview.verdict==='good'?'Reply: good':l.replyReview.verdict==='walk'?'Reply: red flags':l.replyReview.verdict==='sold'?'Reply: sold':'Reply: check')}</span>`:''}
