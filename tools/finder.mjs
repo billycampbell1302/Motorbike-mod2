@@ -144,6 +144,8 @@ async function ebaySearch() {
     for (let page = 0; page < maxPages; page++) {
       const u = new URL('https://api.ebay.com/buy/browse/v1/item_summary/search');
       u.searchParams.set('q', q);
+      u.searchParams.set('category_ids', String((CFG.ebayCategories || ['422'])[0]));
+      u.searchParams.set('auto_correct', 'KEYWORD');
       u.searchParams.set('filter', filter);
       u.searchParams.set('limit', String(pageSize));
       u.searchParams.set('offset', String(page * pageSize));
@@ -167,11 +169,13 @@ async function ebaySearch() {
   const prev = readJSON(path.join(DATA, 'listings.json'), { items: [] });
   const prevById = Object.fromEntries((prev.items || []).filter(i => i.source === 'ebay').map(i => [i.id, i]));
   const items = [], photos = [];
-  let detailCalls = 0, reused = 0;
+  let detailCalls = 0, reused = 0, deferredDetails = 0;
+  const maxNewDetails = Math.max(1, Number(CFG.ebayMaxNewDetailsPerScan || 250));
   for (const [id, s] of found) {
     const previous = prevById[id];
-    // Already-known listings need no item-detail request: refresh summary fields only.
-    if (previous) {
+    // Fully enriched known listings need no item-detail request. Incomplete
+    // summary-only records are deliberately retried on later scans.
+    if (previous && previous.detailComplete !== false) {
       items.push({
         ...previous,
         title: s.title || previous.title,
@@ -185,10 +189,35 @@ async function ebaySearch() {
       reused++;
       continue;
     }
+    if (detailCalls >= maxNewDetails) {
+      // Preserve the summary so it can be enriched on a later scan rather than
+      // repeatedly losing the same new listings at the top of the search results.
+      const model = identify(s.title || '');
+      const loc = await locate(s.itemLocation?.postalCode);
+      const imgs = [s.image?.imageUrl].filter(Boolean);
+      items.push({
+        id, source: 'ebay', url: s.itemWebUrl, title: s.title,
+        price: parseFloat(s.price?.value || s.currentBidPrice?.value || 0) || null,
+        priceKind: (s.buyingOptions || []).includes('AUCTION') ? 'auction' : (s.buyingOptions || []).includes('BEST_OFFER') ? 'offers' : 'fixed',
+        image: imgs[0] || null, images: imgs,
+        location: [s.itemLocation?.city, loc?.area].filter(Boolean)[0] || loc?.outcode || '',
+        outcode: loc?.outcode || null,
+        distance: home && loc ? Math.round(miles(home, loc)) : null,
+        year: null, mileage: null, modelKey: model?.key || null,
+        abs: 'unknown', writeOff: null, seller: 'private',
+        sellerName: s.seller?.username || '',
+        listed: s.itemCreationDate || null,
+        firstSeen: previous?.firstSeen || new Date().toISOString(),
+        lastSeen: new Date().toISOString(), reg: null, regSource: null,
+        desc: '', extras: [], detailComplete: false,
+      });
+      deferredDetails++;
+      continue;
+    }
     let d = null;
     try {
-      d = await getJSON(`https://api.ebay.com/buy/browse/v1/item/${encodeURIComponent(id)}`, { headers: H });
       detailCalls++;
+      d = await getJSON(`https://api.ebay.com/buy/browse/v1/item/${encodeURIComponent(id)}`, { headers: H });
     } catch (e) { console.log('item failed', id, e.message); }
     const aspects = Object.fromEntries((d?.localizedAspects || []).map(a => [a.name.toLowerCase(), a.value]));
     const asp = (re) => Object.entries(aspects).find(([k]) => re.test(k))?.[1];
@@ -214,7 +243,7 @@ async function ebaySearch() {
       firstSeen: new Date().toISOString(),
       lastSeen: new Date().toISOString(),
       reg: regsInText[0] || null, regSource: regsInText[0] ? 'advert text' : null,
-      desc: desc.slice(0, 1200), extras: extrasFrom(text),
+      desc: desc.slice(0, 1200), extras: extrasFrom(text), detailComplete: !!d,
     };
     if (!item.reg && imgs.length) photos.push({ id, urls: imgs.slice(0, 6) });
     items.push(item);
@@ -229,7 +258,7 @@ async function ebaySearch() {
       items.push(old);
     }
   }
-  console.log(`eBay incremental scan: ${found.size} unique results; ${reused} known listings reused without detail calls; ${detailCalls} new detail calls; ${items.length - found.size} older listings retained`);
+  console.log(`eBay incremental scan: ${found.size} unique results; ${reused} known listings reused; ${detailCalls} detail calls; ${deferredDetails} new listings deferred for later enrichment; ${items.length - found.size} older listings retained`);
   return { items, photos };
 }
 
