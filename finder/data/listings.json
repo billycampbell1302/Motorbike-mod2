@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-22T23:31:14.007Z",
+ "updated": "2026-12-23T01:22:21.053Z",
  "status": "ok",
- "message": "Email alerts skipped: ALERTS_EMAIL / ALERTS_APP_PASSWORD not configured · eBay failed: url.slice is not a function · 0 from AutoTrader/Gumtree/Facebook (Gumtree: FAILED · 0 kept / 0 received; Facebook: FAILED · 0 kept / 0 received; Radius 100mi: 0 kept (0 outside excluded, 0 distance unknown))",
+ "message": "Email alerts skipped: ALERTS_EMAIL / ALERTS_APP_PASSWORD not configured · eBay failed: 429 https://api.ebay.com/buy/browse/v1/item_summary/search?q=suzuki+v-strom+650& · 0 from AutoTrader/Gumtree/Facebook (Gumtree: FAILED · 0 kept / 0 received; Facebook: FAILED · 0 kept / 0 received; Radius 100mi: 0 kept (0 outside excluded, 0 distance unknown))",
  "motApi": false,
  "count": 0,
  "items": []
