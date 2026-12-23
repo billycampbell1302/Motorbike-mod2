@@ -59,7 +59,7 @@ async function ebayToken() {
   });
   return j.access_token;
 }
-const PARTS = /\b(breaking|spares?|parts? only|for parts|wheel|rim|fairing|seat|screen|exhaust|silencer|mirror|tank|engine only|loom|forks?|shock|caliper|radiator|bracket|panel|manual|keys?|pannier rack|panniers?|top ?boxes?|storage boxes?|luggage|side cases?|tank bags?|tail bags?|crash bars?|covers?|phone holders?|mounts?|engine|gearbox)\b/i;
+const PARTS = /\b(breaking|spares?|parts? only|for parts|wheel|rim|fairing|seat|screen|exhaust|silencer|mirror|tank|engine only|loom|forks?|shock|caliper|radiator|bracket|panel|manual|keys?|pannier rack|panniers?|top ?box(?:es)?|storage box(?:es)?|luggage|side cases?|tank bags?|tail bags?|crash bars?|covers?|phone holders?|mounts?|engine|gearbox)\b/i;
 const WHOLE = /\b(mot|miles|v5|logbook|hpi|ride away|abs|registered|clean|reg)\b/i;
 
 async function fetchPhase() {
@@ -147,7 +147,8 @@ async function ebaySearch() {
   if (exhaustedQuota) throw new Error(exhaustedQuota);
   const H = { Authorization: `Bearer ${token}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_GB', 'Accept-Language': 'en-GB' };
   const home = await locate(CFG.home);
-  const filter = `price:[${CFG.minPrice}..${CFG.maxPrice}],priceCurrency:GBP,itemLocationCountry:GB`;
+  // eBay leaves classified ads out unless asked – and most UK motorbikes are listed as classified ads
+  const filter = `price:[${CFG.minPrice}..${CFG.maxPrice}],priceCurrency:GBP,itemLocationCountry:GB,buyingOptions:{FIXED_PRICE|AUCTION|BEST_OFFER|CLASSIFIED_AD}`;
   let found = new Map();
   // Search across all eBay categories: genuine motorcycles are sometimes miscategorised.
   // Page through each query so we do not silently stop at the first 100 results.
@@ -209,7 +210,7 @@ async function ebaySearch() {
         title: s.title || previous.title,
         url: s.itemWebUrl || previous.url,
         price: parseFloat(s.price?.value || s.currentBidPrice?.value || 0) || previous.price,
-        priceKind: (s.buyingOptions || []).includes('AUCTION') ? 'auction' : (s.buyingOptions || []).includes('BEST_OFFER') ? 'offers' : previous.priceKind,
+        priceKind: (s.buyingOptions || []).includes('AUCTION') ? 'auction' : (s.buyingOptions || []).includes('CLASSIFIED_AD') ? 'classified' : (s.buyingOptions || []).includes('BEST_OFFER') ? 'offers' : previous.priceKind,
         image: s.image?.imageUrl || previous.image,
         listed: s.itemCreationDate || previous.listed,
         lastSeen: new Date().toISOString(),
@@ -226,7 +227,7 @@ async function ebaySearch() {
       items.push({
         id, source: 'ebay', url: s.itemWebUrl, title: s.title,
         price: parseFloat(s.price?.value || s.currentBidPrice?.value || 0) || null,
-        priceKind: (s.buyingOptions || []).includes('AUCTION') ? 'auction' : (s.buyingOptions || []).includes('BEST_OFFER') ? 'offers' : 'fixed',
+        priceKind: (s.buyingOptions || []).includes('AUCTION') ? 'auction' : (s.buyingOptions || []).includes('CLASSIFIED_AD') ? 'classified' : (s.buyingOptions || []).includes('BEST_OFFER') ? 'offers' : 'fixed',
         image: imgs[0] || null, images: imgs,
         location: [s.itemLocation?.city, loc?.area].filter(Boolean)[0] || loc?.outcode || '',
         outcode: loc?.outcode || null,
@@ -260,7 +261,7 @@ async function ebaySearch() {
     const price = parseFloat(s.price?.value || s.currentBidPrice?.value || 0) || null;
     const item = {
       id, source: 'ebay', url: s.itemWebUrl, title: s.title, price,
-      priceKind: (s.buyingOptions || []).includes('AUCTION') ? 'auction' : (s.buyingOptions || []).includes('BEST_OFFER') ? 'offers' : 'fixed',
+      priceKind: (s.buyingOptions || []).includes('AUCTION') ? 'auction' : (s.buyingOptions || []).includes('CLASSIFIED_AD') ? 'classified' : (s.buyingOptions || []).includes('BEST_OFFER') ? 'offers' : 'fixed',
       image: imgs[0] || null, images: imgs.slice(0, 8),
       location: [s.itemLocation?.city, loc?.area].filter(Boolean)[0] || loc?.outcode || '', outcode: loc?.outcode || null,
       distance: home && loc ? Math.round(miles(home, loc)) : null,

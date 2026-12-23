@@ -275,22 +275,26 @@ export function isWholeBikeListing(title){
   if (!t || !identify(t)) return false;
   // Reject component/part adverts even when the bike model is mentioned for compatibility.
   const hardParts = /\b(?:engines?|gearboxes?|engine casings?|cylinder heads?|crankcases?|frames?|forks?|shock absorbers?|suspension kits?|radiators?|wheels?|rims?|tyres?|tires?|chains?|sprockets?|brake discs?|calipers?|mirrors?|fairings?|body panels?|windscreens?|windshields?|screens?|crash bars?|engine guards?|hand guards?|phone holders?|phone mounts?|sat nav mounts?|brackets?|manuals?|stickers?|decals?|key fobs?|spares?|parts?|exhausts?|silencers?|mufflers?|stators?|alternators?|fuel pumps?|switches?|instrument clusters?|speedometers?|dash clocks?|fog ?lamps?|air filters?|oil|lubricants?|tools?|balancing tools?|seats?|seat units?|pillion seats?|saddles?|ignition coils?|stick coils?|coils?|spark plugs?|swingarms?|swing arms?|mudguards?|fenders?|headlights?|taillights?|tail lights?|indicators?|induction kits?|carburettors?|carbs?|throttle bodies?|clutches?|clutch kits?|regulators?|rectifiers?|batteries?|wiring looms?|loom|starter motors?|fuel tanks?|petrol tanks?|radiator guards?|chain guards?|belly pans?|bellypans?|number plates?|registration plates?|bolts?|fasteners?)\b/i;
-  const accessories = /\b(?:top ?boxes?|top cases?|hard cases?|case systems?|aluminium cases?|aluminum cases?|pannier sets?|pannier kits?|panniers?|luggage kits?|luggage systems?|luggage|storage boxes?|side cases?|tail ?bags?|tank ?bags?|pannier racks?|luggage racks?|seat covers?|bike covers?)\b/i;
+  const accessories = /\b(?:top ?box(?:es)?|top cases?|hard cases?|case systems?|aluminium cases?|aluminum cases?|pannier sets?|pannier kits?|panniers?|luggage kits?|luggage systems?|luggage|storage box(?:es)?|side cases?|tail ?bags?|tank ?bags?|pannier racks?|luggage racks?|seat covers?|bike covers?)\b/i;
   if (/\b(?:breaking|spares? or repairs|parts only|not a complete bike|donor bike|engine only|gearbox only|frame only)\b/i.test(t)) return false;
-  if (hardParts.test(t)) return false;
-  const accessory = accessories.exec(t);
-  if (accessory) {
-    const model = identify(t);
-    const modelMatch = model?.re.exec(t);
-    // Allow luggage only when the title clearly says the complete bike is being sold
-    // and the luggage is an included/fitted extra after the model name.
-    const prefix = modelMatch ? t.slice(0, modelMatch.index + modelMatch[0].length) : '';
-    const suffix = modelMatch ? t.slice(modelMatch.index + modelMatch[0].length) : '';
-    const completeBike = /\b(?:motorbike|motorcycle|bike)\s+(?:for sale|included|with)\b/i.test(t) ||
-      /\b(?:with|includes?|including|fitted|comes with)\b/i.test(suffix) &&
-      !/\b(?:for|fits?|compatible with|replacement)\b/i.test(prefix + suffix.slice(0, accessory.index));
-    if (!completeBike) return false;
-  }
+  // Trailers, horseboxes and caravans share names with bikes (e.g. the Bateson "Deauville" horse trailer)
+  if (/\b(?:trailers?|horse ?box(?:es)?|bateson|ifor williams|caravans?|motorhomes?|campervans?)\b/i.test(t)) return false;
+  const partHit = hardParts.exec(t) || accessories.exec(t);
+  if (!partHit) return true;
+  // A whole bike advert often lists its extras in the title ("V-Strom 650, crash bars, heated grips, 12 months MOT").
+  // Keep it when the title has clear complete-bike signs and nothing saying the part "fits" a bike.
+  const bikeSigns = (t.match(/\b(?:19[89]\d|20[0-2]\d)\b|\bmot\b|\bmiles?\b|\bmileage\b|\b\d{1,3}k\b|\bv5c?\b|\bhpi\b|\babs\b|\bowners?\b|\bride away\b|\bfsh\b|\bservice history\b|\bdct\b|\b(?:motor ?bike|motorcycle)\b|\b[A-Z]{2}\d{2}\s?[A-Z]{3}\b|\b\d{2} ?reg\b/gi) || []).length;
+  const fitsPart = /\b(?:fits?|to fit|compatible|suits?|suitable for|replacement|oem|genuine part|pair of|set of)\b/i.test(t);
+  if (fitsPart) return false;
+  const modelMatch = identify(t)?.re.exec(t);
+  if (!modelMatch || partHit.index < modelMatch.index) return false; // "Exhaust Suzuki DL650…" is a part
+  // the part reads as an included extra: after "with/inc/fitted/comes with", or in a list after a separator
+  const lead = t.slice(modelMatch.index + modelMatch[0].length, partHit.index);
+  const asExtra = /\b(?:with|w\/|inc(?:l|luding|ludes)?|fitted|comes with|plus)\b|[,+&*\-–|\/]/i.test(lead);
+  if (asExtra && bikeSigns >= 1) return true;
+  if (/\b(?:with|inc(?:l|luding|ludes)?|fitted|comes with)\b/i.test(lead)) return true;
+  if (bikeSigns >= 2) return true;
+  return false;
   return true;
 }
 export function identify(text, year){
