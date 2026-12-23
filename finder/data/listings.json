@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T22:53:31.063Z",
+ "updated": "2026-12-23T23:02:27.978Z",
  "status": "ok",
  "message": "Email alerts skipped: ALERTS_EMAIL / ALERTS_APP_PASSWORD not configured · 36 on eBay within range (502 seen UK-wide for prices) · 50 from Gumtree/Facebook (Apify paused: allowance used ($5.01 of $5) – resumes 2027-01-20; Apify sweep not due yet (every 24h); Radius 100mi: 50 kept (40 outside excluded, 0 distance unknown))",
  "apifyUsage": {
@@ -12,7 +12,7 @@
    "name": "eBay",
    "state": "ok",
    "text": "36 bikes in range",
-   "checkedAt": "2026-12-23T22:53:18.938Z"
+   "checkedAt": "2026-12-23T23:01:31.821Z"
   },
   {
    "name": "Gumtree",
@@ -34,7 +34,7 @@
    "text": "not set up (optional)"
   }
  ],
- "engine": 4,
+ "engine": 5,
  "motApi": false,
  "dvla": false,
  "count": 77,
@@ -46,7 +46,7 @@
    "title": "Honda CBF 600, ABS, 2010.",
    "price": 1549,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/eXkAAeSwg0VrKqOS/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/eXkAAeSwg0VrKqOS/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/eXkAAeSwg0VrKqOS/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/gpYAAeSwFVRrKqOQ/s-l1600.jpg",
@@ -74,7 +74,7 @@
    "distance": 62,
    "sellerBikes": 2,
    "firstSeen": "2026-12-23T09:23:07.676Z",
-   "lastSeen": "2026-12-23T22:53:17.960Z",
+   "lastSeen": "2026-12-23T23:01:24.139Z",
    "year": 2010,
    "yearFrom": "advert details",
    "reg": "SV10LEF",
@@ -106,7 +106,7 @@
      "label": "Luggage"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "score": 82,
    "verdict": "Strong",
    "fit": 89,
@@ -124,7 +124,7 @@
    "title": "2017 Suzuki SV650 650cc Naked Motorcycle - 64765 Miles",
    "price": 1750,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/E2EAAeSwPWlrIrcY/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/E2EAAeSwPWlrIrcY/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/E2EAAeSwPWlrIrcY/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/ngMAAeSw-ElrIrca/s-l1600.jpg",
@@ -152,15 +152,15 @@
    "distance": 16,
    "sellerBikes": 5,
    "firstSeen": "2026-12-23T18:14:30.121Z",
-   "lastSeen": "2026-12-23T22:53:17.959Z",
+   "lastSeen": "2026-12-23T23:01:22.001Z",
    "year": 2017,
    "yearFrom": "advert details",
    "regHint": "17",
    "modelKey": "sv650",
    "mileage": 64765,
    "mileageFrom": "advert details",
-   "abs": "yes",
-   "absWhy": "The advert says it has ABS",
+   "abs": "standard",
+   "absWhy": "New bikes this size have had to have ABS since 2017",
    "motAd": {
     "until": "2027-12-16",
     "months": 12,
@@ -181,7 +181,7 @@
      "label": "Service history"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 8,
     "mid": 4000,
@@ -209,7 +209,7 @@
    "title": "Honda NT 700 VA 2008 Deauville FSH - *extra high windscreen*",
    "price": 1350,
    "priceKind": "offers",
-   "image": "https://i.ebayimg.com/images/g/uPwAAeSwsd9rJWNh/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/uPwAAeSwsd9rJWNh/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/uPwAAeSwsd9rJWNh/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/uIsAAeSwgDJrJWNg/s-l1600.jpg",
@@ -236,7 +236,7 @@
    "distance": 69,
    "sellerBikes": 1,
    "firstSeen": "2026-12-22T19:55:41.998Z",
-   "lastSeen": "2026-12-23T22:53:17.442Z",
+   "lastSeen": "2026-12-23T23:01:16.644Z",
    "year": 2008,
    "yearFrom": "advert details",
    "reg": "SL08UXT",
@@ -249,10 +249,9 @@
    "abs": "yes",
    "absWhy": "The advert says it has ABS",
    "motAd": {
-    "until": "2027-12-22",
-    "months": 12,
-    "days": 363,
-    "promised": true
+    "until": "2027-12-21",
+    "passed": "2026-12-21",
+    "days": 362
    },
    "flags": [
     {
@@ -284,7 +283,7 @@
      "label": "Service history"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "score": 79,
    "verdict": "Strong",
    "fit": 95,
@@ -335,7 +334,7 @@
     "months": 12,
     "days": 362
    },
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 10,
     "mid": 2875,
@@ -362,7 +361,7 @@
    "title": "Kawasaki Versys 650, 2007 model",
    "price": 2495,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/uTwAAeSwPP9rJ8NP/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/uTwAAeSwPP9rJ8NP/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/uTwAAeSwPP9rJ8NP/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/upUAAeSwRYdrJ8NP/s-l1600.jpg",
@@ -390,7 +389,7 @@
    "distance": 36,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T18:14:24.117Z",
-   "lastSeen": "2026-12-23T22:53:17.442Z",
+   "lastSeen": "2026-12-23T23:01:16.200Z",
    "year": 2007,
    "yearFrom": "advert details",
    "regHint": "07",
@@ -414,7 +413,7 @@
      "label": "Service history"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 6,
     "mid": 2390,
@@ -495,7 +494,7 @@
      "q": "e.Nt700 2011 47k only 2 owners HONDA DEAUVILLE NT 700 20"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "score": 78,
    "verdict": "Check ABS",
@@ -546,7 +545,7 @@
     "months": 12,
     "days": 283
    },
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "market": {
     "n": 17,
@@ -607,7 +606,7 @@
     "until": "2027-01-20",
     "days": 27
    },
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "market": {
     "n": 6,
@@ -631,7 +630,7 @@
    "title": "Kawasaki Er6f Great Condition Full Service History 2 Keys",
    "price": 2200,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/mhgAAeSwlqVrEBJc/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/mhgAAeSwlqVrEBJc/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/mhgAAeSwlqVrEBJc/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/ArEAAeSwgiprEBJa/s-l1600.jpg",
@@ -659,7 +658,7 @@
    "distance": 59,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:52:44.246Z",
-   "lastSeen": "2026-12-23T22:53:17.964Z",
+   "lastSeen": "2026-12-23T23:01:28.810Z",
    "year": 2013,
    "yearFrom": "advert details",
    "modelKey": "er6",
@@ -686,7 +685,7 @@
      "label": "Service history"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 10,
     "mid": 3120,
@@ -713,7 +712,7 @@
    "title": "honda nc750x 2014",
    "price": 2150,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/vgQAAeSwe0FrKra5/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/vgQAAeSwe0FrKra5/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/vgQAAeSwe0FrKra5/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/390AAeSw-w1rKra7/s-l1600.jpg",
@@ -735,7 +734,7 @@
    "distance": 52,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:22:44.424Z",
-   "lastSeen": "2026-12-23T22:53:17.443Z",
+   "lastSeen": "2026-12-23T23:01:18.110Z",
    "year": 2014,
    "yearFrom": "title",
    "modelKey": "ncx",
@@ -761,7 +760,7 @@
      "q": "comment on MOT Recent chain and sprocket changed Tyres in good condition R"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 10,
     "mid": 3215,
@@ -837,7 +836,7 @@
      "q": "or these, a big plus) Fresh oil & filter will be done for"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "market": {
     "n": 7,
@@ -898,7 +897,7 @@
     "months": 12,
     "days": 362
    },
-   "ev": 4,
+   "ev": 5,
    "alsoOn": [
     {
      "source": "ebay",
@@ -991,7 +990,7 @@
      "q": "ll October 10th 2027. No advisory’s The bikes mileage is 8"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "market": {
     "n": 7,
@@ -1007,6 +1006,112 @@
    "verdict": "Strong",
    "fit": 94,
    "deal": 57
+  },
+  {
+   "id": "v1|227486648470|0",
+   "source": "ebay",
+   "url": "https://www.ebay.co.uk/itm/227486648470?_skw=suzuki+gsf650&hash=item34f742c896:g:nEYAAeSw--hrDWVH",
+   "title": "Suzuki GSF 650",
+   "price": 2150,
+   "priceKind": "classified",
+   "image": "https://i.ebayimg.com/images/g/nEYAAeSw--hrDWVH/s-l1600.jpg",
+   "images": [
+    "https://i.ebayimg.com/images/g/nEYAAeSw--hrDWVH/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/IwAAAeSwvo1rDWVH/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/p5wAAeSwjjRrDWVH/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/gWEAAeSw9CRrDWVH/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/qbYAAeSwH6FrDWVH/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/JOwAAeSwh7RrDWVH/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/pLsAAeSwK3prDWVG/s-l1600.jpg"
+   ],
+   "seller": "dealer",
+   "sellerName": "jbbdmb0",
+   "listed": "2026-08-22T10:30:05.000Z",
+   "given": {
+    "year": 2006,
+    "mileage": 19603,
+    "model": "GSF"
+   },
+   "desc": "Suzuki GSF 650\nBandit\n£2,150.00\n(No VAT)\nSuzuki bandit 650\nGood clean condition\nThis bike has been lowered by 30mm\nA shortened sidestand to suit has been fitted\nComes with original parts\nTail tidy\nEngine bars\nScorpion exhaust can\nWill come fully serviced and 1 years mot\n1 month warranty\nPlease call us on [phone number: see the advert] for more information\nJB BIKES LIMITED\n[phone number: see the advert]\n[phone number: see the advert]\n[phone number: see the advert]\nthe factory\nelm road\nwisbech\nCambridgeshire\nPE132TB\nPlease call to check availability of stock.\neBay vehicle check: it has had a different number plate.\neBay vehicle check: no write-off recorded.\nYear: 2006. Mileage: 19603. Reg. Mark: **06 ***. Colour: Red. Engine Size: 656. Manufacturer: Suzuki. Model: GSF. Type: Other. Date of 1st Registration: 20060428",
+   "detailComplete": true,
+   "location": "Fenland",
+   "outcode": "PE13",
+   "distance": 66,
+   "sellerBikes": 3,
+   "firstSeen": "2026-12-23T18:14:32.326Z",
+   "lastSeen": "2026-12-23T23:01:23.736Z",
+   "year": 2006,
+   "yearFrom": "advert details",
+   "regHint": "06",
+   "modelKey": "bandit650",
+   "mileage": 19603,
+   "mileageFrom": "advert details",
+   "abs": "unknown",
+   "absWhy": "Not mentioned in the advert. It was an option on this model.",
+   "motAd": {
+    "until": "2027-12-23",
+    "months": 1,
+    "promised": true,
+    "days": 364
+   },
+   "flags": [
+    {
+     "k": "replated",
+     "lvl": "info",
+     "t": "It has had a different number plate. Check its MOT history under the one on the V5C",
+     "q": "vailability of stock. eBay vehicle check: it has had a different number plate. eBay vehicle check: no w"
+    },
+    {
+     "k": "lowered",
+     "lvl": "warn",
+     "t": "Has been lowered: at 6ft you’d want the original links or springs back",
+     "pts": -2,
+     "q": "ndition This bike has been lowered by 30mm A shortened sides"
+    },
+    {
+     "k": "serviced",
+     "lvl": "good",
+     "t": "Recently serviced",
+     "pts": 1,
+     "q": "exhaust can Will come fully serviced and 1 years mot 1 month w"
+    },
+    {
+     "k": "warranty",
+     "lvl": "good",
+     "t": "Comes with a warranty",
+     "pts": 1,
+     "q": "viced and 1 years mot 1 month warranty Please call us on 0194547"
+    }
+   ],
+   "extras": [
+    {
+     "key": "bars",
+     "label": "Crash bars"
+    }
+   ],
+   "ev": 5,
+   "market": {
+    "n": 6,
+    "mid": 2425,
+    "low": 2210,
+    "high": 2640,
+    "years": [
+     2006,
+     2007
+    ]
+   },
+   "score": 76,
+   "verdict": "Check ABS",
+   "fit": 80,
+   "deal": 71,
+   "shortlistEligible": true,
+   "shortlistReasons": [
+    "ABS not stated: ask the seller"
+   ],
+   "history": {
+    "level": "checked",
+    "text": "eBay’s vehicle check shows no write-off"
+   }
   },
   {
    "id": "ap-8c89c833aea9",
@@ -1073,7 +1178,7 @@
      "q": "years and comes with full Service History of that period. Brand ne"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "market": {
     "n": 11,
@@ -1127,7 +1232,7 @@
    "yearFrom": "title",
    "mileageFrom": "advert text",
    "absWhy": "Not mentioned in the advert. It was an option on this model.",
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "market": {
     "n": 6,
@@ -1187,7 +1292,7 @@
    "yearFrom": "title",
    "mileageFrom": "advert text",
    "absWhy": "Not mentioned in the advert. In the UK the half-faired 1250S had ABS as standard and the unfaired one never had it, so check the photos.",
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "market": {
     "n": 17,
@@ -1246,7 +1351,7 @@
    "mileageFrom": "mileage stated",
    "absWhy": "Not mentioned in the advert. It was an option on this model.",
    "keepers": 3,
-   "ev": 4,
+   "ev": 5,
    "score": 74,
    "verdict": "Check ABS",
    "fit": 78,
@@ -1254,89 +1359,6 @@
    "history": {
     "level": "checked",
     "text": "Gumtree’s history check shows no write-off or theft record"
-   }
-  },
-  {
-   "id": "v1|267873182785|0",
-   "source": "ebay",
-   "url": "https://www.ebay.co.uk/itm/267873182785?_skw=yamaha+fz6+fazer&hash=item3e5e7c6441:g:wwQAAeSwS2hrITEx",
-   "title": "YAMAHA FZ6 FAZER 2007 HPI CLEAR | MOT, SERVICE & 3 MONTH WARRANTY",
-   "price": 2295,
-   "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/wwQAAeSwS2hrITEx/s-l225.jpg",
-   "images": [
-    "https://i.ebayimg.com/images/g/wwQAAeSwS2hrITEx/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/EFYAAeSwZrBrITEj/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/TNkAAeSwLlVrITE9/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/RDcAAeSwDj5rIS-d/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/S1oAAeSwF39rITE7/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/wDoAAeSw4V9rITEk/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/SUsAAeSwDj5rITE-/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/wwEAAeSw~wNrITE8/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/Ec4AAeSwvHVrITEp/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/SjsAAeSw3V1rITEn/s-l1600.jpg"
-   ],
-   "seller": "dealer",
-   "sellerName": "connectmotorcyclesalesltd",
-   "listed": "2026-12-15T12:25:54.000Z",
-   "given": {
-    "year": 2007,
-    "mileage": 32969,
-    "model": "FZ"
-   },
-   "desc": "YAMAHA FZ6 FAZER 2007 HPI CLEAR | MOT, SERVICE & 3 MONTH WARRANTY\nDELIVERY AVAILABLE\n£2,295.00\nHere we have for sale a Yamaha FZ6 Fazer in good condition. Upon sale, this will come with a 12 month MOT, serviced at its current mileage and accompanied by a 3 month part and labour warranty. Both tyres are in good condition. We have the V5, Owner's manual, 3 keys inc. the red master and service book for this bike.\nPlease view the pictures and do not hesitate to contact us if you have any questions.\nViewing by appointment only.\nCredit/Debit cards accepted.\nDelivery Available\nconnect motorcycle sales ltd\n[phone number: see the advert]\n[phone number: see the advert]\n[phone number: see the advert]\nunit 3 princewood\ncorby\nNorthamptonshire\nNN174AP\nWe are open to viewings 09:00 to 15:00 Monday to Friday by appointment.\neBay vehicle check: no write-off recorded.\nYear: 2007. Mileage: 32969. Reg. Mark: **57 ***. Colour: Black. Engine Size: 599. Manufacturer: Yamaha. Model: FZ. Type: Sports Touring. Gears: Six-speed manual. Start Type: Electric start. Drive Type: Chain. Date of 1st Registration: 20070927",
-   "detailComplete": true,
-   "location": "North Northamptonshire",
-   "outcode": "NN17",
-   "distance": 79,
-   "sellerBikes": 10,
-   "firstSeen": "2026-12-23T18:14:34.987Z",
-   "lastSeen": "2026-12-23T22:53:17.962Z",
-   "year": 2007,
-   "yearFrom": "advert details",
-   "regHint": "57",
-   "modelKey": "fz6",
-   "mileage": 32969,
-   "mileageFrom": "advert details",
-   "abs": "unknown",
-   "absWhy": "Not mentioned in the advert. It was an option on this model.",
-   "motAd": {
-    "until": "2027-12-15",
-    "months": 12,
-    "days": 356,
-    "promised": true
-   },
-   "flags": [
-    {
-     "k": "warranty",
-     "lvl": "good",
-     "t": "Comes with a warranty",
-     "pts": 1,
-     "q": "LEAR | MOT, SERVICE & 3 MONTH WARRANTY YAMAHA FZ6 FAZER 2007 HPI"
-    }
-   ],
-   "ev": 4,
-   "market": {
-    "n": 9,
-    "mid": 2495,
-    "low": 2295,
-    "high": 2635,
-    "years": [
-     2005,
-     2009
-    ]
-   },
-   "score": 74,
-   "verdict": "Check ABS",
-   "fit": 74,
-   "deal": 73,
-   "shortlistEligible": true,
-   "shortlistReasons": [
-    "ABS not stated: ask the seller"
-   ],
-   "history": {
-    "level": "checked",
-    "text": "eBay’s vehicle check shows no write-off"
    }
   },
   {
@@ -1396,7 +1418,7 @@
      "q": "tion, MOT August 2027 1 key. viewings welcome Ashford"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "market": {
     "n": 12,
@@ -1414,103 +1436,13 @@
    "deal": 63
   },
   {
-   "id": "v1|267815552313|0",
-   "source": "ebay",
-   "url": "https://www.ebay.co.uk/itm/267815552313?_skw=honda+cbf1000&hash=item3e5b0d0539:g:bjoAAeSwxKJrGqu-",
-   "title": "Honda CBF1000 Silver 2009 Sports Tourer 27k Good History Clean Condition",
-   "price": 2300,
-   "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/bjoAAeSwxKJrGqu-/s-l225.jpg",
-   "images": [
-    "https://i.ebayimg.com/images/g/bjoAAeSwxKJrGqu-/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/gE4AAeSwe7BrGq4J/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/fzgAAeSweJVrGq4f/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/dfgAAeSw1xxrGqli/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/g14AAeSwY9lrGqlh/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/eXMAAeSw4V9rGqlj/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/fsQAAeSwyLVrGqvA/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/hpAAAeSw-ElrGqu-/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/hdMAAeSwYIBrGqvA/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/dWYAAeSwlT9rGqli/s-l1600.jpg"
-   ],
-   "seller": "dealer",
-   "sellerName": "sslauto",
-   "listed": "2026-10-16T18:50:54.000Z",
-   "given": {
-    "year": 2009,
-    "mileage": 27000,
-    "model": "CBF"
-   },
-   "desc": "Honda CBF1000 Silver 2009 Sports Tourer 27k Good History Clean Condition\nPart Exchange and Delivery Possible\n£2,300.00\nHonda CBF1000 Silver 2009 Sports Tourer 27k Good History Clean Condition, two keys, original book pack, service history record and file, sold with a new MOT, more pictures available within the Item Description link. Click on “see other items” link to view our current listed stock, more bikes available to view in store. Drop in, call, text, WhatsApp or email to enquire or arrange a viewing or video, we can deliver and collect. Showroom number is [phone number: see the advert], text or WhatsApp [phone number: see the advert], email via the advert. Trade enquiries also welcomed. SSL is a family business run by bike enthusiasts having been around since the 80’s. Up to 80 bikes on display in our showroom, Adventure Bikes, Sports Bikes, Classics, Enduro, Quads, Scooters, E Bikes, Scooters, Trials, Custom, Cruisers, Naked Sports Bikes, Supermoto, Adventure Sports, Dual Sport and Modern Retros. Our bikes go through our own workshop prior to delivery for servicing if due, PDI and safety checks prior to being presented for MOT test if required. SSL are authorised and regulated by the Financial Conduct Authority, we can introduce you to several finance providers with finance packages from 9.9% APR on qualifying vehicles up to ten years old. Bikes, cars, pickups and vans are welcomed in part exchange, send your PX details via our WhatsApp to [phone number: see the advert], located near Petersfield, Hants, GU31 5AE. Find us on Facebook and Instagram.\nSSL Auto\nPop in, Call, email, Whatsapp or text to arrange an appointment or video viewing.\n[phone number: see the advert]\n[phone number: see the advert]\n[phone number: see the advert]\nUnit 5a\nUpper Adhurst Industrial Park\nPetersfield\nHampshire\nGU31 5AE\nSSL Auto showroom displaying up to 100 bikes is open six days a week\neBay vehicle check: no write-off recorded.\nYear: 2009. Mileage: 27000. Reg. Mark: **09 ***. Colour: Silver. Engine Size: 998. Manufacturer: Honda. Model: CBF. Type: Sports Touring. Gears: Six-speed manual. Start Type: Electric start. Drive Type: Chain. Date of 1st Registration: 20090502. Metallic Paint: Yes. V5 Registration Document: Present. Extra Features: Rolling bars/Frame sliders, V5 Registration Document",
-   "detailComplete": true,
-   "location": "Chichester",
-   "outcode": "GU31",
-   "distance": 93,
-   "sellerBikes": 1,
-   "firstSeen": "2026-12-23T18:14:28.819Z",
-   "lastSeen": "2026-12-23T22:53:17.445Z",
-   "year": 2009,
-   "yearFrom": "advert details",
-   "reg": "SH09BFJ",
-   "regSource": "photo (100% sure)",
-   "regAge": "Mar to Aug 2009",
-   "regHint": "09",
-   "regFits": true,
-   "modelKey": "cbf1000",
-   "mileage": 27000,
-   "mileageFrom": "advert details",
-   "abs": "unknown",
-   "absWhy": "Not mentioned in the advert. It was a £300 option on the 2006–09 bikes, and standard on the Deluxe Touring version.",
-   "motAd": {
-    "until": "2027-10-16",
-    "months": 12,
-    "days": 296
-   },
-   "extras": [
-    {
-     "key": "history",
-     "label": "Service history"
-    }
-   ],
-   "ev": 4,
-   "alsoOn": [
-    {
-     "source": "Gumtree",
-     "url": "https://www.gumtree.com/p/honda-motorbikes/honda-cbf1000-silver-2009-sports-tourer-27k-good-history-clean-condition/1803940854"
-    }
-   ],
-   "keepers": 7,
-   "market": {
-    "n": 15,
-    "mid": 2590,
-    "low": 2320,
-    "high": 2750,
-    "years": [
-     2007,
-     2011
-    ]
-   },
-   "score": 73,
-   "verdict": "Check ABS",
-   "fit": 71,
-   "deal": 74,
-   "shortlistEligible": true,
-   "shortlistReasons": [
-    "ABS not stated: ask the seller"
-   ],
-   "history": {
-    "level": "checked",
-    "text": "eBay’s vehicle check shows no write-off"
-   }
-  },
-  {
    "id": "v1|206769165595|0",
    "source": "ebay",
    "url": "https://www.ebay.co.uk/itm/206769165595?_skw=honda+cbf600&hash=item302467151b:g:6FwAAeSwTpVq090I",
    "title": "Honda CBF600 – Long MOT – Service - New Chain & Sprockets",
    "price": 1695,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/6FwAAeSwTpVq090I/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/6FwAAeSwTpVq090I/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/6FwAAeSwTpVq090I/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/sSsAAeSwNA1q090J/s-l1600.jpg",
@@ -1536,7 +1468,7 @@
    "distance": 80,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:23:08.105Z",
-   "lastSeen": "2026-12-23T22:53:17.961Z",
+   "lastSeen": "2026-12-23T23:01:24.524Z",
    "year": 2004,
    "yearFrom": "advert text",
    "modelKey": "cbf600",
@@ -1577,7 +1509,7 @@
      "label": "Luggage"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "score": 72,
    "verdict": "Check ABS",
    "fit": 80,
@@ -1586,6 +1518,157 @@
    "shortlistReasons": [
     "ABS not stated: ask the seller"
    ]
+  },
+  {
+   "id": "v1|267873182785|0",
+   "source": "ebay",
+   "url": "https://www.ebay.co.uk/itm/267873182785?_skw=yamaha+fz6+fazer&hash=item3e5e7c6441:g:wwQAAeSwS2hrITEx",
+   "title": "YAMAHA FZ6 FAZER 2007 HPI CLEAR | MOT, SERVICE & 3 MONTH WARRANTY",
+   "price": 2295,
+   "priceKind": "classified",
+   "image": "https://i.ebayimg.com/images/g/wwQAAeSwS2hrITEx/s-l1600.jpg",
+   "images": [
+    "https://i.ebayimg.com/images/g/wwQAAeSwS2hrITEx/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/EFYAAeSwZrBrITEj/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/TNkAAeSwLlVrITE9/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/RDcAAeSwDj5rIS-d/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/S1oAAeSwF39rITE7/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/wDoAAeSw4V9rITEk/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/SUsAAeSwDj5rITE-/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/wwEAAeSw~wNrITE8/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/Ec4AAeSwvHVrITEp/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/SjsAAeSw3V1rITEn/s-l1600.jpg"
+   ],
+   "seller": "dealer",
+   "sellerName": "connectmotorcyclesalesltd",
+   "listed": "2026-12-15T12:25:54.000Z",
+   "given": {
+    "year": 2007,
+    "mileage": 32969,
+    "model": "FZ"
+   },
+   "desc": "YAMAHA FZ6 FAZER 2007 HPI CLEAR | MOT, SERVICE & 3 MONTH WARRANTY\nDELIVERY AVAILABLE\n£2,295.00\nHere we have for sale a Yamaha FZ6 Fazer in good condition. Upon sale, this will come with a 12 month MOT, serviced at its current mileage and accompanied by a 3 month part and labour warranty. Both tyres are in good condition. We have the V5, Owner's manual, 3 keys inc. the red master and service book for this bike.\nPlease view the pictures and do not hesitate to contact us if you have any questions.\nViewing by appointment only.\nCredit/Debit cards accepted.\nDelivery Available\nconnect motorcycle sales ltd\n[phone number: see the advert]\n[phone number: see the advert]\n[phone number: see the advert]\nunit 3 princewood\ncorby\nNorthamptonshire\nNN174AP\nWe are open to viewings 09:00 to 15:00 Monday to Friday by appointment.\neBay vehicle check: no write-off recorded.\nYear: 2007. Mileage: 32969. Reg. Mark: **57 ***. Colour: Black. Engine Size: 599. Manufacturer: Yamaha. Model: FZ. Type: Sports Touring. Gears: Six-speed manual. Start Type: Electric start. Drive Type: Chain. Date of 1st Registration: 20070927",
+   "detailComplete": true,
+   "location": "North Northamptonshire",
+   "outcode": "NN17",
+   "distance": 79,
+   "sellerBikes": 10,
+   "firstSeen": "2026-12-23T18:14:34.987Z",
+   "lastSeen": "2026-12-23T23:01:25.775Z",
+   "year": 2007,
+   "yearFrom": "advert details",
+   "regHint": "57",
+   "modelKey": "fz6",
+   "mileage": 32969,
+   "mileageFrom": "advert details",
+   "abs": "unknown",
+   "absWhy": "Not mentioned in the advert. It was an option on this model.",
+   "motAd": {
+    "until": "2027-12-23",
+    "months": 12,
+    "promised": true,
+    "days": 364
+   },
+   "flags": [
+    {
+     "k": "warranty",
+     "lvl": "good",
+     "t": "Comes with a warranty",
+     "pts": 1,
+     "q": "LEAR | MOT, SERVICE & 3 MONTH WARRANTY YAMAHA FZ6 FAZER 2007 HPI"
+    }
+   ],
+   "ev": 5,
+   "market": {
+    "n": 9,
+    "mid": 2495,
+    "low": 2295,
+    "high": 2635,
+    "years": [
+     2005,
+     2009
+    ]
+   },
+   "score": 72,
+   "verdict": "Check ABS",
+   "fit": 74,
+   "deal": 70,
+   "shortlistEligible": true,
+   "shortlistReasons": [
+    "ABS not stated: ask the seller"
+   ],
+   "history": {
+    "level": "checked",
+    "text": "eBay’s vehicle check shows no write-off"
+   }
+  },
+  {
+   "id": "ap-25bdf44b0253",
+   "source": "facebook",
+   "sourceName": "Facebook",
+   "url": "https://www.facebook.com/marketplace/item/3425215454305588/",
+   "title": "2008 Honda GB",
+   "price": 1550,
+   "priceKind": "fixed",
+   "image": "https://scontent-iad6-1.xx.fbcdn.net/v/t39.30808-6/855449978_122211872078470634_8708891509554140557_n.jpg?stp=c0.132.1200.1200a_dst-jpg_tt6&cstp=mx1200x1200&ctp=s261x260&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=454cf4&_nc_ohc=cPf_H9MLSwQQ7kNvwFSz_yP&_nc_oc=AdoLlJXhU4ZV8_BQmPzxxjCFiaWuP5o94Rt-4f3SkzRKKrlsU-KKy9_oPYgSYXtaWr6jWd0jOY1-e731q8xp2AzP&_nc_zt=23&_nc_ht=scontent-iad6-1.xx&_nc_gid=KzXMvYzYeCFZUtGEwggx6w&_nc_ss=70389&oh=00_AQW7q5vDHS2tZou_kFMoVxjFZjDSijqAMg-IDke2wx-zFw&oe=6B2F4C1B",
+   "images": [
+    "https://scontent-iad6-1.xx.fbcdn.net/v/t39.30808-6/855449978_122211872078470634_8708891509554140557_n.jpg?stp=c0.132.1200.1200a_dst-jpg_tt6&cstp=mx1200x1200&ctp=s261x260&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=454cf4&_nc_ohc=cPf_H9MLSwQQ7kNvwFSz_yP&_nc_oc=AdoLlJXhU4ZV8_BQmPzxxjCFiaWuP5o94Rt-4f3SkzRKKrlsU-KKy9_oPYgSYXtaWr6jWd0jOY1-e731q8xp2AzP&_nc_zt=23&_nc_ht=scontent-iad6-1.xx&_nc_gid=KzXMvYzYeCFZUtGEwggx6w&_nc_ss=70389&oh=00_AQW7q5vDHS2tZou_kFMoVxjFZjDSijqAMg-IDke2wx-zFw&oe=6B2F4C1B",
+    "https://scontent-ord5-1.xx.fbcdn.net/v/t39.30808-6/855449978_122211872078470634_8708891509554140557_n.jpg?stp=dst-jpg_tt6&cstp=mx1200x1600&ctp=s960x960&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=454cf4&_nc_ohc=cPf_H9MLSwQQ7kNvwEaiTB7&_nc_oc=AdpAqr9uvHvCMn8EGWYkFwDCXzEueuhUHws3sTRyIt_xAuigDeN4LYyT3mQi98SexGc&_nc_zt=23&_nc_ht=scontent-ord5-1.xx&_nc_gid=DeWTykQtCw4iVZkz6yTUuQ&_nc_ss=70389&oh=00_AQU3LPv9eolrz8acz1HsXpeLz6ohUdLtLJuXuw_bDbwNMA&oe=6B2F4C1B",
+    "https://scontent-ord5-2.xx.fbcdn.net/v/t39.30808-6/814233207_122207973266470634_7706350486055576305_n.jpg?stp=dst-jpg_tt6&cstp=mx1200x1600&ctp=s960x960&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=8t8OxU-ELOoQ7kNvwEK_VJD&_nc_oc=AdoJJDYiHhoukzMn7iniP3fhcI0oRTyS8Ofu7ZK819XrsftPE5yDMOHUd935qn8C3H0&_nc_zt=23&_nc_ht=scontent-ord5-2.xx&_nc_gid=DeWTykQtCw4iVZkz6yTUuQ&_nc_ss=70389&oh=00_AQUL062igekUeELG1Cn0H1lI2mhTJhIgO-Cp6kcfnvAm9w&oe=6B2F6996",
+    "https://scontent-ord5-1.xx.fbcdn.net/v/t39.30808-6/814631041_122207973314470634_3311381030813826733_n.jpg?stp=dst-jpg_tt6&cstp=mx1600x1200&ctp=s960x960&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=JGk_XL7KgJEQ7kNvwGID1rP&_nc_oc=Adoi5_kBt8wg3uHVsnFNxV0iUUywx3JDkqvO91XLrqXiacOjIVLN59wnm3DSCfqjN_o&_nc_zt=23&_nc_ht=scontent-ord5-1.xx&_nc_gid=DeWTykQtCw4iVZkz6yTUuQ&_nc_ss=70389&oh=00_AQX-QuqdBQJPXOoO0aY_hvTisM-nf9j5Rlv7xjMIe8lfZA&oe=6B2F6AD4",
+    "https://scontent-ord5-2.xx.fbcdn.net/v/t39.30808-6/814535972_122207973320470634_5203539007851352590_n.jpg?stp=dst-jpg_tt6&cstp=mx1200x1600&ctp=s960x960&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=KX9SOkzIWXQQ7kNvwGJlmvI&_nc_oc=AdpOAxK05jdZNSEl6JntASSAu-njLpEvH0qd8Sa1l7GA6aM2dtJhNc-xVgni6yIj234&_nc_zt=23&_nc_ht=scontent-ord5-2.xx&_nc_gid=DeWTykQtCw4iVZkz6yTUuQ&_nc_ss=70389&oh=00_AQVJqthzFYTvQd8Wt3BTW8ipKF4zWBldeeavhzevHqdgIw&oe=6B2F6373",
+    "https://scontent-ord5-2.xx.fbcdn.net/v/t39.30808-6/814575894_122207973326470634_7795285591730839131_n.jpg?stp=dst-jpg_tt6&cstp=mx1200x1600&ctp=s960x960&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=tPV0xiItKwEQ7kNvwGKYpod&_nc_oc=Adp8Qh9CrLb8U7T9N5xDB4xW2MqhiqZCVNJf_QB2MQnI_P_vawzTXF-7lzKG5ZWqYCM&_nc_zt=23&_nc_ht=scontent-ord5-2.xx&_nc_gid=DeWTykQtCw4iVZkz6yTUuQ&_nc_ss=70389&oh=00_AQXPzyWpD0bBzqWDQQdLrbjf2RFSVjOe_vcU-DAtP5SUng&oe=6B2F75B8",
+    "https://scontent-ord5-2.xx.fbcdn.net/v/t39.30808-6/813861957_122207973368470634_1617978817462641791_n.jpg?stp=dst-jpg_tt6&cstp=mx1200x1600&ctp=s960x960&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=o5TSM7RhmuEQ7kNvwGtjXKJ&_nc_oc=AdrTbWZkc40nsbOzCS7EGfJ0aCFvycSLFUGlIZixvNi63b_UNCo4uU72TDw5dm6NlRg&_nc_zt=23&_nc_ht=scontent-ord5-2.xx&_nc_gid=DeWTykQtCw4iVZkz6yTUuQ&_nc_ss=70389&oh=00_AQWnf-P4-C8pjMtKXUxWMHl4wfCq62jrq43Rm_cEsgbddA&oe=6B2F70E0",
+    "https://scontent-ord5-2.xx.fbcdn.net/v/t39.30808-6/814535974_122207973386470634_3338035078092239500_n.jpg?stp=dst-jpg_tt6&cstp=mx1600x1200&ctp=s960x960&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=WufNtSsszAoQ7kNvwEJ-T2a&_nc_oc=Adoo9s8BNKfX-rlx0mDww2mxSuaq2B4omS_nzZhMX67A5n_uB2rgUu6BelkjM3tU2Sg&_nc_zt=23&_nc_ht=scontent-ord5-2.xx&_nc_gid=DeWTykQtCw4iVZkz6yTUuQ&_nc_ss=70389&oh=00_AQWmMx3mtHtGGEMOncXVXneFsIjTb29vI3kbY8mBXMwckA&oe=6B2F7336"
+   ],
+   "location": "Corby",
+   "distance": 78,
+   "year": 2008,
+   "mileage": 26000,
+   "modelKey": "cbf600",
+   "abs": "unknown",
+   "seller": "private",
+   "listed": "2026-09-18T04:47:54.000Z",
+   "desc": "Honda CBF 600 – 2008 – 26,000 miles – £1,550 ONO\n\nFor sale is my Honda CBF 600, 2008, finished in silver.\n\nA reliable, comfortable and easy-to-ride motorcycle, ideal for commuting, weekend rides or longer journeys. The CBF 600 is well known for its dependable engine and excellent all-round practicality.\n\nDetails:\n\n- Honda CBF 600\n- 2008\n- 26,000 miles\n- Silver\n- £1,550 ONO – open to reasonable offers\n- MOT passed just one week ago\n- Good condition tyres\n- Engine oil and oil filter recently changed\n- Front and rear brake pads recently replaced\n\nThe bike runs well and is ready to ride. Recent maintenance includes a fresh oil and filter change and new brake pads front and rear. Tyres are also in good condition.\n\nMOT was completed just one week ago.\n\nViewing is welcome. Please message me if you are interested or would like to arrange a viewing.\n\n£1,550 ONO – reasonable offers considered.",
+   "firstSeen": "2026-12-21T21:08:33.211Z",
+   "lastSeen": "2026-12-21T21:08:33.211Z",
+   "shortlistEligible": true,
+   "shortlistReasons": [
+    "ABS not stated: ask the seller"
+   ],
+   "yearFrom": "title",
+   "mileageFrom": "advert text",
+   "absWhy": "Not mentioned in the advert. It was an option on this model.",
+   "motAd": {
+    "until": "2027-09-18",
+    "months": 12,
+    "days": 268
+   },
+   "flags": [
+    {
+     "k": "serviced",
+     "lvl": "good",
+     "t": "Recently serviced",
+     "pts": 1,
+     "q": "aintenance includes a fresh oil and filter change and new"
+    }
+   ],
+   "ev": 5,
+   "sellerBikes": 1,
+   "market": {
+    "n": 6,
+    "mid": 1885,
+    "low": 1540,
+    "high": 2220,
+    "years": [
+     2004,
+     2010
+    ]
+   },
+   "score": 72,
+   "verdict": "Check ABS",
+   "fit": 78,
+   "deal": 65
   },
   {
    "id": "ap-5ddfdc1a0046",
@@ -1623,7 +1706,7 @@
    "regAge": "Mar to Aug 2010",
    "regFits": true,
    "absWhy": "Not mentioned in the advert. It was an option on this model.",
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "score": 72,
    "verdict": "Check ABS",
@@ -1688,7 +1771,7 @@
      "q": "l luggage set Fairly new tyres and the brake disks thems"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "market": {
     "n": 6,
@@ -1706,13 +1789,104 @@
    "deal": 64
   },
   {
+   "id": "v1|267815552313|0",
+   "source": "ebay",
+   "url": "https://www.ebay.co.uk/itm/267815552313?_skw=honda+cbf1000&hash=item3e5b0d0539:g:bjoAAeSwxKJrGqu-",
+   "title": "Honda CBF1000 Silver 2009 Sports Tourer 27k Good History Clean Condition",
+   "price": 2300,
+   "priceKind": "classified",
+   "image": "https://i.ebayimg.com/images/g/bjoAAeSwxKJrGqu-/s-l1600.jpg",
+   "images": [
+    "https://i.ebayimg.com/images/g/bjoAAeSwxKJrGqu-/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/gE4AAeSwe7BrGq4J/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/fzgAAeSweJVrGq4f/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/dfgAAeSw1xxrGqli/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/g14AAeSwY9lrGqlh/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/eXMAAeSw4V9rGqlj/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/fsQAAeSwyLVrGqvA/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/hpAAAeSw-ElrGqu-/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/hdMAAeSwYIBrGqvA/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/dWYAAeSwlT9rGqli/s-l1600.jpg"
+   ],
+   "seller": "dealer",
+   "sellerName": "sslauto",
+   "listed": "2026-10-16T18:50:54.000Z",
+   "given": {
+    "year": 2009,
+    "mileage": 27000,
+    "model": "CBF"
+   },
+   "desc": "Honda CBF1000 Silver 2009 Sports Tourer 27k Good History Clean Condition\nPart Exchange and Delivery Possible\n£2,300.00\nHonda CBF1000 Silver 2009 Sports Tourer 27k Good History Clean Condition, two keys, original book pack, service history record and file, sold with a new MOT, more pictures available within the Item Description link. Click on “see other items” link to view our current listed stock, more bikes available to view in store. Drop in, call, text, WhatsApp or email to enquire or arrange a viewing or video, we can deliver and collect. Showroom number is [phone number: see the advert], text or WhatsApp [phone number: see the advert], email via the advert. Trade enquiries also welcomed. SSL is a family business run by bike enthusiasts having been around since the 80’s. Up to 80 bikes on display in our showroom, Adventure Bikes, Sports Bikes, Classics, Enduro, Quads, Scooters, E Bikes, Scooters, Trials, Custom, Cruisers, Naked Sports Bikes, Supermoto, Adventure Sports, Dual Sport and Modern Retros. Our bikes go through our own workshop prior to delivery for servicing if due, PDI and safety checks prior to being presented for MOT test if required. SSL are authorised and regulated by the Financial Conduct Authority, we can introduce you to several finance providers with finance packages from 9.9% APR on qualifying vehicles up to ten years old. Bikes, cars, pickups and vans are welcomed in part exchange, send your PX details via our WhatsApp to [phone number: see the advert], located near Petersfield, Hants, GU31 5AE. Find us on Facebook and Instagram.\nSSL Auto\nPop in, Call, email, Whatsapp or text to arrange an appointment or video viewing.\n[phone number: see the advert]\n[phone number: see the advert]\n[phone number: see the advert]\nUnit 5a\nUpper Adhurst Industrial Park\nPetersfield\nHampshire\nGU31 5AE\nSSL Auto showroom displaying up to 100 bikes is open six days a week\neBay vehicle check: no write-off recorded.\nYear: 2009. Mileage: 27000. Reg. Mark: **09 ***. Colour: Silver. Engine Size: 998. Manufacturer: Honda. Model: CBF. Type: Sports Touring. Gears: Six-speed manual. Start Type: Electric start. Drive Type: Chain. Date of 1st Registration: 20090502. Metallic Paint: Yes. V5 Registration Document: Present. Extra Features: Rolling bars/Frame sliders, V5 Registration Document",
+   "detailComplete": true,
+   "location": "Chichester",
+   "outcode": "GU31",
+   "distance": 93,
+   "sellerBikes": 1,
+   "firstSeen": "2026-12-23T18:14:28.819Z",
+   "lastSeen": "2026-12-23T23:01:20.732Z",
+   "year": 2009,
+   "yearFrom": "advert details",
+   "reg": "SH09BFJ",
+   "regSource": "photo (100% sure)",
+   "regAge": "Mar to Aug 2009",
+   "regHint": "09",
+   "regFits": true,
+   "modelKey": "cbf1000",
+   "mileage": 27000,
+   "mileageFrom": "advert details",
+   "abs": "unknown",
+   "absWhy": "Not mentioned in the advert. It was a £300 option on the 2006–09 bikes, and standard on the Deluxe Touring version.",
+   "motAd": {
+    "until": "2027-12-23",
+    "months": 12,
+    "promised": true,
+    "days": 364
+   },
+   "extras": [
+    {
+     "key": "history",
+     "label": "Service history"
+    }
+   ],
+   "ev": 5,
+   "alsoOn": [
+    {
+     "source": "Gumtree",
+     "url": "https://www.gumtree.com/p/honda-motorbikes/honda-cbf1000-silver-2009-sports-tourer-27k-good-history-clean-condition/1803940854"
+    }
+   ],
+   "keepers": 7,
+   "market": {
+    "n": 15,
+    "mid": 2590,
+    "low": 2320,
+    "high": 2750,
+    "years": [
+     2007,
+     2011
+    ]
+   },
+   "score": 71,
+   "verdict": "Check ABS",
+   "fit": 71,
+   "deal": 71,
+   "shortlistEligible": true,
+   "shortlistReasons": [
+    "ABS not stated: ask the seller"
+   ],
+   "history": {
+    "level": "checked",
+    "text": "eBay’s vehicle check shows no write-off"
+   }
+  },
+  {
    "id": "v1|237197171825|0",
    "source": "ebay",
    "url": "https://www.ebay.co.uk/itm/237197171825?_skw=honda+cbf1000&hash=item373a0d9c71:g:J~sAAeSwPWlrIr8K",
    "title": "Honda CBF1000 2008 * UK Delivery *",
    "price": 2495,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/J~sAAeSwPWlrIr8K/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/J~sAAeSwPWlrIr8K/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/J~sAAeSwPWlrIr8K/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/f-cAAeSwSh5rIr8J/s-l1600.jpg",
@@ -1740,7 +1914,7 @@
    "distance": 80,
    "sellerBikes": 4,
    "firstSeen": "2026-12-23T18:14:27.939Z",
-   "lastSeen": "2026-12-23T22:53:17.444Z",
+   "lastSeen": "2026-12-23T23:01:19.871Z",
    "year": 2008,
    "yearFrom": "advert details",
    "regHint": "08",
@@ -1764,7 +1938,7 @@
      "label": "Luggage"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 17,
     "mid": 2400,
@@ -1786,202 +1960,6 @@
    "history": {
     "level": "checked",
     "text": "eBay’s vehicle check shows no write-off"
-   }
-  },
-  {
-   "id": "v1|227486648470|0",
-   "source": "ebay",
-   "url": "https://www.ebay.co.uk/itm/227486648470?_skw=suzuki+gsf650&hash=item34f742c896:g:nEYAAeSw--hrDWVH",
-   "title": "Suzuki GSF 650",
-   "price": 2150,
-   "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/nEYAAeSw--hrDWVH/s-l225.jpg",
-   "images": [
-    "https://i.ebayimg.com/images/g/nEYAAeSw--hrDWVH/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/IwAAAeSwvo1rDWVH/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/p5wAAeSwjjRrDWVH/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/gWEAAeSw9CRrDWVH/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/qbYAAeSwH6FrDWVH/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/JOwAAeSwh7RrDWVH/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/pLsAAeSwK3prDWVG/s-l1600.jpg"
-   ],
-   "seller": "dealer",
-   "sellerName": "jbbdmb0",
-   "listed": "2026-08-22T10:30:05.000Z",
-   "given": {
-    "year": 2006,
-    "mileage": 19603,
-    "model": "GSF"
-   },
-   "desc": "Suzuki GSF 650\nBandit\n£2,150.00\n(No VAT)\nSuzuki bandit 650\nGood clean condition\nThis bike has been lowered by 30mm\nA shortened sidestand to suit has been fitted\nComes with original parts\nTail tidy\nEngine bars\nScorpion exhaust can\nWill come fully serviced and 1 years mot\n1 month warranty\nPlease call us on [phone number: see the advert] for more information\nJB BIKES LIMITED\n[phone number: see the advert]\n[phone number: see the advert]\n[phone number: see the advert]\nthe factory\nelm road\nwisbech\nCambridgeshire\nPE132TB\nPlease call to check availability of stock.\neBay vehicle check: it has had a different number plate.\neBay vehicle check: no write-off recorded.\nYear: 2006. Mileage: 19603. Reg. Mark: **06 ***. Colour: Red. Engine Size: 656. Manufacturer: Suzuki. Model: GSF. Type: Other. Date of 1st Registration: 20060428",
-   "detailComplete": true,
-   "location": "Fenland",
-   "outcode": "PE13",
-   "distance": 66,
-   "sellerBikes": 3,
-   "firstSeen": "2026-12-23T18:14:32.326Z",
-   "lastSeen": "2026-12-23T22:53:17.960Z",
-   "year": 2006,
-   "yearFrom": "advert details",
-   "regHint": "06",
-   "modelKey": "bandit650",
-   "mileage": 19603,
-   "mileageFrom": "advert details",
-   "abs": "unknown",
-   "absWhy": "Not mentioned in the advert. It was an option on this model.",
-   "motAd": {
-    "until": "2026-09-22",
-    "months": 1,
-    "days": -93,
-    "promised": true,
-    "none": true
-   },
-   "flags": [
-    {
-     "k": "replated",
-     "lvl": "info",
-     "t": "It has had a different number plate. Check its MOT history under the one on the V5C",
-     "q": "vailability of stock. eBay vehicle check: it has had a different number plate. eBay vehicle check: no w"
-    },
-    {
-     "k": "lowered",
-     "lvl": "warn",
-     "t": "Has been lowered: at 6ft you’d want the original links or springs back",
-     "pts": -2,
-     "q": "ndition This bike has been lowered by 30mm A shortened sides"
-    },
-    {
-     "k": "serviced",
-     "lvl": "good",
-     "t": "Recently serviced",
-     "pts": 1,
-     "q": "exhaust can Will come fully serviced and 1 years mot 1 month w"
-    },
-    {
-     "k": "warranty",
-     "lvl": "good",
-     "t": "Comes with a warranty",
-     "pts": 1,
-     "q": "viced and 1 years mot 1 month warranty Please call us on [phone"
-    }
-   ],
-   "extras": [
-    {
-     "key": "bars",
-     "label": "Crash bars"
-    }
-   ],
-   "ev": 4,
-   "market": {
-    "n": 6,
-    "mid": 2425,
-    "low": 2210,
-    "high": 2640,
-    "years": [
-     2006,
-     2007
-    ]
-   },
-   "score": 71,
-   "verdict": "Check ABS",
-   "fit": 80,
-   "deal": 61,
-   "shortlistEligible": true,
-   "shortlistReasons": [
-    "ABS not stated: ask the seller"
-   ],
-   "history": {
-    "level": "checked",
-    "text": "eBay’s vehicle check shows no write-off"
-   }
-  },
-  {
-   "id": "v1|287805343540|0",
-   "source": "ebay",
-   "url": "https://www.ebay.co.uk/itm/287805343540?_skw=yamaha+fz6+fazer&hash=item4302890734:g:5PAAAeSw8OprJWq2",
-   "title": "Yamaha fazer fz6 s1 motorcycle",
-   "price": 2195,
-   "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/5PAAAeSw8OprJWq2/s-l225.jpg",
-   "images": [
-    "https://i.ebayimg.com/images/g/5PAAAeSw8OprJWq2/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/v7QAAeSwsddrJWq1/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/trYAAeSwG9hrJWq1/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/tcoAAeSw2NVrJWq2/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/50cAAeSwG2BrJWq2/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/BHsAAeSw0UBrJW6b/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/t~0AAeSwoYNrJWq2/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/tAgAAeSwWZRrJWq2/s-l1600.jpg"
-   ],
-   "seller": "private",
-   "sellerName": "jamedobbi_1",
-   "listed": "2026-12-18T17:31:06.000Z",
-   "given": {
-    "year": 2007,
-    "mileage": 18613,
-    "model": "FZ6"
-   },
-   "desc": "For sale is\nmy 2007 Yamaha FZ6 Fazer with genuine low mileage of just 18,613 miles, correct at time of advert. It is a\ngreat-running, reliable middleweight all-rounder that is ready to commute or\ntour straight away.\nKey\nFeatures & Extras Included:\nGivi Monokey rear rack & mounting\nplate (ready for a Givi top box)\nAftermarket black belly pan\nHandlebar-mounted 12V + 2USBs charger for\nphone or sat-nav\nPart service history last service 01 September 2026.\n3\nKeys including master red key.\n5 Previous Owners (My father\nowned this prior to myself).\nViewing\n& Sale Terms:\nHPI clear and V5C present in my name.\nMOT valid until 31 August 2027\nViewings welcome in Shenfield Essex area.\nTest rides only with full asking price\ncash/cleared bank transfer in my hand and proof of valid motorcycle\ninsurance.\nBank transfer or Cash on collection only.\nGenuine\nreason for sale (upgrading to a new bike). Priced fairly at £2,195 ovno\nto reflect the low mileage, fitted extras, and minor tank dent. Message me to\narrange a viewing.\nMechanically, the bike starts on the button, pulls smoothly through all gears, and rides cleanly with low mileage for its age. Cosmetically, it is honest for a 2007 bike with a couple of minor blemishes reflected in the price and shown in pictures:•\tThere is a dent in the fuel tank this appears to be where an item was accidentally dropped onto it in due to location. (not from a crash or drop).•\tThere is a light scuff on the fairing. Tyres were replaced approx 2000 miles ago with Michelin Road and in excellent condition (see photos).Note: The dash cam system currently visible in any photos will be cleanly removed prior to sale.\nYear: 2007. Mileage: 18613. Street Name: Fazer. Transmission: Manual. Vehicle Type: Sports Touring. Drive Type: Chain. MOT Expiration Date: 31 August 2027. Colour: Red. Previous owners (excl. current): 5. Type: Sports Touring. Gears: Six-speed manual. Additional Information: V5 Registration Document Present. Capacity (cc): 525 to 674 cc. Fuel: Petrol. Engine Size: 599. Date of 1st Registration: 20070413. Manufacturer: Yamaha. Model: FZ6. V5 Registration Document: Present. Start Type: Electric start",
-   "detailComplete": true,
-   "location": "Brentwood",
-   "outcode": "CM15",
-   "distance": 25,
-   "sellerBikes": 1,
-   "firstSeen": "2026-12-23T09:52:39.652Z",
-   "lastSeen": "2026-12-23T22:53:17.961Z",
-   "year": 2007,
-   "yearFrom": "advert details",
-   "modelKey": "fz6",
-   "mileage": 18613,
-   "mileageFrom": "advert details",
-   "abs": "unknown",
-   "absWhy": "Not mentioned in the advert. It was an option on this model.",
-   "keepers": 5,
-   "motAd": {
-    "until": "2027-08-31",
-    "days": 250
-   },
-   "flags": [
-    {
-     "k": "serviced",
-     "lvl": "good",
-     "t": "Recently serviced",
-     "pts": 1,
-     "q": "Part service history last service 01 September 2026. 3 Keys"
-    }
-   ],
-   "extras": [
-    {
-     "key": "luggage",
-     "label": "Luggage"
-    },
-    {
-     "key": "history",
-     "label": "Service history"
-    }
-   ],
-   "ev": 4,
-   "market": {
-    "n": 9,
-    "mid": 2350,
-    "low": 2295,
-    "high": 2635,
-    "years": [
-     2005,
-     2009
-    ]
-   },
-   "score": 71,
-   "verdict": "Check ABS",
-   "fit": 76,
-   "deal": 66,
-   "shortlistEligible": true,
-   "shortlistReasons": [
-    "ABS not stated: ask the seller"
-   ],
-   "history": {
-    "level": "said",
-    "text": "The seller says it is HPI clear"
    }
   },
   {
@@ -2024,73 +2002,12 @@
    ],
    "yearFrom": "title",
    "absWhy": "Not mentioned in the advert. It was an option on this model.",
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "score": 71,
    "verdict": "Check ABS",
    "fit": 76,
    "deal": 65
-  },
-  {
-   "id": "ap-b98acad21fd6",
-   "source": "facebook",
-   "sourceName": "Facebook",
-   "url": "https://www.facebook.com/marketplace/item/1529715412651923/",
-   "title": "2012 Honda NC700",
-   "price": 2350,
-   "priceKind": "fixed",
-   "image": "https://scontent-lga3-2.xx.fbcdn.net/v/t39.30808-6/933423154_1893426248673425_6203800242530882382_n.jpg?stp=c0.169.1536.1536a_dst-jpg_tt6&cstp=mx1536x1536&ctp=s261x260&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=454cf4&_nc_ohc=vR3SsEpLwHMQ7kNvwGSX-Kn&_nc_oc=AdoysQjxgcO38XxgOZ_8mkoLkDI4HNAUnWr1Zjn1H-aqQ3RrKvMo2HaDtPxoDUePJ5A&_nc_zt=23&_nc_ht=scontent-lga3-2.xx&_nc_gid=HvJtHmJ-RSN4PbL36blh1g&_nc_ss=70389&oh=00_AQUFppNjzNswSM2gA3g0FnLoxJyTi3lnR-i6HXA8H60wzw&oe=6B2F75A7",
-   "images": [
-    "https://scontent-lga3-2.xx.fbcdn.net/v/t39.30808-6/933423154_1893426248673425_6203800242530882382_n.jpg?stp=c0.169.1536.1536a_dst-jpg_tt6&cstp=mx1536x1536&ctp=s261x260&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=454cf4&_nc_ohc=vR3SsEpLwHMQ7kNvwGSX-Kn&_nc_oc=AdoysQjxgcO38XxgOZ_8mkoLkDI4HNAUnWr1Zjn1H-aqQ3RrKvMo2HaDtPxoDUePJ5A&_nc_zt=23&_nc_ht=scontent-lga3-2.xx&_nc_gid=HvJtHmJ-RSN4PbL36blh1g&_nc_ss=70389&oh=00_AQUFppNjzNswSM2gA3g0FnLoxJyTi3lnR-i6HXA8H60wzw&oe=6B2F75A7",
-    "https://scontent-sjc3-1.xx.fbcdn.net/v/t39.30808-6/933423154_1893426248673425_6203800242530882382_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x2048&ctp=s960x960&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=454cf4&_nc_ohc=vR3SsEpLwHMQ7kNvwEufDva&_nc_oc=AdpcZsOi18hiMtQRD3X9CBiDzDs-HwUW48FVkI6qgQcwzonk2iaYbFiE5Jc8YAVryXQHUSlZY6c_HfsmtW5rmNy5&_nc_zt=23&_nc_ht=scontent-sjc3-1.xx&_nc_gid=8aCFmM65GksxHr2u8bJzIg&_nc_ss=70389&oh=00_AQWRioKIJC0Db7mZd3hofwtSjKvz2MUFCs2AeE0k8TSr8w&oe=6B2F75A7",
-    "https://scontent-sjc6-1.xx.fbcdn.net/v/t39.30808-6/939708717_1893420425340674_1094422603467926498_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x2048&ctp=s960x960&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=WxHBMXb28bAQ7kNvwGMqekh&_nc_oc=AdpCAzBB6rdVKxzV0ufj5cw0rtp0WWID_u23LjjrdRyy0dPoVN7sA6dVkm0Do3L_JErVcAKVPn3LK7S57OElt3Ok&_nc_zt=23&_nc_ht=scontent-sjc6-1.xx&_nc_gid=8aCFmM65GksxHr2u8bJzIg&_nc_ss=70389&oh=00_AQX5C5L_rIhpcTZ2A4P_DHcTLv5SeUqK8DIT-5ID4hBA5w&oe=6B2F7803",
-    "https://scontent-sjc6-1.xx.fbcdn.net/v/t39.30808-6/939650020_1893420472007336_3965358612076628506_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x2048&ctp=s960x960&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=GJb8gL7XqJ8Q7kNvwGMsd0I&_nc_oc=Adrm1UezQRXjCMNrRcRCBflc7mBnIxzqbJcJ2C4TTIi25RyV9ab8MsOrQxQp9DBikmppjlLQ3G7mmg4JdWHpLxPI&_nc_zt=23&_nc_ht=scontent-sjc6-1.xx&_nc_gid=8aCFmM65GksxHr2u8bJzIg&_nc_ss=70389&oh=00_AQUWY371gfm_3oznk83h_CVYC5wZ28Q1Ktr7bvMW-w2iNA&oe=6B2F58E6",
-    "https://scontent-sjc3-1.xx.fbcdn.net/v/t39.30808-6/939671318_1893420452007338_3697093885503658690_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x2048&ctp=s960x960&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=xkz3QAjwrtAQ7kNvwELJi_P&_nc_oc=AdoIivrNBHap-lU1FyXlWsebfFoMQuuO9254NkNjCfqJKxLDx38U_S1NXXj7a89LzUCIeKFnWf34GOX2HuCOYXV5&_nc_zt=23&_nc_ht=scontent-sjc3-1.xx&_nc_gid=8aCFmM65GksxHr2u8bJzIg&_nc_ss=70389&oh=00_AQWuEjTq2Fy34A3Afc2g6YPMY5M2_2ZxPsvUxT1qS39L1Q&oe=6B2F5564",
-    "https://scontent-sjc3-1.xx.fbcdn.net/v/t39.30808-6/939742978_1893420475340669_4047469996819705124_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x2048&ctp=s960x960&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=MP7b9HMzDKQQ7kNvwEW6JGu&_nc_oc=AdqXtEj9-pasm8Cqj96ivZGkH7-v63yh4ioo2TfPjV77hjNvAQd8T7ko-ClmZULlzYYnRyAxb4C53gX1oiqGsOH8&_nc_zt=23&_nc_ht=scontent-sjc3-1.xx&_nc_gid=8aCFmM65GksxHr2u8bJzIg&_nc_ss=70389&oh=00_AQU2cdabLzMnhEjQdRAF_xZJkFbT22Bo-vCxFtgKDZwp5A&oe=6B2F68AD",
-    "https://scontent-sjc6-1.xx.fbcdn.net/v/t39.30808-6/939708645_1893420478674002_4852816430931380554_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x2048&ctp=s960x960&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=YppUqrOoRH8Q7kNvwGDtzaP&_nc_oc=AdqQEIaxwInbKI1aoA1OISHuNFNo0Z4Q4IL54FZ9b2fIIpIvXQjAQbHo0RmdKOJXqUHwW6h70Mj9KF3BTjvRu_GV&_nc_zt=23&_nc_ht=scontent-sjc6-1.xx&_nc_gid=8aCFmM65GksxHr2u8bJzIg&_nc_ss=70389&oh=00_AQU7_ZS2xmbBuXyNy6hOkJtrSE_99Lz6hSnMIW5xA69IQA&oe=6B2F7EF5",
-    "https://scontent-sjc6-1.xx.fbcdn.net/v/t39.30808-6/939743723_1893420468674003_1130928730877054453_n.jpg?stp=dst-jpg_tt6&cstp=mx1537x2048&ctp=s960x960&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=pFYqAjo6moIQ7kNvwF-wF-l&_nc_oc=AdofXlpmQFTZ-nago9Pxfh61yl6mRtILzySszvBOjA5dfvQgUP7jQHOkF9tLneDnXieuFiOn1qH1Egm1KK5UeO-X&_nc_zt=23&_nc_ht=scontent-sjc6-1.xx&_nc_gid=8aCFmM65GksxHr2u8bJzIg&_nc_ss=70389&oh=00_AQUwKXcRYS52urUKI2PurH88KzFsvm6fo3DioMmVYPTZrw&oe=6B2F4D9C"
-   ],
-   "location": "Halstead",
-   "distance": 17,
-   "year": 2012,
-   "mileage": 43921,
-   "modelKey": "ncx",
-   "abs": "yes",
-   "seller": "private",
-   "listed": "2026-12-13T16:39:11.000Z",
-   "desc": "2012 Honda NC700X – A2 Compliant – 43,921 Miles\n\nFor sale is my Honda NC700X, which is in very good condition for its age and mileage. A lovely, well-presented bike that looks great and rides really nicely.\n\nSpecification:\n\n* 43,921 miles\n* 670cc liquid-cooled parallel-twin engine\n* A2 licence compliant\n* Aftermarket exhaust with a lovely sound\n* Recently serviced by the supplying dealership\n* Excellent fuel economy\n* Large built-in storage compartment\n* Comfortable upright riding position\n\nThe bike is in very good overall condition, with a few age-related wear and tear marks as you’d naturally expect from a bike of this age.\n\nFor full transparency, the ABS warning light is currently on. I haven’t had the chance to look into it, so the cause is unknown and will need investigating.\n\nA fantastic all-round motorcycle with plenty of low-down torque, smooth power delivery and excellent handling. Perfect for commuting, touring, weekend rides or someone looking for their first A2-compliant bi",
-   "firstSeen": "2026-12-21T17:11:42.960Z",
-   "lastSeen": "2026-12-21T21:08:33.204Z",
-   "shortlistEligible": true,
-   "yearFrom": "title",
-   "regNote": "The plate is from 2019, but the bike is a 2012, so it belongs to another vehicle in the photo. Ask for this bike’s reg.",
-   "mileageFrom": "advert text",
-   "absWhy": "The advert says it has ABS",
-   "flags": [
-    {
-     "k": "serviced",
-     "lvl": "good",
-     "t": "Recently serviced",
-     "pts": 1,
-     "q": "with a lovely sound * Recently serviced by the supplying dealersh"
-    }
-   ],
-   "ev": 4,
-   "sellerBikes": 1,
-   "market": {
-    "n": 9,
-    "mid": 2790,
-    "low": 2255,
-    "high": 3095,
-    "years": [
-     2012,
-     2014
-    ]
-   },
-   "score": 70,
-   "verdict": "Worth a look",
-   "fit": 82,
-   "deal": 57
   },
   {
    "id": "v1|257900412924|0",
@@ -2099,7 +2016,7 @@
    "title": "Honda CBF 1000 2009 - Full Luggage",
    "price": 2200,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/4N8AAeSwcnVrInjh/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/4N8AAeSwcnVrInjh/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/4N8AAeSwcnVrInjh/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/C2oAAeSw~CdrInjh/s-l1600.jpg",
@@ -2125,7 +2042,7 @@
    "distance": 77,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:22:48.384Z",
-   "lastSeen": "2026-12-23T22:53:17.443Z",
+   "lastSeen": "2026-12-23T23:01:18.973Z",
    "year": 2009,
    "yearFrom": "title",
    "modelKey": "cbf1000",
@@ -2163,7 +2080,7 @@
      "label": "Heated grips"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 15,
     "mid": 2540,
@@ -2184,67 +2101,100 @@
    ]
   },
   {
-   "id": "ap-25bdf44b0253",
-   "source": "facebook",
-   "sourceName": "Facebook",
-   "url": "https://www.facebook.com/marketplace/item/3425215454305588/",
-   "title": "2008 Honda GB",
-   "price": 1550,
-   "priceKind": "fixed",
-   "image": "https://scontent-iad6-1.xx.fbcdn.net/v/t39.30808-6/855449978_122211872078470634_8708891509554140557_n.jpg?stp=c0.132.1200.1200a_dst-jpg_tt6&cstp=mx1200x1200&ctp=s261x260&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=454cf4&_nc_ohc=cPf_H9MLSwQQ7kNvwFSz_yP&_nc_oc=AdoLlJXhU4ZV8_BQmPzxxjCFiaWuP5o94Rt-4f3SkzRKKrlsU-KKy9_oPYgSYXtaWr6jWd0jOY1-e731q8xp2AzP&_nc_zt=23&_nc_ht=scontent-iad6-1.xx&_nc_gid=KzXMvYzYeCFZUtGEwggx6w&_nc_ss=70389&oh=00_AQW7q5vDHS2tZou_kFMoVxjFZjDSijqAMg-IDke2wx-zFw&oe=6B2F4C1B",
+   "id": "v1|287805343540|0",
+   "source": "ebay",
+   "url": "https://www.ebay.co.uk/itm/287805343540?_skw=yamaha+fz6+fazer&hash=item4302890734:g:5PAAAeSw8OprJWq2",
+   "title": "Yamaha fazer fz6 s1 motorcycle",
+   "price": 2195,
+   "priceKind": "classified",
+   "image": "https://i.ebayimg.com/images/g/5PAAAeSw8OprJWq2/s-l1600.jpg",
    "images": [
-    "https://scontent-iad6-1.xx.fbcdn.net/v/t39.30808-6/855449978_122211872078470634_8708891509554140557_n.jpg?stp=c0.132.1200.1200a_dst-jpg_tt6&cstp=mx1200x1200&ctp=s261x260&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=454cf4&_nc_ohc=cPf_H9MLSwQQ7kNvwFSz_yP&_nc_oc=AdoLlJXhU4ZV8_BQmPzxxjCFiaWuP5o94Rt-4f3SkzRKKrlsU-KKy9_oPYgSYXtaWr6jWd0jOY1-e731q8xp2AzP&_nc_zt=23&_nc_ht=scontent-iad6-1.xx&_nc_gid=KzXMvYzYeCFZUtGEwggx6w&_nc_ss=70389&oh=00_AQW7q5vDHS2tZou_kFMoVxjFZjDSijqAMg-IDke2wx-zFw&oe=6B2F4C1B",
-    "https://scontent-ord5-1.xx.fbcdn.net/v/t39.30808-6/855449978_122211872078470634_8708891509554140557_n.jpg?stp=dst-jpg_tt6&cstp=mx1200x1600&ctp=s960x960&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=454cf4&_nc_ohc=cPf_H9MLSwQQ7kNvwEaiTB7&_nc_oc=AdpAqr9uvHvCMn8EGWYkFwDCXzEueuhUHws3sTRyIt_xAuigDeN4LYyT3mQi98SexGc&_nc_zt=23&_nc_ht=scontent-ord5-1.xx&_nc_gid=DeWTykQtCw4iVZkz6yTUuQ&_nc_ss=70389&oh=00_AQU3LPv9eolrz8acz1HsXpeLz6ohUdLtLJuXuw_bDbwNMA&oe=6B2F4C1B",
-    "https://scontent-ord5-2.xx.fbcdn.net/v/t39.30808-6/814233207_122207973266470634_7706350486055576305_n.jpg?stp=dst-jpg_tt6&cstp=mx1200x1600&ctp=s960x960&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=8t8OxU-ELOoQ7kNvwEK_VJD&_nc_oc=AdoJJDYiHhoukzMn7iniP3fhcI0oRTyS8Ofu7ZK819XrsftPE5yDMOHUd935qn8C3H0&_nc_zt=23&_nc_ht=scontent-ord5-2.xx&_nc_gid=DeWTykQtCw4iVZkz6yTUuQ&_nc_ss=70389&oh=00_AQUL062igekUeELG1Cn0H1lI2mhTJhIgO-Cp6kcfnvAm9w&oe=6B2F6996",
-    "https://scontent-ord5-1.xx.fbcdn.net/v/t39.30808-6/814631041_122207973314470634_3311381030813826733_n.jpg?stp=dst-jpg_tt6&cstp=mx1600x1200&ctp=s960x960&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=JGk_XL7KgJEQ7kNvwGID1rP&_nc_oc=Adoi5_kBt8wg3uHVsnFNxV0iUUywx3JDkqvO91XLrqXiacOjIVLN59wnm3DSCfqjN_o&_nc_zt=23&_nc_ht=scontent-ord5-1.xx&_nc_gid=DeWTykQtCw4iVZkz6yTUuQ&_nc_ss=70389&oh=00_AQX-QuqdBQJPXOoO0aY_hvTisM-nf9j5Rlv7xjMIe8lfZA&oe=6B2F6AD4",
-    "https://scontent-ord5-2.xx.fbcdn.net/v/t39.30808-6/814535972_122207973320470634_5203539007851352590_n.jpg?stp=dst-jpg_tt6&cstp=mx1200x1600&ctp=s960x960&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=KX9SOkzIWXQQ7kNvwGJlmvI&_nc_oc=AdpOAxK05jdZNSEl6JntASSAu-njLpEvH0qd8Sa1l7GA6aM2dtJhNc-xVgni6yIj234&_nc_zt=23&_nc_ht=scontent-ord5-2.xx&_nc_gid=DeWTykQtCw4iVZkz6yTUuQ&_nc_ss=70389&oh=00_AQVJqthzFYTvQd8Wt3BTW8ipKF4zWBldeeavhzevHqdgIw&oe=6B2F6373",
-    "https://scontent-ord5-2.xx.fbcdn.net/v/t39.30808-6/814575894_122207973326470634_7795285591730839131_n.jpg?stp=dst-jpg_tt6&cstp=mx1200x1600&ctp=s960x960&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=tPV0xiItKwEQ7kNvwGKYpod&_nc_oc=Adp8Qh9CrLb8U7T9N5xDB4xW2MqhiqZCVNJf_QB2MQnI_P_vawzTXF-7lzKG5ZWqYCM&_nc_zt=23&_nc_ht=scontent-ord5-2.xx&_nc_gid=DeWTykQtCw4iVZkz6yTUuQ&_nc_ss=70389&oh=00_AQXPzyWpD0bBzqWDQQdLrbjf2RFSVjOe_vcU-DAtP5SUng&oe=6B2F75B8",
-    "https://scontent-ord5-2.xx.fbcdn.net/v/t39.30808-6/813861957_122207973368470634_1617978817462641791_n.jpg?stp=dst-jpg_tt6&cstp=mx1200x1600&ctp=s960x960&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=o5TSM7RhmuEQ7kNvwGtjXKJ&_nc_oc=AdrTbWZkc40nsbOzCS7EGfJ0aCFvycSLFUGlIZixvNi63b_UNCo4uU72TDw5dm6NlRg&_nc_zt=23&_nc_ht=scontent-ord5-2.xx&_nc_gid=DeWTykQtCw4iVZkz6yTUuQ&_nc_ss=70389&oh=00_AQWnf-P4-C8pjMtKXUxWMHl4wfCq62jrq43Rm_cEsgbddA&oe=6B2F70E0",
-    "https://scontent-ord5-2.xx.fbcdn.net/v/t39.30808-6/814535974_122207973386470634_3338035078092239500_n.jpg?stp=dst-jpg_tt6&cstp=mx1600x1200&ctp=s960x960&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=WufNtSsszAoQ7kNvwEJ-T2a&_nc_oc=Adoo9s8BNKfX-rlx0mDww2mxSuaq2B4omS_nzZhMX67A5n_uB2rgUu6BelkjM3tU2Sg&_nc_zt=23&_nc_ht=scontent-ord5-2.xx&_nc_gid=DeWTykQtCw4iVZkz6yTUuQ&_nc_ss=70389&oh=00_AQWmMx3mtHtGGEMOncXVXneFsIjTb29vI3kbY8mBXMwckA&oe=6B2F7336"
+    "https://i.ebayimg.com/images/g/5PAAAeSw8OprJWq2/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/v7QAAeSwsddrJWq1/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/trYAAeSwG9hrJWq1/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/tcoAAeSw2NVrJWq2/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/50cAAeSwG2BrJWq2/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/BHsAAeSw0UBrJW6b/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/t~0AAeSwoYNrJWq2/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/tAgAAeSwWZRrJWq2/s-l1600.jpg"
    ],
-   "location": "Corby",
-   "distance": 78,
-   "year": 2008,
-   "mileage": 26000,
-   "modelKey": "cbf600",
-   "abs": "unknown",
    "seller": "private",
-   "listed": "2026-09-18T04:47:54.000Z",
-   "desc": "Honda CBF 600 – 2008 – 26,000 miles – £1,550 ONO\n\nFor sale is my Honda CBF 600, 2008, finished in silver.\n\nA reliable, comfortable and easy-to-ride motorcycle, ideal for commuting, weekend rides or longer journeys. The CBF 600 is well known for its dependable engine and excellent all-round practicality.\n\nDetails:\n\n- Honda CBF 600\n- 2008\n- 26,000 miles\n- Silver\n- £1,550 ONO – open to reasonable offers\n- MOT passed just one week ago\n- Good condition tyres\n- Engine oil and oil filter recently changed\n- Front and rear brake pads recently replaced\n\nThe bike runs well and is ready to ride. Recent maintenance includes a fresh oil and filter change and new brake pads front and rear. Tyres are also in good condition.\n\nMOT was completed just one week ago.\n\nViewing is welcome. Please message me if you are interested or would like to arrange a viewing.\n\n£1,550 ONO – reasonable offers considered.",
-   "firstSeen": "2026-12-21T21:08:33.211Z",
-   "lastSeen": "2026-12-21T21:08:33.211Z",
-   "shortlistEligible": true,
-   "shortlistReasons": [
-    "ABS not stated: ask the seller"
-   ],
-   "yearFrom": "title",
-   "mileageFrom": "advert text",
+   "sellerName": "jamedobbi_1",
+   "listed": "2026-12-18T17:31:06.000Z",
+   "given": {
+    "year": 2007,
+    "mileage": 18613,
+    "model": "FZ6"
+   },
+   "desc": "For sale is\nmy 2007 Yamaha FZ6 Fazer with genuine low mileage of just 18,613 miles, correct at time of advert. It is a\ngreat-running, reliable middleweight all-rounder that is ready to commute or\ntour straight away.\nKey\nFeatures & Extras Included:\nGivi Monokey rear rack & mounting\nplate (ready for a Givi top box)\nAftermarket black belly pan\nHandlebar-mounted 12V + 2USBs charger for\nphone or sat-nav\nPart service history last service 01 September 2026.\n3\nKeys including master red key.\n5 Previous Owners (My father\nowned this prior to myself).\nViewing\n& Sale Terms:\nHPI clear and V5C present in my name.\nMOT valid until 31 August 2027\nViewings welcome in Shenfield Essex area.\nTest rides only with full asking price\ncash/cleared bank transfer in my hand and proof of valid motorcycle\ninsurance.\nBank transfer or Cash on collection only.\nGenuine\nreason for sale (upgrading to a new bike). Priced fairly at £2,195 ovno\nto reflect the low mileage, fitted extras, and minor tank dent. Message me to\narrange a viewing.\nMechanically, the bike starts on the button, pulls smoothly through all gears, and rides cleanly with low mileage for its age. Cosmetically, it is honest for a 2007 bike with a couple of minor blemishes reflected in the price and shown in pictures:•\tThere is a dent in the fuel tank this appears to be where an item was accidentally dropped onto it in due to location. (not from a crash or drop).•\tThere is a light scuff on the fairing. Tyres were replaced approx 2000 miles ago with Michelin Road and in excellent condition (see photos).Note: The dash cam system currently visible in any photos will be cleanly removed prior to sale.\nYear: 2007. Mileage: 18613. Street Name: Fazer. Transmission: Manual. Vehicle Type: Sports Touring. Drive Type: Chain. MOT Expiration Date: 31 August 2027. Colour: Red. Previous owners (excl. current): 5. Type: Sports Touring. Gears: Six-speed manual. Additional Information: V5 Registration Document Present. Capacity (cc): 525 to 674 cc. Fuel: Petrol. Engine Size: 599. Date of 1st Registration: 20070413. Manufacturer: Yamaha. Model: FZ6. V5 Registration Document: Present. Start Type: Electric start",
+   "detailComplete": true,
+   "location": "Brentwood",
+   "outcode": "CM15",
+   "distance": 25,
+   "sellerBikes": 1,
+   "firstSeen": "2026-12-23T09:52:39.652Z",
+   "lastSeen": "2026-12-23T23:01:25.378Z",
+   "year": 2007,
+   "yearFrom": "advert details",
+   "modelKey": "fz6",
+   "mileage": 18613,
+   "mileageFrom": "advert details",
+   "abs": "unknown",
    "absWhy": "Not mentioned in the advert. It was an option on this model.",
+   "keepers": 5,
+   "motAd": {
+    "until": "2027-08-31",
+    "days": 250
+   },
    "flags": [
+    {
+     "k": "dent",
+     "lvl": "warn",
+     "t": "Has a dent: look closely at the photos",
+     "pts": -2,
+     "q": "xtras, and minor tank dent. Message me to arrange a"
+    },
     {
      "k": "serviced",
      "lvl": "good",
      "t": "Recently serviced",
      "pts": 1,
-     "q": "aintenance includes a fresh oil and filter change and new"
+     "q": "Part service history last service 01 September 2026. 3 Keys"
     }
    ],
-   "ev": 4,
-   "sellerBikes": 1,
+   "extras": [
+    {
+     "key": "luggage",
+     "label": "Luggage"
+    },
+    {
+     "key": "history",
+     "label": "Service history"
+    }
+   ],
+   "ev": 5,
    "market": {
-    "n": 6,
-    "mid": 1885,
-    "low": 1540,
-    "high": 2220,
+    "n": 9,
+    "mid": 2350,
+    "low": 2295,
+    "high": 2635,
     "years": [
-     2004,
-     2010
+     2005,
+     2009
     ]
    },
    "score": 70,
    "verdict": "Check ABS",
-   "fit": 78,
-   "deal": 61
+   "fit": 76,
+   "deal": 64,
+   "shortlistEligible": true,
+   "shortlistReasons": [
+    "ABS not stated: ask the seller"
+   ],
+   "history": {
+    "level": "said",
+    "text": "The seller says it is HPI clear"
+   }
   },
   {
    "id": "ap-46df78b8e6e9",
@@ -2288,7 +2238,7 @@
     "months": 12,
     "days": 274
    },
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "market": {
     "n": 14,
@@ -2306,88 +2256,71 @@
    "deal": 68
   },
   {
-   "id": "v1|267880308512|0",
+   "id": "v1|840229408809|0",
    "source": "ebay",
-   "url": "https://www.ebay.co.uk/itm/267880308512?_skw=honda+cbf1000&hash=item3e5ee91f20:g:bjgAAeSw3V1rGqOh",
-   "title": "HONDA CBF 1000 A-7 2007 RUNNING PROJECT WITH MOT HPI CLEAR",
-   "price": 1695,
-   "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/bjgAAeSw3V1rGqOh/s-l225.jpg",
+   "url": "https://www.ebay.co.uk/itm/840229408809?_skw=honda+deauville&hash=itemc3a1935029:g:ZbMAAeSw8D1qM8Er",
+   "title": "For Sale Honda NT700 Deauville",
+   "price": 2000,
+   "priceKind": "offers",
+   "image": "https://i.ebayimg.com/images/g/ZbMAAeSw8D1qM8Er/s-l1600.jpg",
    "images": [
-    "https://i.ebayimg.com/images/g/bjgAAeSw3V1rGqOh/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/ZT0AAeSwvqlrGqOv/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/YP8AAeSw7fNrGqOd/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/yFwAAeSw9HxrH9pV/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/aEUAAeSwR7VrGqOx/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/YUQAAeSwe0drGqOZ/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/YTEAAeSw7fNrGqOu/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/YSMAAeSwxvlrGqO0/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/ZUcAAeSwS2hrGqOb/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/YVEAAeSw18drGqOr/s-l1600.jpg"
+    "https://i.ebayimg.com/images/g/ZbMAAeSw8D1qM8Er/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/1-MAAeSwNUBqM8Es/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/1mEAAeSwH5NqM8Es/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/4wYAAeSwwNtqM8Es/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/5ksAAeSwtb5qM8Es/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/63AAAeSwkfRqM8Et/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/SRoAAeSwSX9qM8Et/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/XhYAAeSwIxJqM8Et/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/2nEAAeSwM8pqM8Et/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/AvcAAeSwHk1qM8Eu/s-l1600.jpg"
    ],
-   "seller": "dealer",
-   "sellerName": "connectmotorcyclesalesltd",
-   "listed": "2026-12-23T11:08:24.000Z",
+   "seller": "private",
+   "sellerName": "przemcio0904",
+   "listed": "2026-12-17T20:08:35.000Z",
    "given": {
-    "year": 2007,
-    "mileage": 45561,
-    "model": "CBF"
+    "mileage": 50300,
+    "model": "NT"
    },
-   "desc": "HONDA CBF 1000 A-7 2007 RUNNING PROJECT WITH MOT HPI CLEAR\nDELIVERY AVAILABLE\n£1,695.00\nHere we have for sale a Honda CBF 1000 as a project bike in overall good condition. This bike starts on the button, the engine sounds good. As shown, the body work is in good condition for the age. The electrics are functional. We can't see this bike needing much, the rear tyre will need replacing and the fork seals may need attention. The MOT expires 09/06/2027. We have the V5, service book with 6 stamps and Owner's manual for this bike.\nPlease view the pictures and do not hesitate to contact us if you have any questions.\nKindly note that this is a project bike and has not undergone a full inspection in our workshop. As such, there may be potential issues we have not identified.\nViewing by appointment only.\nCredit/Debit cards accepted.\nDelivery Available.\nconnect motorcycle sales ltd\n[phone number: see the advert]\n[phone number: see the advert]\n[phone number: see the advert]\nunit 3 princewood\ncorby\nNorthamptonshire\nNN174AP\nWe are open to viewings 09:00 to 15:00 Monday to Friday by appointment.\neBay vehicle check: it has had a different number plate.\neBay vehicle check: no write-off recorded.\nYear: 2007. Mileage: 45561. Reg. Mark: **07 ***. Colour: Red. Engine Size: 998. Manufacturer: Honda. Model: CBF. Type: Sports Touring. Gears: Six-speed manual. Start Type: Electric start. Drive Type: Chain. Date of 1st Registration: 20070724",
+   "desc": "For Sale Honda NT700 Deauville\nVery reliable Honda Nt 700 in good condision with no issue,new shock absorber ,tyres in very good condition ,bikes running every day so mileage will increase new brake pads front and rear ,new engine oil and filter,,MOT just done it ,no cracks on fairings etc side luggage’s on very good condition etc .For more information don’t hesitate to contact me\nMileage: 50300. Metallic Paint: Yes. Transmission: Manual. Colour: Black. Type: Tourer. Gears: Five-speed manual. Additional Information: V5 Registration Document Present. Capacity (cc): 675 to 824 cc. Fuel: Petrol. Model: NT. Manufacturer: Honda. V5 Registration Document: Present. Start Type: Electric start",
    "detailComplete": true,
-   "location": "North Northamptonshire",
-   "outcode": "NN17",
-   "distance": 79,
-   "sellerBikes": 10,
-   "firstSeen": "2026-12-23T18:14:26.479Z",
-   "lastSeen": "2026-12-23T22:53:17.443Z",
-   "year": 2007,
-   "yearFrom": "advert details",
-   "regHint": "07",
-   "modelKey": "cbf1000",
-   "mileage": 45561,
+   "location": "Buckinghamshire",
+   "outcode": "SL1",
+   "distance": 65,
+   "sellerBikes": 1,
+   "firstSeen": "2026-12-22T19:55:42.580Z",
+   "lastSeen": "2026-12-23T23:01:17.655Z",
+   "year": 2011,
+   "yearFrom": "number plate",
+   "reg": "LM11DXK",
+   "regSource": "photo (100% sure)",
+   "regAge": "Mar to Aug 2011",
+   "regFits": true,
+   "modelKey": "deauville",
+   "mileage": 50300,
    "mileageFrom": "advert details",
-   "abs": "yes",
-   "absWhy": "The advert gives the model code of the ABS version",
+   "abs": "unknown",
+   "absWhy": "Not mentioned in the advert. It was an option on this model.",
    "motAd": {
-    "until": "2027-06-09",
-    "days": 167
+    "until": "2027-12-17",
+    "months": 12,
+    "days": 358
    },
-   "flags": [
+   "extras": [
     {
-     "k": "replated",
-     "lvl": "info",
-     "t": "It has had a different number plate. Check its MOT history under the one on the V5C",
-     "q": "riday by appointment. eBay vehicle check: it has had a different number plate. eBay vehicle check: no w"
-    },
-    {
-     "k": "project",
-     "lvl": "bad",
-     "t": "Described as a project or needing work",
-     "pts": -14,
-     "q": "1000 A-7 2007 RUNNING PROJECT WITH MOT HPI CLEAR HONDA"
+     "key": "luggage",
+     "label": "Luggage"
     }
    ],
-   "ev": 4,
-   "market": {
-    "n": 14,
-    "mid": 2250,
-    "low": 2065,
-    "high": 2420,
-    "years": [
-     2006,
-     2009
-    ]
-   },
+   "ev": 5,
    "score": 69,
-   "verdict": "Worth a look",
-   "fit": 80,
-   "deal": 57,
+   "verdict": "Check ABS",
+   "fit": 85,
+   "deal": 53,
    "shortlistEligible": true,
-   "history": {
-    "level": "checked",
-    "text": "eBay’s vehicle check shows no write-off"
-   }
+   "shortlistReasons": [
+    "ABS not stated: ask the seller"
+   ]
   },
   {
    "id": "ap-d21ef706ced9",
@@ -2429,7 +2362,7 @@
    "motAd": {
     "none": true
    },
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "market": {
     "n": 7,
@@ -2482,11 +2415,11 @@
    "yearFrom": "title",
    "absWhy": "Not mentioned in the advert. It was a £300 option on the 2006–09 bikes, and standard on the Deluxe Touring version.",
    "motAd": {
-    "until": "2027-10-01",
-    "months": 11,
-    "days": 281
+    "until": "2027-11-01",
+    "months": 12,
+    "days": 312
    },
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "market": {
     "n": 18,
@@ -2550,74 +2483,12 @@
      "q": "g, top box available, speedometer has been replaced but is a low mileage mach"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "score": 68,
    "verdict": "Check ABS",
    "fit": 80,
    "deal": 55
-  },
-  {
-   "id": "v1|840229408809|0",
-   "source": "ebay",
-   "url": "https://www.ebay.co.uk/itm/840229408809?_skw=honda+deauville&hash=itemc3a1935029:g:ZbMAAeSw8D1qM8Er",
-   "title": "For Sale Honda NT700 Deauville",
-   "price": 2000,
-   "priceKind": "offers",
-   "image": "https://i.ebayimg.com/images/g/ZbMAAeSw8D1qM8Er/s-l225.jpg",
-   "images": [
-    "https://i.ebayimg.com/images/g/ZbMAAeSw8D1qM8Er/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/1-MAAeSwNUBqM8Es/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/1mEAAeSwH5NqM8Es/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/4wYAAeSwwNtqM8Es/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/5ksAAeSwtb5qM8Es/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/63AAAeSwkfRqM8Et/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/SRoAAeSwSX9qM8Et/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/XhYAAeSwIxJqM8Et/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/2nEAAeSwM8pqM8Et/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/AvcAAeSwHk1qM8Eu/s-l1600.jpg"
-   ],
-   "seller": "private",
-   "sellerName": "przemcio0904",
-   "listed": "2026-12-17T20:08:35.000Z",
-   "given": {
-    "mileage": 50300,
-    "model": "NT"
-   },
-   "desc": "For Sale Honda NT700 Deauville\nVery reliable Honda Nt 700 in good condision with no issue,new shock absorber ,tyres in very good condition ,bikes running every day so mileage will increase new brake pads front and rear ,new engine oil and filter,,MOT just done it ,no cracks on fairings etc side luggage’s on very good condition etc .For more information don’t hesitate to contact me\nMileage: 50300. Metallic Paint: Yes. Transmission: Manual. Colour: Black. Type: Tourer. Gears: Five-speed manual. Additional Information: V5 Registration Document Present. Capacity (cc): 675 to 824 cc. Fuel: Petrol. Model: NT. Manufacturer: Honda. V5 Registration Document: Present. Start Type: Electric start",
-   "detailComplete": true,
-   "location": "Buckinghamshire",
-   "outcode": "SL1",
-   "distance": 65,
-   "sellerBikes": 1,
-   "firstSeen": "2026-12-22T19:55:42.580Z",
-   "lastSeen": "2026-12-23T22:53:17.443Z",
-   "year": 2011,
-   "yearFrom": "number plate",
-   "reg": "LM11DXK",
-   "regSource": "photo (100% sure)",
-   "regAge": "Mar to Aug 2011",
-   "regFits": true,
-   "modelKey": "deauville",
-   "mileage": 50300,
-   "mileageFrom": "advert details",
-   "abs": "unknown",
-   "absWhy": "Not mentioned in the advert. It was an option on this model.",
-   "extras": [
-    {
-     "key": "luggage",
-     "label": "Luggage"
-    }
-   ],
-   "ev": 4,
-   "score": 67,
-   "verdict": "Check ABS",
-   "fit": 85,
-   "deal": 49,
-   "shortlistEligible": true,
-   "shortlistReasons": [
-    "ABS not stated: ask the seller"
-   ]
   },
   {
    "id": "ap-1bd5232f4857",
@@ -2671,6 +2542,12 @@
    },
    "flags": [
     {
+     "k": "noride",
+     "lvl": "info",
+     "t": "No test ride on the road, so take someone who knows bikes",
+     "q": "iveway (private land, no public road test at this stage), but you'd"
+    },
+    {
      "k": "rust",
      "lvl": "warn",
      "t": "Mentions rust or corrosion",
@@ -2685,7 +2562,7 @@
      "q": "lable). 57,849 miles, one owner since 2017. Being upfront"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "market": {
     "n": 6,
@@ -2756,7 +2633,7 @@
      "q": "pendable Honda with **full service history** and 61,000 miles, ready"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "market": {
     "n": 18,
@@ -2772,6 +2649,106 @@
    "verdict": "Check ABS",
    "fit": 73,
    "deal": 58
+  },
+  {
+   "id": "v1|267880308512|0",
+   "source": "ebay",
+   "url": "https://www.ebay.co.uk/itm/267880308512?_skw=honda+cbf1000&hash=item3e5ee91f20:g:bjgAAeSw3V1rGqOh",
+   "title": "HONDA CBF 1000 A-7 2007 RUNNING PROJECT WITH MOT HPI CLEAR",
+   "price": 1695,
+   "priceKind": "classified",
+   "image": "https://i.ebayimg.com/images/g/bjgAAeSw3V1rGqOh/s-l1600.jpg",
+   "images": [
+    "https://i.ebayimg.com/images/g/bjgAAeSw3V1rGqOh/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/ZT0AAeSwvqlrGqOv/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/YP8AAeSw7fNrGqOd/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/yFwAAeSw9HxrH9pV/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/aEUAAeSwR7VrGqOx/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/YUQAAeSwe0drGqOZ/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/YTEAAeSw7fNrGqOu/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/YSMAAeSwxvlrGqO0/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/ZUcAAeSwS2hrGqOb/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/YVEAAeSw18drGqOr/s-l1600.jpg"
+   ],
+   "seller": "dealer",
+   "sellerName": "connectmotorcyclesalesltd",
+   "listed": "2026-12-23T11:08:24.000Z",
+   "given": {
+    "year": 2007,
+    "mileage": 45561,
+    "model": "CBF"
+   },
+   "desc": "HONDA CBF 1000 A-7 2007 RUNNING PROJECT WITH MOT HPI CLEAR\nDELIVERY AVAILABLE\n£1,695.00\nHere we have for sale a Honda CBF 1000 as a project bike in overall good condition. This bike starts on the button, the engine sounds good. As shown, the body work is in good condition for the age. The electrics are functional. We can't see this bike needing much, the rear tyre will need replacing and the fork seals may need attention. The MOT expires 09/06/2027. We have the V5, service book with 6 stamps and Owner's manual for this bike.\nPlease view the pictures and do not hesitate to contact us if you have any questions.\nKindly note that this is a project bike and has not undergone a full inspection in our workshop. As such, there may be potential issues we have not identified.\nViewing by appointment only.\nCredit/Debit cards accepted.\nDelivery Available.\nconnect motorcycle sales ltd\n[phone number: see the advert]\n[phone number: see the advert]\n[phone number: see the advert]\nunit 3 princewood\ncorby\nNorthamptonshire\nNN174AP\nWe are open to viewings 09:00 to 15:00 Monday to Friday by appointment.\neBay vehicle check: it has had a different number plate.\neBay vehicle check: no write-off recorded.\nYear: 2007. Mileage: 45561. Reg. Mark: **07 ***. Colour: Red. Engine Size: 998. Manufacturer: Honda. Model: CBF. Type: Sports Touring. Gears: Six-speed manual. Start Type: Electric start. Drive Type: Chain. Date of 1st Registration: 20070724",
+   "detailComplete": true,
+   "location": "North Northamptonshire",
+   "outcode": "NN17",
+   "distance": 79,
+   "sellerBikes": 10,
+   "firstSeen": "2026-12-23T18:14:26.479Z",
+   "lastSeen": "2026-12-23T23:01:18.529Z",
+   "year": 2007,
+   "yearFrom": "advert details",
+   "regHint": "07",
+   "modelKey": "cbf1000",
+   "mileage": 45561,
+   "mileageFrom": "advert details",
+   "abs": "yes",
+   "absWhy": "The advert gives the model code of the ABS version",
+   "motAd": {
+    "until": "2027-06-09",
+    "days": 167
+   },
+   "flags": [
+    {
+     "k": "replated",
+     "lvl": "info",
+     "t": "It has had a different number plate. Check its MOT history under the one on the V5C",
+     "q": "riday by appointment. eBay vehicle check: it has had a different number plate. eBay vehicle check: no w"
+    },
+    {
+     "k": "project",
+     "lvl": "bad",
+     "t": "Described as a project or needing work",
+     "pts": -14,
+     "q": "1000 A-7 2007 RUNNING PROJECT WITH MOT HPI CLEAR HONDA"
+    },
+    {
+     "k": "needstyre",
+     "lvl": "warn",
+     "t": "A tyre needs replacing",
+     "pts": -3,
+     "cost": 140,
+     "q": "ike needing much, the rear tyre will need replacing and the fork se"
+    },
+    {
+     "k": "forks",
+     "lvl": "warn",
+     "t": "Fork seals may need doing",
+     "pts": -4,
+     "cost": 180,
+     "q": "eed replacing and the fork seals may need attention. The MOT expires 09/06/20"
+    }
+   ],
+   "ev": 5,
+   "market": {
+    "n": 14,
+    "mid": 2250,
+    "low": 2065,
+    "high": 2420,
+    "years": [
+     2006,
+     2009
+    ]
+   },
+   "score": 65,
+   "verdict": "Worth a look",
+   "fit": 80,
+   "deal": 50,
+   "shortlistEligible": true,
+   "history": {
+    "level": "checked",
+    "text": "eBay’s vehicle check shows no write-off"
+   }
   },
   {
    "id": "ap-5f2b8495a237",
@@ -2820,7 +2797,7 @@
     "until": "2027-06-30",
     "days": 188
    },
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "market": {
     "n": 6,
@@ -2877,7 +2854,7 @@
    ],
    "yearFrom": "title",
    "absWhy": "Most 2014 bikes of this model have ABS. It was a £300 option on the 2006–09 bikes, and standard on the Deluxe Touring version.",
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "market": {
     "n": 8,
@@ -2901,7 +2878,7 @@
    "title": "2013 63 YAMAHA XJ6F XJ 6 F DIVERSION 600CC MOTORCYCLE MOTOR BIKE",
    "price": 2000,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/ZA0AAeSwldpq45se/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/ZA0AAeSwldpq45se/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/ZA0AAeSwldpq45se/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/WaEAAeSwj1Fq45sd/s-l1600.jpg",
@@ -2927,7 +2904,7 @@
    "distance": 71,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:52:39.210Z",
-   "lastSeen": "2026-12-23T22:53:17.961Z",
+   "lastSeen": "2026-12-23T23:01:24.968Z",
    "year": 2013,
    "yearFrom": "title",
    "reg": "AU63CFY",
@@ -2974,7 +2951,7 @@
      "label": "Service history"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "score": 64,
    "verdict": "Check ABS",
    "fit": 74,
@@ -3026,7 +3003,7 @@
     "months": 12,
     "days": 223
    },
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "market": {
     "n": 18,
@@ -3050,7 +3027,7 @@
    "title": "SUZUKI DL 650 VSTROM. SERVICED BEFORE SALE. GREAT VALUE BIKE",
    "price": 2495,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/m2YAAeSwObBrJc3W/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/m2YAAeSwObBrJc3W/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/m2YAAeSwObBrJc3W/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/vMAAAeSwc0JrJc3W/s-l1600.jpg",
@@ -3078,7 +3055,7 @@
    "distance": 41,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:22:33.573Z",
-   "lastSeen": "2026-12-23T22:53:17.441Z",
+   "lastSeen": "2026-12-23T23:01:15.340Z",
    "year": 2018,
    "yearFrom": "advert details",
    "regHint": "02",
@@ -3113,7 +3090,7 @@
      "label": "Service history"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 10,
     "mid": 4265,
@@ -3194,7 +3171,7 @@
    "mileageFrom": "mileage stated",
    "absWhy": "The advert gives the model code of the ABS version",
    "keepers": 3,
-   "ev": 4,
+   "ev": 5,
    "alsoOn": [
     {
      "source": "Facebook",
@@ -3223,7 +3200,7 @@
    "title": "2011 Suzuki V-Strom DL650 With Luggage",
    "price": 1400,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/RGUAAeSwbN1rEISA/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/RGUAAeSwbN1rEISA/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/RGUAAeSwbN1rEISA/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/QjYAAeSwBW5rEISA/s-l1600.jpg",
@@ -3251,7 +3228,7 @@
    "distance": 38,
    "sellerBikes": 2,
    "firstSeen": "2026-12-23T18:14:23.637Z",
-   "lastSeen": "2026-12-23T22:53:17.441Z",
+   "lastSeen": "2026-12-23T23:01:15.771Z",
    "year": 2011,
    "yearFrom": "advert details",
    "regHint": "11",
@@ -3267,7 +3244,7 @@
      "label": "Luggage"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "alsoOn": [
     {
      "source": "Facebook",
@@ -3336,11 +3313,83 @@
    "mileageFrom": "mileage stated",
    "absWhy": "Not mentioned in the advert. It was an option on this model.",
    "keepers": 6,
-   "ev": 4,
+   "ev": 5,
    "score": 68,
    "verdict": "Check ABS",
    "fit": 83,
    "deal": 52
+  },
+  {
+   "id": "ap-b98acad21fd6",
+   "source": "facebook",
+   "sourceName": "Facebook",
+   "url": "https://www.facebook.com/marketplace/item/1529715412651923/",
+   "title": "2012 Honda NC700",
+   "price": 2350,
+   "priceKind": "fixed",
+   "image": "https://scontent-lga3-2.xx.fbcdn.net/v/t39.30808-6/933423154_1893426248673425_6203800242530882382_n.jpg?stp=c0.169.1536.1536a_dst-jpg_tt6&cstp=mx1536x1536&ctp=s261x260&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=454cf4&_nc_ohc=vR3SsEpLwHMQ7kNvwGSX-Kn&_nc_oc=AdoysQjxgcO38XxgOZ_8mkoLkDI4HNAUnWr1Zjn1H-aqQ3RrKvMo2HaDtPxoDUePJ5A&_nc_zt=23&_nc_ht=scontent-lga3-2.xx&_nc_gid=HvJtHmJ-RSN4PbL36blh1g&_nc_ss=70389&oh=00_AQUFppNjzNswSM2gA3g0FnLoxJyTi3lnR-i6HXA8H60wzw&oe=6B2F75A7",
+   "images": [
+    "https://scontent-lga3-2.xx.fbcdn.net/v/t39.30808-6/933423154_1893426248673425_6203800242530882382_n.jpg?stp=c0.169.1536.1536a_dst-jpg_tt6&cstp=mx1536x1536&ctp=s261x260&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=454cf4&_nc_ohc=vR3SsEpLwHMQ7kNvwGSX-Kn&_nc_oc=AdoysQjxgcO38XxgOZ_8mkoLkDI4HNAUnWr1Zjn1H-aqQ3RrKvMo2HaDtPxoDUePJ5A&_nc_zt=23&_nc_ht=scontent-lga3-2.xx&_nc_gid=HvJtHmJ-RSN4PbL36blh1g&_nc_ss=70389&oh=00_AQUFppNjzNswSM2gA3g0FnLoxJyTi3lnR-i6HXA8H60wzw&oe=6B2F75A7",
+    "https://scontent-sjc3-1.xx.fbcdn.net/v/t39.30808-6/933423154_1893426248673425_6203800242530882382_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x2048&ctp=s960x960&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=454cf4&_nc_ohc=vR3SsEpLwHMQ7kNvwEufDva&_nc_oc=AdpcZsOi18hiMtQRD3X9CBiDzDs-HwUW48FVkI6qgQcwzonk2iaYbFiE5Jc8YAVryXQHUSlZY6c_HfsmtW5rmNy5&_nc_zt=23&_nc_ht=scontent-sjc3-1.xx&_nc_gid=8aCFmM65GksxHr2u8bJzIg&_nc_ss=70389&oh=00_AQWRioKIJC0Db7mZd3hofwtSjKvz2MUFCs2AeE0k8TSr8w&oe=6B2F75A7",
+    "https://scontent-sjc6-1.xx.fbcdn.net/v/t39.30808-6/939708717_1893420425340674_1094422603467926498_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x2048&ctp=s960x960&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=WxHBMXb28bAQ7kNvwGMqekh&_nc_oc=AdpCAzBB6rdVKxzV0ufj5cw0rtp0WWID_u23LjjrdRyy0dPoVN7sA6dVkm0Do3L_JErVcAKVPn3LK7S57OElt3Ok&_nc_zt=23&_nc_ht=scontent-sjc6-1.xx&_nc_gid=8aCFmM65GksxHr2u8bJzIg&_nc_ss=70389&oh=00_AQX5C5L_rIhpcTZ2A4P_DHcTLv5SeUqK8DIT-5ID4hBA5w&oe=6B2F7803",
+    "https://scontent-sjc6-1.xx.fbcdn.net/v/t39.30808-6/939650020_1893420472007336_3965358612076628506_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x2048&ctp=s960x960&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=GJb8gL7XqJ8Q7kNvwGMsd0I&_nc_oc=Adrm1UezQRXjCMNrRcRCBflc7mBnIxzqbJcJ2C4TTIi25RyV9ab8MsOrQxQp9DBikmppjlLQ3G7mmg4JdWHpLxPI&_nc_zt=23&_nc_ht=scontent-sjc6-1.xx&_nc_gid=8aCFmM65GksxHr2u8bJzIg&_nc_ss=70389&oh=00_AQUWY371gfm_3oznk83h_CVYC5wZ28Q1Ktr7bvMW-w2iNA&oe=6B2F58E6",
+    "https://scontent-sjc3-1.xx.fbcdn.net/v/t39.30808-6/939671318_1893420452007338_3697093885503658690_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x2048&ctp=s960x960&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=xkz3QAjwrtAQ7kNvwELJi_P&_nc_oc=AdoIivrNBHap-lU1FyXlWsebfFoMQuuO9254NkNjCfqJKxLDx38U_S1NXXj7a89LzUCIeKFnWf34GOX2HuCOYXV5&_nc_zt=23&_nc_ht=scontent-sjc3-1.xx&_nc_gid=8aCFmM65GksxHr2u8bJzIg&_nc_ss=70389&oh=00_AQWuEjTq2Fy34A3Afc2g6YPMY5M2_2ZxPsvUxT1qS39L1Q&oe=6B2F5564",
+    "https://scontent-sjc3-1.xx.fbcdn.net/v/t39.30808-6/939742978_1893420475340669_4047469996819705124_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x2048&ctp=s960x960&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=MP7b9HMzDKQQ7kNvwEW6JGu&_nc_oc=AdqXtEj9-pasm8Cqj96ivZGkH7-v63yh4ioo2TfPjV77hjNvAQd8T7ko-ClmZULlzYYnRyAxb4C53gX1oiqGsOH8&_nc_zt=23&_nc_ht=scontent-sjc3-1.xx&_nc_gid=8aCFmM65GksxHr2u8bJzIg&_nc_ss=70389&oh=00_AQU2cdabLzMnhEjQdRAF_xZJkFbT22Bo-vCxFtgKDZwp5A&oe=6B2F68AD",
+    "https://scontent-sjc6-1.xx.fbcdn.net/v/t39.30808-6/939708645_1893420478674002_4852816430931380554_n.jpg?stp=dst-jpg_tt6&cstp=mx1536x2048&ctp=s960x960&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=YppUqrOoRH8Q7kNvwGDtzaP&_nc_oc=AdqQEIaxwInbKI1aoA1OISHuNFNo0Z4Q4IL54FZ9b2fIIpIvXQjAQbHo0RmdKOJXqUHwW6h70Mj9KF3BTjvRu_GV&_nc_zt=23&_nc_ht=scontent-sjc6-1.xx&_nc_gid=8aCFmM65GksxHr2u8bJzIg&_nc_ss=70389&oh=00_AQU7_ZS2xmbBuXyNy6hOkJtrSE_99Lz6hSnMIW5xA69IQA&oe=6B2F7EF5",
+    "https://scontent-sjc6-1.xx.fbcdn.net/v/t39.30808-6/939743723_1893420468674003_1130928730877054453_n.jpg?stp=dst-jpg_tt6&cstp=mx1537x2048&ctp=s960x960&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=946e27&_nc_ohc=pFYqAjo6moIQ7kNvwF-wF-l&_nc_oc=AdofXlpmQFTZ-nago9Pxfh61yl6mRtILzySszvBOjA5dfvQgUP7jQHOkF9tLneDnXieuFiOn1qH1Egm1KK5UeO-X&_nc_zt=23&_nc_ht=scontent-sjc6-1.xx&_nc_gid=8aCFmM65GksxHr2u8bJzIg&_nc_ss=70389&oh=00_AQUwKXcRYS52urUKI2PurH88KzFsvm6fo3DioMmVYPTZrw&oe=6B2F4D9C"
+   ],
+   "location": "Halstead",
+   "distance": 17,
+   "year": 2012,
+   "mileage": 43921,
+   "modelKey": "ncx",
+   "abs": "yes",
+   "seller": "private",
+   "listed": "2026-12-13T16:39:11.000Z",
+   "desc": "2012 Honda NC700X – A2 Compliant – 43,921 Miles\n\nFor sale is my Honda NC700X, which is in very good condition for its age and mileage. A lovely, well-presented bike that looks great and rides really nicely.\n\nSpecification:\n\n* 43,921 miles\n* 670cc liquid-cooled parallel-twin engine\n* A2 licence compliant\n* Aftermarket exhaust with a lovely sound\n* Recently serviced by the supplying dealership\n* Excellent fuel economy\n* Large built-in storage compartment\n* Comfortable upright riding position\n\nThe bike is in very good overall condition, with a few age-related wear and tear marks as you’d naturally expect from a bike of this age.\n\nFor full transparency, the ABS warning light is currently on. I haven’t had the chance to look into it, so the cause is unknown and will need investigating.\n\nA fantastic all-round motorcycle with plenty of low-down torque, smooth power delivery and excellent handling. Perfect for commuting, touring, weekend rides or someone looking for their first A2-compliant bi",
+   "firstSeen": "2026-12-21T17:11:42.960Z",
+   "lastSeen": "2026-12-21T21:08:33.204Z",
+   "shortlistEligible": false,
+   "shortlistReasons": [
+    "ABS fault"
+   ],
+   "yearFrom": "title",
+   "regNote": "The plate is from 2019, but the bike is a 2012, so it belongs to another vehicle in the photo. Ask for this bike’s reg.",
+   "mileageFrom": "advert text",
+   "absWhy": "The advert says it has ABS",
+   "flags": [
+    {
+     "k": "absfault",
+     "lvl": "bad",
+     "t": "ABS fault or warning light mentioned",
+     "pts": -10,
+     "cost": 200,
+     "q": "ull transparency, the ABS warning light is currently on. I haven’t had the chance"
+    },
+    {
+     "k": "serviced",
+     "lvl": "good",
+     "t": "Recently serviced",
+     "pts": 1,
+     "q": "with a lovely sound * Recently serviced by the supplying dealersh"
+    }
+   ],
+   "ev": 5,
+   "sellerBikes": 1,
+   "market": {
+    "n": 9,
+    "mid": 2790,
+    "low": 2255,
+    "high": 3095,
+    "years": [
+     2012,
+     2014
+    ]
+   },
+   "score": 65,
+   "verdict": "Worth a look",
+   "fit": 82,
+   "deal": 47
   },
   {
    "id": "ap-faf22f3f6396",
@@ -3379,7 +3428,16 @@
    ],
    "yearFrom": "title",
    "absWhy": "Not mentioned in the advert. It was a £300 option on the 2006–09 bikes, and standard on the Deluxe Touring version.",
-   "ev": 4,
+   "flags": [
+    {
+     "k": "dent",
+     "lvl": "warn",
+     "t": "Has a dent: look closely at the photos",
+     "pts": -2,
+     "q": "ip-over resulted in a dented fuel tank, scuffs on the"
+    }
+   ],
+   "ev": 5,
    "sellerBikes": 1,
    "market": {
     "n": 18,
@@ -3391,10 +3449,10 @@
      2010
     ]
    },
-   "score": 63,
+   "score": 62,
    "verdict": "Check ABS",
    "fit": 71,
-   "deal": 55
+   "deal": 53
   },
   {
    "id": "v1|267818816580|0",
@@ -3403,7 +3461,7 @@
    "title": "HONDA CBF 1000 A-8 TRADE SALE 2008",
    "price": 1795,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/0KIAAeSwtpBrGW9Z/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/0KIAAeSwtpBrGW9Z/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/0KIAAeSwtpBrGW9Z/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/-f0AAeSw95BrGW9Z/s-l1600.jpg",
@@ -3431,7 +3489,7 @@
    "distance": 79,
    "sellerBikes": 10,
    "firstSeen": "2026-12-23T18:14:28.372Z",
-   "lastSeen": "2026-12-23T22:53:17.445Z",
+   "lastSeen": "2026-12-23T23:01:20.291Z",
    "year": 2008,
    "yearFrom": "advert details",
    "regHint": "58",
@@ -3451,9 +3509,17 @@
      "lvl": "info",
      "t": "It has been a different colour, so ask why it was resprayed",
      "q": "ed as Cat C or Cat D. eBay vehicle check: it has been a different colour. Year: 2008. Mileage: 518"
+    },
+    {
+     "k": "needstyre",
+     "lvl": "warn",
+     "t": "A tyre needs replacing",
+     "pts": -3,
+     "cost": 140,
+     "q": "e tatty in areas, the front tyre will need replacing. The MOT expire"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 18,
     "mid": 2420,
@@ -3464,10 +3530,10 @@
      2010
     ]
    },
-   "score": 59,
+   "score": 58,
    "verdict": "Caution",
    "fit": 80,
-   "deal": 38,
+   "deal": 35,
    "shortlistEligible": false,
    "shortlistReasons": [
     "Cat C"
@@ -3480,7 +3546,7 @@
    "title": "Kawasaki ER-6F 2010",
    "price": 1999,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/OWAAAeSw9LhrJDOV/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/OWAAAeSw9LhrJDOV/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/OWAAAeSw9LhrJDOV/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/x0QAAeSwFuprJDOV/s-l1600.jpg",
@@ -3508,7 +3574,7 @@
    "distance": 51,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T18:14:38.251Z",
-   "lastSeen": "2026-12-23T22:53:17.964Z",
+   "lastSeen": "2026-12-23T23:01:29.780Z",
    "year": 2010,
    "yearFrom": "advert details",
    "reg": "WU10ONN",
@@ -3526,7 +3592,7 @@
     "months": 12,
     "days": 319
    },
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 6,
     "mid": 2975,
@@ -3557,7 +3623,7 @@
    "title": "2009 HONDA NT700V-8 DEAUVILLE",
    "price": 2150,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/RCAAAeSwqW5rIl16/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/RCAAAeSwqW5rIl16/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/RCAAAeSwqW5rIl16/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/kY4AAeSwOfVrIl2a/s-l1600.jpg",
@@ -3583,7 +3649,7 @@
    "distance": 51,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:22:39.440Z",
-   "lastSeen": "2026-12-23T22:53:17.442Z",
+   "lastSeen": "2026-12-23T23:01:17.090Z",
    "year": 2009,
    "yearFrom": "title",
    "reg": "WJ59MPE",
@@ -3596,10 +3662,10 @@
    "abs": "unlikely",
    "absWhy": "The model code in the advert (NT700V-8) is the version without ABS, so ask",
    "motAd": {
-    "until": "2027-12-16",
+    "until": "2027-12-23",
     "months": 12,
-    "days": 357,
-    "promised": true
+    "promised": true,
+    "days": 364
    },
    "flags": [
     {
@@ -3616,11 +3682,11 @@
      "label": "Heated grips"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "score": 55,
    "verdict": "Probably no ABS",
    "fit": 80,
-   "deal": 76,
+   "deal": 73,
    "shortlistEligible": false,
    "shortlistReasons": [
     "Probably no ABS"
@@ -3658,7 +3724,7 @@
    "distance": 58,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:52:50.454Z",
-   "lastSeen": "2026-12-23T22:53:18.391Z",
+   "lastSeen": "2026-12-23T23:01:31.274Z",
    "year": 2020,
    "yearFrom": "title",
    "reg": "GM69BWH",
@@ -3683,7 +3749,7 @@
      "q": "CK 2020 ABS 32k miles FULLY SERVICED START & DRIVE SPOT ON NO"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 17,
     "mid": 4440,
@@ -3742,7 +3808,7 @@
    "sellerName": "pettieboo",
    "listed": "2026-12-20T18:25:07.000Z",
    "firstSeen": "2026-12-23T09:22:45.380Z",
-   "lastSeen": "2026-12-23T22:53:18.938Z",
+   "lastSeen": "2026-12-23T23:01:31.821Z",
    "reg": "VN16UBM",
    "regSource": "photo (100% sure)",
    "desc": "nc750x for sale 25545 miles New front tyre Oxford Heated grips just had a oil and filter change New MOT Black widow exhaust all in great condition ready for the road",
@@ -3771,7 +3837,7 @@
     "months": 12,
     "days": 361
    },
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 17,
     "mid": 3645,
@@ -3790,7 +3856,7 @@
    "title": "Suzuki Sv650 Gen1",
    "price": 1500,
    "priceKind": "offers",
-   "image": "https://i.ebayimg.com/images/g/KTIAAeSwQkxrJn~i/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/KTIAAeSwQkxrJn~i/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/KTIAAeSwQkxrJn~i/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/KHYAAeSwwZxrJn~i/s-l1600.jpg",
@@ -3816,7 +3882,7 @@
    "distance": 33,
    "sellerBikes": 1,
    "firstSeen": "2026-12-22T19:55:43.124Z",
-   "lastSeen": "2026-12-23T22:53:17.959Z",
+   "lastSeen": "2026-12-23T23:01:21.584Z",
    "year": 2002,
    "yearFrom": "number plate",
    "yearCap": 2002,
@@ -3839,7 +3905,7 @@
      "q": "roject as it had been off the road for quite a while. I got it running again a"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 7,
     "mid": 1795,
@@ -3868,7 +3934,7 @@
    "title": "2008 YAMAHA FAZER FZ6 S2  Silver Excellent riding bike that's been well looked",
    "price": 2495,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/HTEAAeSwp9Fqow70/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/HTEAAeSwp9Fqow70/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/HTEAAeSwp9Fqow70/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/K-QAAeSwPP9qow70/s-l1600.jpg",
@@ -3896,7 +3962,7 @@
    "distance": 53,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:52:43.838Z",
-   "lastSeen": "2026-12-23T22:53:17.963Z",
+   "lastSeen": "2026-12-23T23:01:28.147Z",
    "year": 2008,
    "yearFrom": "advert details",
    "reg": "YY08VCX",
@@ -3910,10 +3976,10 @@
    "absWhy": "Not mentioned in the advert. It was an option on this model.",
    "writeOff": "N",
    "motAd": {
-    "until": "2027-12-18",
+    "until": "2027-12-23",
     "months": 12,
-    "days": 359,
-    "promised": true
+    "promised": true,
+    "days": 364
    },
    "flags": [
     {
@@ -3941,7 +4007,7 @@
      "label": "Heated grips"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 8,
     "mid": 2690,
@@ -3955,7 +4021,7 @@
    "score": 40,
    "verdict": "Over budget",
    "fit": 70,
-   "deal": 44,
+   "deal": 41,
    "shortlistEligible": false,
    "shortlistReasons": [
     "Over budget once it’s made to fit you",
@@ -4006,7 +4072,7 @@
    "mileageFrom": "mileage stated",
    "absWhy": "Not mentioned in the advert. In the UK the half-faired 1250S had ABS as standard and the unfaired one never had it, so check the photos.",
    "keepers": 4,
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 11,
     "mid": 2970,
@@ -4068,7 +4134,7 @@
    "mileageFrom": "mileage stated",
    "absWhy": "Most 2011 bikes of this model have ABS.",
    "keepers": 4,
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 6,
     "mid": 2795,
@@ -4131,7 +4197,7 @@
    "mileageFrom": "mileage stated",
    "absWhy": "The Honda Transalp 600 / 650 (old shape) was never sold with ABS",
    "keepers": 7,
-   "ev": 4,
+   "ev": 5,
    "score": 40,
    "verdict": "No ABS",
    "fit": 35,
@@ -4148,7 +4214,7 @@
    "title": "2002 Suzuki SV650 K2 - Low mileage, Runs Great! Can be A2 Restricted!",
    "price": 1795,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/z~8AAeSwB~trKYVd/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/z~8AAeSwB~trKYVd/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/z~8AAeSwB~trKYVd/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/3OQAAeSwPP9rKYVt/s-l1600.jpg",
@@ -4176,7 +4242,7 @@
    "distance": 76,
    "sellerBikes": 3,
    "firstSeen": "2026-12-23T18:14:30.549Z",
-   "lastSeen": "2026-12-23T22:53:17.959Z",
+   "lastSeen": "2026-12-23T23:01:22.451Z",
    "year": 2001,
    "yearFrom": "advert details",
    "regHint": "51",
@@ -4205,16 +4271,7 @@
      "q": "d inc spark plugs and new chain. MOT til December 2027. B"
     }
    ],
-   "ev": 4,
-   "score": 40,
-   "verdict": "No ABS",
-   "fit": 35,
-   "deal": 66,
-   "shortlistEligible": false,
-   "shortlistReasons": [
-    "No ABS",
-    "Below your minimum fit score"
-   ],
+   "ev": 5,
    "market": {
     "n": 6,
     "mid": 1630,
@@ -4225,6 +4282,15 @@
      2002
     ]
    },
+   "score": 40,
+   "verdict": "No ABS",
+   "fit": 35,
+   "deal": 66,
+   "shortlistEligible": false,
+   "shortlistReasons": [
+    "No ABS",
+    "Below your minimum fit score"
+   ],
    "history": {
     "level": "checked",
     "text": "eBay’s vehicle check shows no write-off"
@@ -4237,7 +4303,7 @@
    "title": "SUZUKI GSF650 BANDIT ** Ready To Go - Nov 2027 MOT - 2 Keys **",
    "price": 2499,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/UB4AAeSwpSVrEW-D/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/UB4AAeSwpSVrEW-D/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/UB4AAeSwpSVrEW-D/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/Kd8AAeSwbN1rEW-C/s-l1600.jpg",
@@ -4265,7 +4331,7 @@
    "distance": 86,
    "sellerBikes": 17,
    "firstSeen": "2026-12-23T18:14:30.989Z",
-   "lastSeen": "2026-12-23T22:53:17.960Z",
+   "lastSeen": "2026-12-23T23:01:22.915Z",
    "year": 2006,
    "yearFrom": "advert details",
    "regHint": "56",
@@ -4284,7 +4350,7 @@
      "label": "Service history"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 6,
     "mid": 2255,
@@ -4316,7 +4382,7 @@
    "title": "Suzuki GSF 650 Bandit 2007 - CLEAN BIKE - SERVICE HISTORY - 12 MONTHS MOT",
    "price": 2490,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/VTwAAeSwRLBrD~pI/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/VTwAAeSwRLBrD~pI/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/VTwAAeSwRLBrD~pI/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/VIMAAeSwzCFrD~pI/s-l1600.jpg",
@@ -4344,7 +4410,7 @@
    "distance": 98,
    "sellerBikes": 2,
    "firstSeen": "2026-12-23T18:14:31.436Z",
-   "lastSeen": "2026-12-23T22:53:17.960Z",
+   "lastSeen": "2026-12-23T23:01:23.304Z",
    "year": 2007,
    "yearFrom": "advert details",
    "regHint": "07",
@@ -4373,7 +4439,7 @@
      "label": "Service history"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 7,
     "mid": 2650,
@@ -4405,7 +4471,7 @@
    "title": "YAMAHA FZ6 S2 FAZER 2009 HPI CLEAR",
    "price": 2495,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/j5QAAeSwPwVrGVhg/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/j5QAAeSwPwVrGVhg/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/j5QAAeSwPwVrGVhg/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/LisAAeSwCoZrGVhI/s-l1600.jpg",
@@ -4433,7 +4499,7 @@
    "distance": 79,
    "sellerBikes": 10,
    "firstSeen": "2026-12-23T18:14:35.379Z",
-   "lastSeen": "2026-12-23T22:53:17.962Z",
+   "lastSeen": "2026-12-23T23:01:26.276Z",
    "year": 2009,
    "yearFrom": "advert details",
    "regHint": "59",
@@ -4443,10 +4509,10 @@
    "abs": "unknown",
    "absWhy": "Not mentioned in the advert. It was an option on this model.",
    "motAd": {
-    "until": "2027-12-09",
+    "until": "2027-12-23",
     "months": 12,
-    "days": 350,
-    "promised": true
+    "promised": true,
+    "days": 364
    },
    "flags": [
     {
@@ -4457,7 +4523,7 @@
      "q": "ed and accompanied by 3 month part and labour warranty. Both tyres are in good c"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 7,
     "mid": 2900,
@@ -4471,7 +4537,7 @@
    "score": 40,
    "verdict": "Over budget",
    "fit": 67,
-   "deal": 79,
+   "deal": 76,
    "shortlistEligible": false,
    "shortlistReasons": [
     "Over budget once it’s made to fit you",
@@ -4489,7 +4555,7 @@
    "title": "2004 YAMAHA FZ6 FAZER SILVER | IDEAL WINTER COMMUTER | CHEAP BIKE | FRESH MOT",
    "price": 1650,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/f8IAAeSwSh5rIUfq/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/f8IAAeSwSh5rIUfq/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/f8IAAeSwSh5rIUfq/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/XWEAAeSwBhJrIUfq/s-l1600.jpg",
@@ -4517,7 +4583,7 @@
    "distance": 77,
    "sellerBikes": 5,
    "firstSeen": "2026-12-23T18:14:35.830Z",
-   "lastSeen": "2026-12-23T22:53:17.962Z",
+   "lastSeen": "2026-12-23T23:01:26.831Z",
    "year": 2004,
    "yearFrom": "advert details",
    "regHint": "04",
@@ -4537,7 +4603,7 @@
      "label": "Service history"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 8,
     "mid": 2035,
@@ -4569,7 +4635,7 @@
    "title": "2004 Yamaha FZ6 Fazer 600 - Very Low 8k miles, Runs Great, Good Condition",
    "price": 2495,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/1R4AAeSwngJrFwlT/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/1R4AAeSwngJrFwlT/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/1R4AAeSwngJrFwlT/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/zqkAAeSwGlVrFwlU/s-l1600.jpg",
@@ -4597,7 +4663,7 @@
    "distance": 76,
    "sellerBikes": 3,
    "firstSeen": "2026-12-23T18:14:36.453Z",
-   "lastSeen": "2026-12-23T22:53:17.963Z",
+   "lastSeen": "2026-12-23T23:01:27.270Z",
    "year": 2004,
    "yearFrom": "advert details",
    "regHint": "04",
@@ -4636,7 +4702,7 @@
      "label": "Heated grips"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 8,
     "mid": 1950,
@@ -4669,7 +4735,7 @@
    "title": "YAMAHA FZ6 FAZER 2007 HPI CLEAR",
    "price": 2495,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/fh0AAeSwnZJrDWL9/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/fh0AAeSwnZJrDWL9/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/fh0AAeSwnZJrDWL9/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/oMYAAeSw2b9rDWL8/s-l1600.jpg",
@@ -4697,7 +4763,7 @@
    "distance": 79,
    "sellerBikes": 10,
    "firstSeen": "2026-12-23T18:14:36.863Z",
-   "lastSeen": "2026-12-23T22:53:17.963Z",
+   "lastSeen": "2026-12-23T23:01:27.707Z",
    "year": 2007,
    "yearFrom": "advert details",
    "regHint": "07",
@@ -4707,10 +4773,10 @@
    "abs": "unknown",
    "absWhy": "Not mentioned in the advert. It was an option on this model.",
    "motAd": {
-    "until": "2027-09-16",
+    "until": "2027-12-23",
     "months": 12,
-    "days": 266,
-    "promised": true
+    "promised": true,
+    "days": 364
    },
    "flags": [
     {
@@ -4727,7 +4793,7 @@
      "label": "Luggage"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 9,
     "mid": 2350,
@@ -4741,7 +4807,7 @@
    "score": 40,
    "verdict": "Over budget",
    "fit": 69,
-   "deal": 69,
+   "deal": 66,
    "shortlistEligible": false,
    "shortlistReasons": [
     "Over budget once it’s made to fit you",
@@ -4759,7 +4825,7 @@
    "title": "KAWASAKI ER6F 650cc ER6f Faired  2016 previously cat N insurance write off",
    "price": 2399,
    "priceKind": "auction",
-   "image": "https://i.ebayimg.com/images/g/Z~cAAeSwvJVq8scV/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/Z~cAAeSwvJVq8scV/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/Z~cAAeSwvJVq8scV/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/gAYAAeSwfJhq8scV/s-l1600.jpg",
@@ -4786,7 +4852,7 @@
    "distance": 27,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T20:47:13.717Z",
-   "lastSeen": "2026-12-23T22:53:17.964Z",
+   "lastSeen": "2026-12-23T23:01:29.256Z",
    "year": 2016,
    "yearFrom": "advert details",
    "modelKey": "er6",
@@ -4806,7 +4872,7 @@
      "label": "Service history"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 11,
     "mid": 3590,
@@ -4885,6 +4951,14 @@
    },
    "flags": [
     {
+     "k": "broken",
+     "lvl": "warn",
+     "t": "Something isn’t working",
+     "pts": -4,
+     "cost": 60,
+     "q": "y The bad: * No MOT * Indicators currently not working * Cosmetic condition refl"
+    },
+    {
      "k": "rust",
      "lvl": "warn",
      "t": "Mentions rust or corrosion",
@@ -4899,12 +4973,12 @@
      "q": "ly 10,000 miles ago * Chain and sprockets replaced approximately 5,000 miles"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "score": 40,
    "verdict": "No ABS",
    "fit": 35,
-   "deal": 55
+   "deal": 51
   },
   {
    "id": "ap-aa48b9fd671e",
@@ -4970,7 +5044,7 @@
      "q": ". Recent service and new tyres."
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "score": 40,
    "verdict": "No ABS",
@@ -5019,7 +5093,7 @@
     "until": "2027-05-31",
     "days": 158
    },
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "score": 40,
    "verdict": "No ABS",
@@ -5067,7 +5141,7 @@
     "months": 12,
     "days": 303
    },
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "score": 40,
    "verdict": "No ABS",
@@ -5126,7 +5200,7 @@
      "q": "no mot. but all will run with a service I believe My late husband"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "alsoOn": [
     {
      "source": "Facebook",
@@ -5199,7 +5273,7 @@
      "q": "Needs service but I believe it will run"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 5,
    "market": {
     "n": 6,
@@ -5262,7 +5336,7 @@
      "q": "ed gone asap No Mot I believe it will run with a service"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 5,
    "market": {
     "n": 6,
@@ -5286,7 +5360,7 @@
    "title": "Honda CBF 1000, ABS, 2007.",
    "price": 1499,
    "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/X3gAAeSwyp5rITgS/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/X3gAAeSwyp5rITgS/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/X3gAAeSwyp5rITgS/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/Mx0AAeSwbwVrITgL/s-l1600.jpg",
@@ -5313,7 +5387,7 @@
    "distance": 62,
    "sellerBikes": 2,
    "firstSeen": "2026-12-23T09:22:48.873Z",
-   "lastSeen": "2026-12-23T22:53:17.444Z",
+   "lastSeen": "2026-12-23T23:01:19.470Z",
    "year": 2007,
    "yearFrom": "advert details",
    "reg": "PX07EDK",
@@ -5326,8 +5400,8 @@
    "keepers": 8,
    "motAd": {
     "until": "2027-04-26",
-    "days": 123,
-    "promised": true
+    "promised": true,
+    "days": 123
    },
    "flags": [
     {
@@ -5354,7 +5428,7 @@
      "label": "Service history"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "market": {
     "n": 14,
     "mid": 2250,
@@ -5368,7 +5442,7 @@
    "score": 25,
    "verdict": "Deposit taken",
    "fit": 82,
-   "deal": 63,
+   "deal": 62,
    "shortlistEligible": false,
    "shortlistReasons": [
     "Deposit already taken or sale agreed"
@@ -5385,7 +5459,7 @@
    "title": "Suzuki Gladius",
    "price": 999,
    "priceKind": "offers",
-   "image": "https://i.ebayimg.com/images/g/9vkAAeSw6GZrIU8A/s-l225.jpg",
+   "image": "https://i.ebayimg.com/images/g/9vkAAeSw6GZrIU8A/s-l1600.jpg",
    "images": [
     "https://i.ebayimg.com/images/g/9vkAAeSw6GZrIU8A/s-l1600.jpg",
     "https://i.ebayimg.com/images/g/t4AAAeSwbuFrIU7-/s-l1600.jpg",
@@ -5406,7 +5480,7 @@
    "distance": 42,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:52:48.482Z",
-   "lastSeen": "2026-12-23T22:53:17.964Z",
+   "lastSeen": "2026-12-23T23:01:30.265Z",
    "year": 2013,
    "yearFrom": "number plate",
    "reg": "YR63BDU",
@@ -5417,6 +5491,10 @@
    "abs": "unknown",
    "absWhy": "Not mentioned in the advert. It was an option on this model.",
    "keepers": 3,
+   "motAd": {
+    "until": "2027-05-31",
+    "days": 158
+   },
    "flags": [
     {
      "k": "nonrunner",
@@ -5445,11 +5523,11 @@
      "label": "New tyres"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "score": 25,
    "verdict": "Not running",
    "fit": 82,
-   "deal": 64,
+   "deal": 66,
    "shortlistEligible": false,
    "shortlistReasons": [
     "Not running",
@@ -5510,6 +5588,21 @@
      "q": "it was involved in an accident. Front end is damaged, fa"
     },
     {
+     "k": "battery",
+     "lvl": "warn",
+     "t": "Needs a battery",
+     "pts": -2,
+     "cost": 60,
+     "q": "tread on the tyres. Battery has gone flat, but can charge and jump"
+    },
+    {
+     "k": "dent",
+     "lvl": "warn",
+     "t": "Has a dent: look closely at the photos",
+     "pts": -2,
+     "q": "plastics, tank has a dent. Has always been serviced"
+    },
+    {
      "k": "serviced",
      "lvl": "good",
      "t": "Recently serviced",
@@ -5517,7 +5610,7 @@
      "q": "as a dent. Has always been serviced every year, mot history i"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "market": {
     "n": 6,
@@ -5532,7 +5625,7 @@
    "score": 25,
    "verdict": "Spares or repair",
    "fit": 35,
-   "deal": 46
+   "deal": 42
   },
   {
    "id": "ap-78a79dee220e",
@@ -5591,7 +5684,7 @@
      "q": "the house It needs an auto electrician/Locksmith to cut and code"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "market": {
     "n": 11,
@@ -5648,7 +5741,7 @@
      "q": "both barn finds both not running but engines spin over fin"
     }
    ],
-   "ev": 4,
+   "ev": 5,
    "sellerBikes": 1,
    "market": {
     "n": 6,
