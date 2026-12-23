@@ -1,7 +1,7 @@
 {
  "updated": "2026-12-23T01:23:55.320Z",
- "status": "ok",
- "message": "Restored last verified scan results while marketplace APIs are rate-limited.",
+ "status": "source-failed",
+ "message": "Email alerts skipped: ALERTS_EMAIL / ALERTS_APP_PASSWORD not configured · eBay failed: 429 https://api.ebay.com/buy/browse/v1/item_summary/search?q=suzuki+v-strom+650& · 0 from AutoTrader/Gumtree/Facebook (Gumtree: FAILED · 0 kept / 0 received; Facebook: FAILED · 0 kept / 0 received; Radius 100mi: 0 kept (0 outside excluded, 0 distance unknown))",
  "motApi": false,
  "count": 4,
  "items": [
@@ -187,5 +187,6 @@
     "Write-off history flagged"
    ]
   }
- ]
+ ],
+ "lastAttempt": "2026-12-23T01:31:46.643Z"
 }
