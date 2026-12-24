@@ -85,6 +85,7 @@ details>:last-child{margin-bottom:12px}
 .rows .d{display:block;color:var(--mute);font-size:13.5px;line-height:1.45}
 .ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:800 12px/1 Inter,sans-serif;color:#0b0f14;background:var(--s3);margin-top:1px}
 .ic.g{background:var(--green)}.ic.a{background:var(--amber)}.ic.r{background:var(--red)}.ic.n{color:var(--soft)}
+.regrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.regwhy{margin:6px 0 0}.regedit label.f{margin-top:0}.regedit>.link{margin-top:10px;padding:6px 0}
 .fixrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .fixrow input{flex:1 1 120px;max-width:190px;min-height:40px;padding:8px 10px}
 .meter{height:7px;border-radius:4px;background:var(--s3);overflow:hidden}
@@ -196,7 +197,7 @@ details>:last-child{margin-bottom:12px}
 <div id="notice"></div>
 <header class="top">
   <img src="../icons/motoscout.svg" alt="" width="36" height="36">
-  <h1>MotoScout</h1><small id="buildLabel">v2026.12.23.11</small>
+  <h1>MotoScout</h1><small id="buildLabel">v2026.12.24.01</small>
 </header>
 
 <main id="main">
@@ -294,7 +295,7 @@ details>:last-child{margin-bottom:12px}
   </div>
   <div class="card" id="appUpdates">
     <h2>App version</h2>
-    <p class="small soft">You have version <b id="buildVersion">2026.12.23.11</b>. <span id="updateStatus" aria-live="polite"></span></p>
+    <p class="small soft">You have version <b id="buildVersion">2026.12.24.01</b>. <span id="updateStatus" aria-live="polite"></span></p>
     <button class="btn" id="checkUpdates">Check for updates</button>
   </div>
   </div>
@@ -309,7 +310,7 @@ details>:last-child{margin-bottom:12px}
 </nav>
 
 <script type="module">
-const BUILD_VERSION = '2026.12.23.11';
+const BUILD_VERSION = '2026.12.24.01';
 const BUILD_NUMBER = Number(BUILD_VERSION.replaceAll('.', '')); // must match finder/build.json
 const A = await import(`./analyse.js?v=${BUILD_VERSION}`);
 
@@ -370,6 +371,12 @@ function refresh(it) { // bikes saved by an older version are read again with to
   if (['manual', 'autotrader'].includes(it.source)) { if (['yes', 'no'].includes(it.abs)) { o.abs = it.abs; o.absWhy = it.abs === 'yes' ? 'You confirmed it has ABS' : 'You marked it as having no ABS'; } o.writeOff ||= it.writeOff || null; if (!o.reg && it.reg) { o.reg = it.reg; o.regSource = 'you'; } for (const x of it.extras || []) if (!o.extras.some(e => e.key === x.key)) o.extras.push(x); }
   return o;
 }
+function offPlate(l) {
+  const o = { ...l, reg: null, regSource: null, regAge: null, regNote: null, regFits: undefined, regOk: undefined, mot: null };
+  if (/number plate|MOT history|DVLA/.test(l.yearFrom || '')) { o.year = null; o.yearFrom = null; }
+  if (l.dvla) { o.dvla = null; if (l.motAd?.official) o.motAd = null; o.flags = (l.flags || []).filter(f => !/^New logbook issued/.test(f.t)); }
+  return o;
+}
 function merged(it) {
   const b = bikes()[it.id], pasted = b?.advert && b.advert.length > String(it.desc || '').length; // the full advert you pasted beats the scanner's headline
   let l = refresh(pasted ? { ...it, desc: b.advert, ev: 0 } : it); if (!b) return l;
@@ -380,8 +387,9 @@ function merged(it) {
   if (b.hpi) l.writeOff = null; // you ran a history check and it came back clear
   else if (b.wo || rf.writeOff) l.writeOff = b.wo || rf.writeOff;
   if (rf.motAd) l.motAd = rf.motAd;
-  const reg = b.reg || rf.reg || null;
-  if (reg) { l.reg = reg; l.regSource = b.reg ? 'you' : 'seller’s reply'; const c = A.checkPlate(reg, { year: l.year, model }); l.regAge = c.age?.text || null; l.regNote = c.ok ? null : `${c.why}. Check it with the seller.`; if (!l.year && c.sure) l.year = c.age.year; }
+  const reg = b.reg || (rf.reg !== b.badReg && rf.reg) || null, was = l.reg;
+  if (was && ((reg && reg !== was) || (!reg && b.badReg === was))) l = offPlate(l); // everything read from the wrong plate goes with it
+  if (reg) { l.reg = reg; l.regSource = b.reg ? 'you' : 'seller’s reply'; const c = A.checkPlate(reg, { year: l.year, model }); l.regAge = c.age?.text || null; l.regNote = c.ok ? null : `${c.why}. Check it with the seller.`; if (!l.year && c.sure) { l.year = c.age.year; l.yearFrom = 'number plate'; } }
   l.mot = b.mot || l.mot || null;
   if (l.mot) { if (!l.reg && l.mot.reg) { l.reg = l.mot.reg; l.regSource = 'MOT history'; l.regNote = null; } if (!l.year && l.mot.firstReg) { l.year = +l.mot.firstReg.slice(0, 4); l.yearFrom = 'MOT history'; } }
   if (!['yes', 'no'].includes(l.abs)) { const a = A.absInfo(`${l.title}\n${l.desc || ''}`, model, l.year || l.yearCap); l.abs = a.state; l.absWhy = a.why; }
@@ -517,6 +525,7 @@ function dropSheet() { if (!SHEET) return; const s = SHEET; SHEET = null; s.el.r
 const closeSheet = () => { if (SHEET) { if (history.state?.bike) history.back(); else dropSheet(); } };
 addEventListener('popstate', dropSheet); // the back button and the edge swipe close the page
 function sheetKey(e) {
+  if (e.key === 'Enter' && e.target.matches('.fixrow input[data-in]')) { e.preventDefault(); return saveField(e.target.dataset.in); }
   if (e.key === 'Escape') { e.preventDefault(); closeSheet(); return; }
   if (e.key === 'Tab') { const f = $$('a[href],button:not([disabled]),input,select,textarea,summary', SHEET.el).filter(x => x.offsetParent); if (!f.length) return; const [a, z] = [f[0], f.at(-1)]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
   if (['ArrowLeft', 'ArrowRight'].includes(e.key) && e.target.getAttribute('role') === 'tab') { const i = TABS.findIndex(t => t[0] === SHEET.tab), n = (i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length; showTab(TABS[n][0]); $(`[role=tab][data-tab="${TABS[n][0]}"]`, SHEET.el).focus(); }
@@ -543,6 +552,17 @@ function renderSheet(first) {
 }
 const ring = v => { const c = 2 * Math.PI * 42; return `<div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--s3)" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="${band(v)}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - v / 100)}"/></svg><b><span class="vh">Overall score </span>${v}</b></div>`; };
 const pair = (t, v) => `<div class="pair"><span>${t}</span><span class="meter"><i style="width:${v}%;background:${band(v)}"></i></span><b>${v}</b></div>`;
+// the plate, and a way to put it right when the photo or advert was misread
+function regBox(l) {
+  const b = bikes()[SHEET.id] || {};
+  if (!SHEET.regEdit) return `<div class="regrow">${plate(l.reg)}<button class="btn sm line" data-act="regedit">${l.reg ? 'Change reg' : 'Add reg'}</button></div>${b.reg || b.badReg ? `<p class="small mute regwhy">${b.reg ? 'You typed this reg in.' : `You removed ${esc(regText(b.badReg))}.`} <button class="link" data-act="regundo">Undo</button></p>` : ''}`;
+  return `<div class="regedit"><label class="f" for="regIn">Correct registration</label><div class="fixrow"><input id="regIn" data-in="regfix" value="${esc(regText(l.reg))}" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="btn sm pri" data-save="regfix">Save</button><button class="btn sm line" data-act="regcancel">Cancel</button></div>${l.reg ? '<button class="link small" data-act="regwrong">It’s wrong, but I don’t know the right one</button>' : ''}</div>`;
+}
+// a different plate means a different MOT history: put the old one aside, and bring it back if the plate comes back
+function setReg(reg, badReg = null) {
+  const b = bikes()[SHEET.id] || {}, now = reg || (badReg ? null : b.replyFacts?.reg || refresh(SHEET.raw).reg), fits = m => m && (!m.reg || (now ? m.reg === now : m.reg !== badReg)), mot = [b.mot, b.motOld].find(fits) || null, off = b.mot && b.mot !== mot;
+  remember({ reg, badReg, mot, motOld: off ? b.mot : mot === b.motOld ? null : b.motOld || null }); SHEET.regEdit = false; SHEET.msg = null; return off;
+}
 function sidePanel(x) {
   const { l, sc, st, rv } = x, imgs = [...new Set([...(l.images || []), l.image])].map(safe).filter(Boolean);
   const listed = l.listed ? `, listed ${daysAgo(l.listed) < 1 ? 'today' : daysAgo(l.listed) < 60 ? `${plural(daysAgo(l.listed), 'day')} ago` : `in ${day(l.listed, { month: 'long', year: 'numeric' })}`}` : '';
@@ -550,7 +570,7 @@ function sidePanel(x) {
   return `${imgs.length ? `<div class="shots" aria-label="Photos">${imgs.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u)}" alt="Photo ${i + 1} of ${imgs.length}, opens full size" ${i ? 'loading="lazy"' : ''} decoding="async" referrerpolicy="no-referrer"></a>`).join('')}</div>` : '<div style="height:14px"></div>'}
     <h2 class="title">${esc(nameOf(l))}</h2>
     <p class="small mute" style="margin-bottom:8px">${esc(l.seller === 'dealer' ? 'Dealer' : 'Private seller')} on ${esc(siteOf(l) === 'Added by you' ? 'an advert you added' : siteOf(l))}${l.location ? ` in ${esc(l.location)}` : ''}${listed}.${l.alsoOn?.length ? ` Also on ${l.alsoOn.filter(a => safe(a.url)).map(a => `<a href="${esc(safe(a.url))}" target="_blank" rel="noopener noreferrer">${esc(a.source === 'ebay' ? 'eBay' : cap(a.source))}</a>`).join(', ')}.` : ''}</p>
-    ${plate(l.reg)}
+    ${regBox(l)}
     <dl class="keyfx"><div><dt>Price${l.advertPrice ? ' (their offer)' : l.priceKind === 'auction' ? ' (bid so far)' : ''}</dt><dd>${l.price != null ? gbp(l.price) : 'Ask'}</dd></div><div><dt>Mileage</dt><dd>${l.mileage ? A.fmtMiles(l.mileage) : rv?.stats?.lastMiles ? A.fmtMiles(rv.stats.lastMiles) : 'Ask'}</dd></div><div><dt>ABS</dt><dd>${A.absFault(l) ? 'Fault' : { yes: 'Yes', standard: 'Standard', likely: 'Likely', unlikely: 'Unlikely', no: 'No' }[l.abs] || 'Ask'}</dd></div><div><dt>Distance</dt><dd>${l.distance != null ? `${l.distance} mi` : 'Unknown'}</dd></div></dl>
     <div class="verdict">${ring(sc.score)}<div><strong style="color:${verdictOf(x).c}">${esc(verdictOf(x).t)}</strong>${pair('Fits you', sc.fit.score)}${pair('Deal', sc.deal.score)}</div></div>
     ${st === 'sold' ? '<div class="note a">You marked this as gone, so it’s hidden from your lists.</div>' : st === 'rejected' ? '<div class="note a">You ruled this one out.</div>' : raw404(l)}
@@ -636,7 +656,7 @@ function motPane(x) {
       ${l.regNote ? `<div class="note a">${esc(l.regNote)}</div>` : ''}
       <ol class="qs"><li>${l.reg ? `Open the free check for ${plate(l.reg)}` : 'Get the reg from the seller, then open the free check'}<div class="btns" style="margin-top:7px"><a class="btn sm pri" href="${esc(motUrl(l.reg))}" target="_blank" rel="noopener noreferrer">Open gov.uk MOT check</a></div></li><li>On that page tap <b>Show all sections</b>, then <b>Share</b>, <b>Options</b>, <b>PDF</b>, <b>Save to Files</b>.</li><li>Come back and choose the file.</li></ol>${uploader(l)}</div>`;
   const lvl = { good: 'g', info: 'n', warn: 'a', bad: 'r' };
-  return `${wrong ? `<div class="note r"><b>Wrong bike.</b> ${esc(wrong)}. Don’t rely on it.</div>` : ''}
+  return `${wrong ? `<div class="note r"><b>Wrong bike.</b> ${esc(wrong)}. Don’t rely on it.${l.reg && l.mot.reg && l.reg !== l.mot.reg ? ` <button class="link" data-act="usemotreg">${esc(regText(l.mot.reg))} is the right reg</button>` : ''}</div>` : ''}
     <div class="card"><h2>MOT history for ${plate(l.mot.reg || l.reg)}</h2><p class="small mute">${esc(l.mot.makeModel || '')}${l.mot.colour ? `, ${esc(l.mot.colour.toLowerCase())}` : ''}${l.mot.firstReg ? `, first registered ${day(l.mot.firstReg, { month: 'long', year: 'numeric' })}` : ''}.</p>
       <ul class="rows">${rv.checks.map(c => `<li>${ic(lvl[c.level])}<span><b>${esc(c.title)}</b>${c.detail ? `<span class="d">${esc(c.detail)}</span>` : ''}</span><span></span></li>`).join('')}</ul></div>
     ${rv.mileageSeries.length > 1 ? `<div class="card"><h2>Mileage at each MOT</h2>${mileChart(rv.mileageSeries)}</div>` : ''}
@@ -688,7 +708,7 @@ function viewingPane(x) {
 // ---------- actions on the bike page ----------
 function saveField(k) {
   const v = $(`[data-in="${k}"]`, SHEET.el).value.trim();
-  if (k === 'reg') { const r = cleanReg(v); if (r.length < 4) return toast('Type the full reg'); remember({ reg: r }); toast('Reg saved'); }
+  if (k === 'reg' || k === 'regfix') { const r = cleanReg(v); if (r.length < 2 || r.length > 7 || !/\d/.test(r) || !/[A-Z]/.test(r)) return toast('That doesn’t look like a full reg'); const off = setReg(r); toast(off ? 'Reg saved. The MOT history was for the old plate, so add the new one' : 'Reg saved'); renderSheet(); return $('[data-act="regedit"]', SHEET.el)?.focus({ preventScroll: true }); }
   if (k === 'miles') { const n = num(v); if (!n) return toast('Type the mileage'); remember({ miles: n }); toast('Mileage saved'); }
   if (k === 'quote') { const n = num(v); if (!n) return toast('Type the yearly price'); remember({ quote: n < 150 ? n * 12 : n }); toast(n < 150 ? `Saved as ${gbp(n * 12)} a year (monthly × 12)` : 'Quote saved'); }
   renderSheet();
@@ -703,6 +723,11 @@ async function sheetClick(e) {
   if (d.act === 'sold') { remember({ status: st === 'sold' ? null : 'sold', soldAt: st === 'sold' ? null : new Date().toISOString() }); toast(st === 'sold' ? 'Back in your lists' : 'Marked as gone'); return st === 'sold' ? renderSheet() : closeSheet(); }
   if (d.act === 'reject') { remember({ status: st === 'rejected' ? null : 'rejected' }); toast(st === 'rejected' ? 'Back in your lists' : 'Ruled out'); return st === 'rejected' ? renderSheet() : closeSheet(); }
   if (d.act === 'advert') { const text = $('[data-advert]', SHEET.el).value.trim(); if (text.length < 20) return toast('Paste the advert text first'); remember({ advert: text }); toast('Advert read'); return renderSheet(); }
+  if (d.act === 'regedit') { SHEET.regEdit = true; renderSheet(); const i = $('#regIn', SHEET.el); i.focus({ preventScroll: true }); return i.select(); }
+  if (d.act === 'regcancel') { SHEET.regEdit = false; return renderSheet(); }
+  if (d.act === 'regwrong') { setReg(null, cleanReg(SHEET.x.l.reg)); toast('Reg removed. Ask the seller for the right one'); return renderSheet(); }
+  if (d.act === 'regundo') { setReg(null); toast('Back to the original reg'); return renderSheet(); }
+  if (d.act === 'usemotreg') { setReg(cleanReg(SHEET.x.l.mot.reg)); toast('Reg changed'); return renderSheet(); }
   if (d.act === 'hpi') { remember({ hpi: true, wo: null }); toast('Saved'); return renderSheet(); }
   if (d.act === 'clearquote') { remember({ quote: null }); return renderSheet(); }
   if (d.act === 'motpaste') return useMot($('[data-motpaste]', SHEET.el).value, 'that text');
