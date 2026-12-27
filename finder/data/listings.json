@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-27T13:39:33.279Z",
+ "updated": "2026-12-27T19:53:58.738Z",
  "status": "ok",
- "message": "Email alerts skipped: ALERTS_EMAIL / ALERTS_APP_PASSWORD not configured · 37 on eBay within range (505 seen UK-wide for prices) · 50 from Gumtree/Facebook (Apify paused: allowance used ($5.01 of $5) – resumes 2027-01-20; Apify sweep not due yet (every 24h); Radius 100mi: 50 kept (40 outside excluded, 0 distance unknown))",
+ "message": "Email alerts skipped: ALERTS_EMAIL / ALERTS_APP_PASSWORD not configured · 36 on eBay within range (505 seen UK-wide for prices) · 50 from Gumtree/Facebook (Apify paused: allowance used ($5.01 of $5) – resumes 2027-01-20; Apify sweep not due yet (every 24h); Radius 100mi: 50 kept (40 outside excluded, 0 distance unknown))",
  "apifyUsage": {
   "used": 5.01,
   "limit": 5,
@@ -11,8 +11,8 @@
   {
    "name": "eBay",
    "state": "ok",
-   "text": "37 bikes in range",
-   "checkedAt": "2026-12-27T13:39:22.073Z"
+   "text": "36 bikes in range",
+   "checkedAt": "2026-12-27T19:53:46.481Z"
   },
   {
    "name": "Gumtree",
@@ -37,7 +37,7 @@
  "engine": 5,
  "motApi": false,
  "dvla": false,
- "count": 78,
+ "count": 77,
  "items": [
   {
    "id": "v1|227673379781|0",
@@ -72,9 +72,9 @@
    "location": "Bedford",
    "outcode": "MK43",
    "distance": 62,
-   "sellerBikes": 2,
+   "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:23:07.676Z",
-   "lastSeen": "2026-12-27T13:39:21.595Z",
+   "lastSeen": "2026-12-27T19:53:45.682Z",
    "year": 2010,
    "yearFrom": "advert details",
    "reg": "SV10LEF",
@@ -152,7 +152,7 @@
    "distance": 16,
    "sellerBikes": 5,
    "firstSeen": "2026-12-23T18:14:30.121Z",
-   "lastSeen": "2026-12-27T13:39:21.593Z",
+   "lastSeen": "2026-12-27T19:53:45.681Z",
    "year": 2017,
    "yearFrom": "advert details",
    "regHint": "17",
@@ -236,7 +236,7 @@
    "distance": 69,
    "sellerBikes": 1,
    "firstSeen": "2026-12-22T19:55:41.998Z",
-   "lastSeen": "2026-12-27T13:39:21.197Z",
+   "lastSeen": "2026-12-27T19:53:44.635Z",
    "year": 2008,
    "yearFrom": "advert details",
    "reg": "SL08UXT",
@@ -389,7 +389,7 @@
    "distance": 36,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T18:14:24.117Z",
-   "lastSeen": "2026-12-27T13:39:21.196Z",
+   "lastSeen": "2026-12-27T19:53:44.635Z",
    "year": 2007,
    "yearFrom": "advert details",
    "regHint": "07",
@@ -658,7 +658,7 @@
    "distance": 59,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:52:44.246Z",
-   "lastSeen": "2026-12-27T13:39:21.597Z",
+   "lastSeen": "2026-12-27T19:53:45.684Z",
    "year": 2013,
    "yearFrom": "advert details",
    "modelKey": "er6",
@@ -734,7 +734,7 @@
    "distance": 52,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:22:44.424Z",
-   "lastSeen": "2026-12-27T13:39:21.198Z",
+   "lastSeen": "2026-12-27T19:53:44.635Z",
    "year": 2014,
    "yearFrom": "title",
    "modelKey": "ncx",
@@ -1039,7 +1039,7 @@
    "distance": 66,
    "sellerBikes": 3,
    "firstSeen": "2026-12-23T18:14:32.326Z",
-   "lastSeen": "2026-12-27T13:39:21.594Z",
+   "lastSeen": "2026-12-27T19:53:45.682Z",
    "year": 2006,
    "yearFrom": "advert details",
    "regHint": "06",
@@ -1536,7 +1536,7 @@
    "distance": 80,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:23:08.105Z",
-   "lastSeen": "2026-12-27T13:39:21.595Z",
+   "lastSeen": "2026-12-27T19:53:45.682Z",
    "year": 2004,
    "yearFrom": "advert text",
    "modelKey": "cbf600",
@@ -1622,7 +1622,7 @@
    "distance": 79,
    "sellerBikes": 10,
    "firstSeen": "2026-12-23T18:14:34.987Z",
-   "lastSeen": "2026-12-27T13:39:21.595Z",
+   "lastSeen": "2026-12-27T19:53:45.682Z",
    "year": 2007,
    "yearFrom": "advert details",
    "regHint": "57",
@@ -1823,7 +1823,7 @@
    "distance": 93,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T18:14:28.819Z",
-   "lastSeen": "2026-12-27T13:39:21.200Z",
+   "lastSeen": "2026-12-27T19:53:45.294Z",
    "year": 2009,
    "yearFrom": "advert details",
    "reg": "SH09BFJ",
@@ -1914,7 +1914,7 @@
    "distance": 80,
    "sellerBikes": 4,
    "firstSeen": "2026-12-23T18:14:27.939Z",
-   "lastSeen": "2026-12-27T13:39:21.200Z",
+   "lastSeen": "2026-12-27T19:53:45.294Z",
    "year": 2008,
    "yearFrom": "advert details",
    "regHint": "08",
@@ -2041,7 +2041,7 @@
    "distance": 58,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:52:50.454Z",
-   "lastSeen": "2026-12-27T13:39:21.598Z",
+   "lastSeen": "2026-12-27T19:53:45.684Z",
    "year": 2020,
    "yearFrom": "title",
    "reg": "GM69BWH",
@@ -2135,7 +2135,7 @@
    "distance": 77,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:22:48.384Z",
-   "lastSeen": "2026-12-27T13:39:21.199Z",
+   "lastSeen": "2026-12-27T19:53:45.293Z",
    "year": 2009,
    "yearFrom": "title",
    "modelKey": "cbf1000",
@@ -2226,7 +2226,7 @@
    "distance": 25,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:52:39.652Z",
-   "lastSeen": "2026-12-27T13:39:21.595Z",
+   "lastSeen": "2026-12-27T19:53:45.682Z",
    "year": 2007,
    "yearFrom": "advert details",
    "modelKey": "fz6",
@@ -2382,7 +2382,7 @@
    "distance": 65,
    "sellerBikes": 1,
    "firstSeen": "2026-12-27T06:01:52.438Z",
-   "lastSeen": "2026-12-27T13:39:21.198Z",
+   "lastSeen": "2026-12-27T19:53:44.635Z",
    "year": 2011,
    "yearFrom": "number plate",
    "reg": "LM11DXK",
@@ -2450,7 +2450,7 @@
    "distance": 61,
    "sellerBikes": 1,
    "firstSeen": "2026-12-25T01:28:05.839Z",
-   "lastSeen": "2026-12-27T13:39:21.597Z",
+   "lastSeen": "2026-12-27T19:53:45.683Z",
    "year": 2008,
    "yearFrom": "advert details",
    "modelKey": "er6",
@@ -2861,7 +2861,7 @@
    "distance": 79,
    "sellerBikes": 10,
    "firstSeen": "2026-12-23T18:14:26.479Z",
-   "lastSeen": "2026-12-27T13:39:21.198Z",
+   "lastSeen": "2026-12-27T19:53:45.293Z",
    "year": 2007,
    "yearFrom": "advert details",
    "regHint": "07",
@@ -3080,7 +3080,7 @@
    "distance": 71,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:52:39.210Z",
-   "lastSeen": "2026-12-27T13:39:21.595Z",
+   "lastSeen": "2026-12-27T19:53:45.682Z",
    "year": 2013,
    "yearFrom": "title",
    "reg": "AU63CFY",
@@ -3195,6 +3195,103 @@
    "verdict": "Check ABS",
    "fit": 71,
    "deal": 55
+  },
+  {
+   "id": "v1|900201687927|0",
+   "source": "ebay",
+   "url": "https://www.ebay.co.uk/itm/900201687927?_skw=honda+nc750x&hash=itemd19833ab77:g:jUwAAeSw9IdqkhNx",
+   "title": "2014 Honda NC750x motorcycle - Red & Black with accessories",
+   "price": 1500,
+   "priceKind": "auction",
+   "image": "https://i.ebayimg.com/images/g/jUwAAeSw9IdqkhNx/s-l1600.jpg",
+   "images": [
+    "https://i.ebayimg.com/images/g/jUwAAeSw9IdqkhNx/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/z7oAAeSwvr5qkhNx/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/LqsAAeSwUkpqkhNx/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/LqkAAeSwUkpqkhNx/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/NfkAAeSwqn9qkhNx/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/UIMAAeSwGatqkhNx/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/J6YAAeSw3EVqkhNx/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/2E0AAeSwS3BqkhNx/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/FvQAAeSw-95qkhNx/s-l1600.jpg",
+    "https://i.ebayimg.com/images/g/1XMAAeSwNCRrMRwj/s-l1600.jpg"
+   ],
+   "seller": "private",
+   "sellerName": "yvaybou-0",
+   "listed": "2026-12-27T14:04:40.000Z",
+   "given": {
+    "year": 2014,
+    "mileage": 31666,
+    "model": "NC"
+   },
+   "desc": "Honda NC750X 2014 Red / Very good condition / 31,700 Miles / Service History from my ownership\nBike has been in storage since last MOT\nMileage is very low for the age of the bike\nThis bike has been loved by me for 8 years and comes with Service History of that period\nBrand new battery and centre stand, front and rear brake pads, fork seals replaced in April 25 and last serviced for its last MOT in November 2025\nIt comes with heated grips, Engine bars, radiator guard, brand new centre stand, side stand, GIVI top box, brand new camoflauge cover, disc lock\nThank you for looking\nVery good condition for age. A few spots of cosmetic damage and rust.\nYear: 2014. Mileage: 31666. Submodel: X. Customised Features: Bodywork/Fairing. Vehicle Type: Sports Touring. Transmission: Manual. Drive Type: Chain. MOT Expiration Date: 2025. Road Tax Remaining: SORN. Colour: Red. Previous owners (excl. current): 2 including me. Type: Sports Touring. Additional Information: V5 Registration Document Present. Gears: Six-speed manual. Capacity (cc): 675 to 824 cc. Fuel: Petrol. Engine Size: 750. Number of Manual Gears: Six-speed. Manufacturer: Honda. Model: NC. Extra Features: Anti-Lock Brakes. V5 Registration Document: Present. Country of Origin: United Kingdom. Start Type: Electric start",
+   "detailComplete": true,
+   "location": "Elmbridge",
+   "outcode": "KT12",
+   "distance": 61,
+   "sellerBikes": 1,
+   "firstSeen": "2026-12-27T19:53:44.798Z",
+   "lastSeen": "2026-12-27T19:53:44.798Z",
+   "year": 2014,
+   "yearFrom": "advert details",
+   "modelKey": "ncx",
+   "mileage": 31666,
+   "mileageFrom": "advert details",
+   "abs": "yes",
+   "absWhy": "The advert says it has ABS",
+   "keepers": 2,
+   "motAd": {
+    "until": "2025-11-30",
+    "days": -393,
+    "none": true
+   },
+   "flags": [
+    {
+     "k": "rust",
+     "lvl": "warn",
+     "t": "Mentions rust or corrosion",
+     "pts": -4,
+     "q": "f cosmetic damage and rust. Year: 2014. Mileage: 316"
+    }
+   ],
+   "extras": [
+    {
+     "key": "luggage",
+     "label": "Luggage"
+    },
+    {
+     "key": "grips",
+     "label": "Heated grips"
+    },
+    {
+     "key": "bars",
+     "label": "Crash bars"
+    },
+    {
+     "key": "stand",
+     "label": "Centre stand"
+    },
+    {
+     "key": "history",
+     "label": "Service history"
+    }
+   ],
+   "ev": 5,
+   "market": {
+    "n": 11,
+    "mid": 3135,
+    "low": 2530,
+    "high": 3515,
+    "years": [
+     2012,
+     2016
+    ]
+   },
+   "score": 60,
+   "verdict": "Caution",
+   "fit": 85,
+   "deal": 35,
+   "shortlistEligible": true
   },
   {
    "id": "ap-4afe8ce1d573",
@@ -3314,7 +3411,7 @@
    "distance": 38,
    "sellerBikes": 2,
    "firstSeen": "2026-12-23T18:14:23.637Z",
-   "lastSeen": "2026-12-27T13:39:21.196Z",
+   "lastSeen": "2026-12-27T19:53:44.634Z",
    "year": 2011,
    "yearFrom": "advert details",
    "regHint": "11",
@@ -3575,7 +3672,7 @@
    "distance": 79,
    "sellerBikes": 10,
    "firstSeen": "2026-12-23T18:14:28.372Z",
-   "lastSeen": "2026-12-27T13:39:21.200Z",
+   "lastSeen": "2026-12-27T19:53:45.294Z",
    "year": 2008,
    "yearFrom": "advert details",
    "regHint": "58",
@@ -3660,7 +3757,7 @@
    "distance": 51,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T18:14:38.251Z",
-   "lastSeen": "2026-12-27T13:39:21.598Z",
+   "lastSeen": "2026-12-27T19:53:45.684Z",
    "year": 2010,
    "yearFrom": "advert details",
    "reg": "WU10ONN",
@@ -3735,7 +3832,7 @@
    "distance": 51,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:22:39.440Z",
-   "lastSeen": "2026-12-27T13:39:21.197Z",
+   "lastSeen": "2026-12-27T19:53:44.635Z",
    "year": 2009,
    "yearFrom": "title",
    "reg": "WJ59MPE",
@@ -3779,72 +3876,6 @@
    ]
   },
   {
-   "id": "v1|168939453455|0",
-   "source": "ebay",
-   "url": "https://www.ebay.co.uk/itm/168939453455?_skw=honda+nc750x&hash=item2755937c0f:g:3-cAAeSw2UZrHuC6",
-   "title": "Nc750x  For Sale",
-   "price": 3200,
-   "priceKind": "auction",
-   "image": "https://i.ebayimg.com/images/g/3-cAAeSw2UZrHuC6/s-l225.jpg",
-   "images": [
-    "https://i.ebayimg.com/images/g/3-cAAeSw2UZrHuC6/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/3msAAeSwKZZrHuC6/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/3~QAAeSwC41rHuC6/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/35cAAeSwqItrHuC7/s-l1600.jpg"
-   ],
-   "location": "Croydon",
-   "outcode": "CR0",
-   "distance": 49,
-   "year": 2016,
-   "mileage": 25545,
-   "modelKey": "ncx",
-   "abs": "standard",
-   "seller": "private",
-   "sellerName": "pettieboo",
-   "listed": "2026-12-20T18:25:07.000Z",
-   "firstSeen": "2026-12-23T09:22:45.380Z",
-   "lastSeen": "2026-12-27T13:39:22.072Z",
-   "reg": "VN16UBM",
-   "regSource": "photo (100% sure)",
-   "desc": "nc750x for sale 25545 miles New front tyre Oxford Heated grips just had a oil and filter change New MOT Black widow exhaust all in great condition ready for the road",
-   "extras": [
-    {
-     "key": "grips",
-     "label": "Heated grips"
-    }
-   ],
-   "detailComplete": true,
-   "score": 40,
-   "verdict": "Over budget",
-   "fit": 68,
-   "deal": 66,
-   "shortlistEligible": false,
-   "shortlistReasons": [
-    "Over your £2,500 budget"
-   ],
-   "yearFrom": "number plate",
-   "regAge": "Mar to Aug 2016",
-   "regFits": true,
-   "mileageFrom": "advert text",
-   "absWhy": "ABS was standard on the Honda NC700X / NC750X",
-   "motAd": {
-    "until": "2027-12-20",
-    "months": 12,
-    "days": 357
-   },
-   "ev": 5,
-   "market": {
-    "n": 17,
-    "mid": 3645,
-    "low": 3380,
-    "high": 3995,
-    "years": [
-     2014,
-     2018
-    ]
-   }
-  },
-  {
    "id": "v1|198877648195|0",
    "source": "ebay",
    "url": "https://www.ebay.co.uk/itm/198877648195?_skw=yamaha+fz6+fazer&hash=item2e4e081543:g:HTEAAeSwp9Fqow70",
@@ -3879,7 +3910,7 @@
    "distance": 53,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:52:43.838Z",
-   "lastSeen": "2026-12-27T13:39:21.597Z",
+   "lastSeen": "2026-12-27T19:53:45.683Z",
    "year": 2008,
    "yearFrom": "advert details",
    "reg": "YY08VCX",
@@ -3979,7 +4010,7 @@
    "distance": 57,
    "sellerBikes": 1,
    "firstSeen": "2026-12-24T18:58:02.511Z",
-   "lastSeen": "2026-12-27T13:39:21.593Z",
+   "lastSeen": "2026-12-27T19:53:45.681Z",
    "year": 2005,
    "yearFrom": "title",
    "reg": "GD05KTK",
@@ -4233,7 +4264,7 @@
    "distance": 51,
    "sellerBikes": 1,
    "firstSeen": "2026-12-24T18:58:02.046Z",
-   "lastSeen": "2026-12-27T13:39:21.592Z",
+   "lastSeen": "2026-12-27T19:53:45.680Z",
    "year": 2008,
    "yearFrom": "model code",
    "modelKey": "bandit1250",
@@ -4304,7 +4335,7 @@
    "distance": 76,
    "sellerBikes": 3,
    "firstSeen": "2026-12-23T18:14:30.549Z",
-   "lastSeen": "2026-12-27T13:39:21.594Z",
+   "lastSeen": "2026-12-27T19:53:45.681Z",
    "year": 2001,
    "yearFrom": "advert details",
    "regHint": "51",
@@ -4393,7 +4424,7 @@
    "distance": 86,
    "sellerBikes": 17,
    "firstSeen": "2026-12-23T18:14:30.989Z",
-   "lastSeen": "2026-12-27T13:39:21.594Z",
+   "lastSeen": "2026-12-27T19:53:45.681Z",
    "year": 2006,
    "yearFrom": "advert details",
    "regHint": "56",
@@ -4472,7 +4503,7 @@
    "distance": 98,
    "sellerBikes": 2,
    "firstSeen": "2026-12-23T18:14:31.436Z",
-   "lastSeen": "2026-12-27T13:39:21.594Z",
+   "lastSeen": "2026-12-27T19:53:45.682Z",
    "year": 2007,
    "yearFrom": "advert details",
    "regHint": "07",
@@ -4561,7 +4592,7 @@
    "distance": 79,
    "sellerBikes": 10,
    "firstSeen": "2026-12-23T18:14:35.379Z",
-   "lastSeen": "2026-12-27T13:39:21.596Z",
+   "lastSeen": "2026-12-27T19:53:45.682Z",
    "year": 2009,
    "yearFrom": "advert details",
    "regHint": "59",
@@ -4645,7 +4676,7 @@
    "distance": 77,
    "sellerBikes": 5,
    "firstSeen": "2026-12-23T18:14:35.830Z",
-   "lastSeen": "2026-12-27T13:39:21.596Z",
+   "lastSeen": "2026-12-27T19:53:45.682Z",
    "year": 2004,
    "yearFrom": "advert details",
    "regHint": "04",
@@ -4725,7 +4756,7 @@
    "distance": 76,
    "sellerBikes": 3,
    "firstSeen": "2026-12-23T18:14:36.453Z",
-   "lastSeen": "2026-12-27T13:39:21.596Z",
+   "lastSeen": "2026-12-27T19:53:45.683Z",
    "year": 2004,
    "yearFrom": "advert details",
    "regHint": "04",
@@ -4825,7 +4856,7 @@
    "distance": 79,
    "sellerBikes": 10,
    "firstSeen": "2026-12-23T18:14:36.863Z",
-   "lastSeen": "2026-12-27T13:39:21.597Z",
+   "lastSeen": "2026-12-27T19:53:45.683Z",
    "year": 2007,
    "yearFrom": "advert details",
    "regHint": "07",
@@ -4914,7 +4945,7 @@
    "distance": 27,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T20:47:13.717Z",
-   "lastSeen": "2026-12-27T13:39:21.597Z",
+   "lastSeen": "2026-12-27T19:53:45.684Z",
    "year": 2016,
    "yearFrom": "advert details",
    "modelKey": "er6",
@@ -5416,105 +5447,6 @@
    "deal": 32
   },
   {
-   "id": "v1|227663155407|0",
-   "source": "ebay",
-   "url": "https://www.ebay.co.uk/itm/227663155407?_skw=honda+cbf1000&hash=item3501c810cf:g:X3gAAeSwyp5rITgS",
-   "title": "Honda CBF 1000, ABS, 2007.",
-   "price": 1499,
-   "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/X3gAAeSwyp5rITgS/s-l225.jpg",
-   "images": [
-    "https://i.ebayimg.com/images/g/X3gAAeSwyp5rITgS/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/Mx0AAeSwbwVrITgL/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/M3UAAeSwdxlrITgQ/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/OdwAAeSwCNhrITgR/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/SO8AAeSwUmdrITgS/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/ZYAAAeSwy2BrITgT/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/fLkAAeSwwcdrITgN/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/U18AAeSw0z5rITgP/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/MswAAeSw45hrITgR/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/iKQAAeSwg2xrITgN/s-l1600.jpg"
-   ],
-   "seller": "dealer",
-   "sellerName": "ac-motoz",
-   "listed": "2026-12-15T12:54:56.000Z",
-   "given": {
-    "year": 2007,
-    "model": "CBF"
-   },
-   "desc": "Honda CBF 1000, ABS, 2007.\nDEPOSIT NOW TAKEN AND PENDING DELIVERY.\nMechanicalls- The bike starts, runs and rides well.\nEngages gears well and clutch feels good.\nEngine sounds healthy.\nI highly recommend viewing.\nCosmeticalls- the bike is used, so comes with marks and blemishes, consistent with age and mileage. Presentable good overall condition.\nViewing highly recommended.\nV5 present.\nHPI CLEAR.\nmiles on clock.\nMOT till 26th April, 2027.\nWill come with 12 Months MOT before sale.\n2 keys.\nExtras- genuine honda rear top box and side boxes.\n8 previous owners.\nGood amount of service history.\nWill be serviced before sale.\nViewing highly recommended.\nVIEWINGS VIA APPOINTMENTS ONLY.\nDelivery available.\nMessage for a quote.\nCash or Bank Transfer on collection/ delivery\nThe bike is used so comes with marks and blemishes consistent with age and mileage. Good overall condition.\nYear: 2007. Metallic Paint: Yes. Vehicle Type: Sports Touring. Transmission: Manual. MOT Expiration Date: 2027. Drive Type: Chain. Colour: Silver. Previous owners (excl. current): 8. Type: Sports Touring. Capacity (cc): 1000. Fuel: Petrol. Engine Size: 1000. Manufacturer: Honda. Model: CBF. V5 Registration Document: Present. Country of Origin: Japan. Start Type: Electric start",
-   "detailComplete": true,
-   "location": "Bedford",
-   "outcode": "MK43",
-   "distance": 62,
-   "sellerBikes": 2,
-   "firstSeen": "2026-12-23T09:22:48.873Z",
-   "lastSeen": "2026-12-27T13:39:21.199Z",
-   "year": 2007,
-   "yearFrom": "advert details",
-   "reg": "PX07EDK",
-   "regSource": "photo (99% sure)",
-   "regAge": "Mar to Aug 2007",
-   "regFits": true,
-   "modelKey": "cbf1000",
-   "abs": "yes",
-   "absWhy": "The advert says it has ABS",
-   "keepers": 8,
-   "motAd": {
-    "until": "2027-04-26",
-    "promised": true,
-    "days": 119
-   },
-   "flags": [
-    {
-     "k": "reserved",
-     "lvl": "stop",
-     "t": "Deposit already taken or sale agreed",
-     "q": "CBF 1000, ABS, 2007. DEPOSIT NOW TAKEN AND PENDING DELIVERY. Mec"
-    },
-    {
-     "k": "serviced",
-     "lvl": "good",
-     "t": "Recently serviced",
-     "pts": 1,
-     "q": "t of service history. Will be serviced before sale. Viewing high"
-    }
-   ],
-   "extras": [
-    {
-     "key": "luggage",
-     "label": "Luggage"
-    },
-    {
-     "key": "history",
-     "label": "Service history"
-    }
-   ],
-   "ev": 5,
-   "market": {
-    "n": 14,
-    "mid": 2250,
-    "low": 2065,
-    "high": 2420,
-    "years": [
-     2006,
-     2009
-    ]
-   },
-   "score": 25,
-   "verdict": "Deposit taken",
-   "fit": 82,
-   "deal": 62,
-   "shortlistEligible": false,
-   "shortlistReasons": [
-    "Deposit already taken or sale agreed"
-   ],
-   "history": {
-    "level": "said",
-    "text": "The seller says it is HPI clear"
-   }
-  },
-  {
    "id": "ap-830e8662f6cc",
    "source": "facebook",
    "sourceName": "Facebook",
@@ -5705,7 +5637,7 @@
    "distance": 32,
    "sellerBikes": 1,
    "firstSeen": "2026-12-25T18:51:26.899Z",
-   "lastSeen": "2026-12-27T13:39:21.597Z",
+   "lastSeen": "2026-12-27T19:53:45.683Z",
    "year": 2005,
    "yearFrom": "title",
    "modelKey": "er6",
