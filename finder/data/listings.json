@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-30T23:47:43.684Z",
+ "updated": "2026-12-31T06:52:34.668Z",
  "status": "ok",
- "message": "Email alerts skipped: ALERTS_EMAIL / ALERTS_APP_PASSWORD not configured · 33 on eBay within range (458 seen UK-wide for prices) · 50 from Gumtree/Facebook (Apify paused: allowance used ($5.01 of $5) – resumes 2027-01-20; Apify sweep not due yet (every 24h); Radius 100mi: 50 kept (40 outside excluded, 0 distance unknown))",
+ "message": "Email alerts skipped: ALERTS_EMAIL / ALERTS_APP_PASSWORD not configured · 33 on eBay within range (456 seen UK-wide for prices) · 50 from Gumtree/Facebook (Apify paused: allowance used ($5.01 of $5) – resumes 2027-01-20; Apify sweep not due yet (every 24h); Radius 100mi: 50 kept (40 outside excluded, 0 distance unknown))",
  "apifyUsage": {
   "used": 5.01,
   "limit": 5,
@@ -12,7 +12,7 @@
    "name": "eBay",
    "state": "ok",
    "text": "33 bikes in range",
-   "checkedAt": "2026-12-30T23:47:29.543Z"
+   "checkedAt": "2026-12-31T06:52:23.319Z"
   },
   {
    "name": "Gumtree",
@@ -74,7 +74,7 @@
    "distance": 62,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:23:07.676Z",
-   "lastSeen": "2026-12-30T23:47:29.031Z",
+   "lastSeen": "2026-12-31T06:52:22.874Z",
    "year": 2010,
    "yearFrom": "advert details",
    "reg": "SV10LEF",
@@ -163,7 +163,7 @@
    "distance": 16,
    "sellerBikes": 5,
    "firstSeen": "2026-12-23T18:14:30.121Z",
-   "lastSeen": "2026-12-30T23:47:29.030Z",
+   "lastSeen": "2026-12-31T06:52:22.873Z",
    "year": 2017,
    "yearFrom": "advert details",
    "regHint": "17",
@@ -247,7 +247,7 @@
    "distance": 69,
    "sellerBikes": 1,
    "firstSeen": "2026-12-22T19:55:41.998Z",
-   "lastSeen": "2026-12-30T23:47:28.561Z",
+   "lastSeen": "2026-12-31T06:52:22.427Z",
    "year": 2008,
    "yearFrom": "advert details",
    "reg": "SL08UXT",
@@ -400,7 +400,7 @@
    "distance": 36,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T18:14:24.117Z",
-   "lastSeen": "2026-12-30T23:47:28.561Z",
+   "lastSeen": "2026-12-31T06:52:22.426Z",
    "year": 2007,
    "yearFrom": "advert details",
    "regHint": "07",
@@ -674,7 +674,7 @@
    "distance": 33,
    "sellerBikes": 1,
    "firstSeen": "2026-12-29T17:25:21.252Z",
-   "lastSeen": "2026-12-30T23:47:28.561Z",
+   "lastSeen": "2026-12-31T06:52:22.426Z",
    "year": 2010,
    "yearFrom": "title",
    "modelKey": "versys650",
@@ -809,7 +809,7 @@
    "distance": 59,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:52:44.246Z",
-   "lastSeen": "2026-12-30T23:47:29.033Z",
+   "lastSeen": "2026-12-31T06:52:22.876Z",
    "year": 2013,
    "yearFrom": "advert details",
    "modelKey": "er6",
@@ -885,7 +885,7 @@
    "distance": 52,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:22:44.424Z",
-   "lastSeen": "2026-12-30T23:47:28.563Z",
+   "lastSeen": "2026-12-31T06:52:22.428Z",
    "year": 2014,
    "yearFrom": "title",
    "modelKey": "ncx",
@@ -1120,7 +1120,7 @@
    "distance": 66,
    "sellerBikes": 3,
    "firstSeen": "2026-12-23T18:14:32.326Z",
-   "lastSeen": "2026-12-30T23:47:29.031Z",
+   "lastSeen": "2026-12-31T06:52:22.874Z",
    "year": 2006,
    "yearFrom": "advert details",
    "regHint": "06",
@@ -1130,10 +1130,10 @@
    "abs": "unknown",
    "absWhy": "Not mentioned in the advert. It was an option on this model.",
    "motAd": {
-    "until": "2027-12-30",
+    "until": "2027-12-31",
     "months": 1,
     "promised": true,
-    "days": 364
+    "days": 365
    },
    "flags": [
     {
@@ -1617,7 +1617,7 @@
    "distance": 80,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:23:08.105Z",
-   "lastSeen": "2026-12-30T23:47:29.032Z",
+   "lastSeen": "2026-12-31T06:52:22.875Z",
    "year": 2004,
    "yearFrom": "advert text",
    "modelKey": "cbf600",
@@ -1703,7 +1703,7 @@
    "distance": 79,
    "sellerBikes": 9,
    "firstSeen": "2026-12-23T18:14:34.987Z",
-   "lastSeen": "2026-12-30T23:47:29.032Z",
+   "lastSeen": "2026-12-31T06:52:22.875Z",
    "year": 2007,
    "yearFrom": "advert details",
    "regHint": "57",
@@ -1713,10 +1713,10 @@
    "abs": "unknown",
    "absWhy": "Not mentioned in the advert. It was an option on this model.",
    "motAd": {
-    "until": "2027-12-30",
+    "until": "2027-12-31",
     "months": 12,
     "promised": true,
-    "days": 364
+    "days": 365
    },
    "flags": [
     {
@@ -1904,7 +1904,7 @@
    "distance": 80,
    "sellerBikes": 4,
    "firstSeen": "2026-12-23T18:14:27.939Z",
-   "lastSeen": "2026-12-30T23:47:28.564Z",
+   "lastSeen": "2026-12-31T06:52:22.429Z",
    "year": 2008,
    "yearFrom": "advert details",
    "regHint": "08",
@@ -1983,7 +1983,7 @@
    "distance": 39,
    "sellerBikes": 1,
    "firstSeen": "2026-12-30T17:09:56.760Z",
-   "lastSeen": "2026-12-30T23:47:29.030Z",
+   "lastSeen": "2026-12-31T06:52:22.873Z",
    "year": 2009,
    "yearFrom": "title",
    "modelKey": "sv650",
@@ -2082,7 +2082,7 @@
    "distance": 58,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:52:50.454Z",
-   "lastSeen": "2026-12-30T23:47:29.034Z",
+   "lastSeen": "2026-12-31T06:52:22.877Z",
    "year": 2020,
    "yearFrom": "title",
    "reg": "GM69BWH",
@@ -2180,7 +2180,7 @@
    "distance": 77,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:22:48.384Z",
-   "lastSeen": "2026-12-30T23:47:28.564Z",
+   "lastSeen": "2026-12-31T06:52:22.428Z",
    "year": 2009,
    "yearFrom": "title",
    "modelKey": "cbf1000",
@@ -2331,7 +2331,7 @@
    "distance": 65,
    "sellerBikes": 1,
    "firstSeen": "2026-12-27T06:01:52.438Z",
-   "lastSeen": "2026-12-30T23:47:28.563Z",
+   "lastSeen": "2026-12-31T06:52:22.428Z",
    "year": 2011,
    "yearFrom": "number plate",
    "reg": "LM11DXK",
@@ -2907,7 +2907,7 @@
    "distance": 61,
    "sellerBikes": 1,
    "firstSeen": "2026-12-27T19:53:44.798Z",
-   "lastSeen": "2026-12-30T23:47:28.563Z",
+   "lastSeen": "2026-12-31T06:52:22.428Z",
    "year": 2014,
    "yearFrom": "advert details",
    "modelKey": "ncx",
@@ -3087,7 +3087,7 @@
    "distance": 38,
    "sellerBikes": 2,
    "firstSeen": "2026-12-23T18:14:23.637Z",
-   "lastSeen": "2026-12-30T23:47:28.560Z",
+   "lastSeen": "2026-12-31T06:52:22.426Z",
    "year": 2011,
    "yearFrom": "advert details",
    "regHint": "11",
@@ -3348,7 +3348,7 @@
    "distance": 79,
    "sellerBikes": 9,
    "firstSeen": "2026-12-23T18:14:28.372Z",
-   "lastSeen": "2026-12-30T23:47:28.564Z",
+   "lastSeen": "2026-12-31T06:52:22.429Z",
    "year": 2008,
    "yearFrom": "advert details",
    "regHint": "58",
@@ -3444,7 +3444,7 @@
    "distance": 51,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T18:14:38.251Z",
-   "lastSeen": "2026-12-30T23:47:29.034Z",
+   "lastSeen": "2026-12-31T06:52:22.877Z",
    "year": 2010,
    "yearFrom": "advert details",
    "reg": "WU10ONN",
@@ -3519,7 +3519,7 @@
    "distance": 51,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:22:39.440Z",
-   "lastSeen": "2026-12-30T23:47:28.562Z",
+   "lastSeen": "2026-12-31T06:52:22.427Z",
    "year": 2009,
    "yearFrom": "title",
    "reg": "WJ59MPE",
@@ -3532,10 +3532,10 @@
    "abs": "unlikely",
    "absWhy": "The model code in the advert (NT700V-8) is the version without ABS, so ask",
    "motAd": {
-    "until": "2027-12-30",
+    "until": "2027-12-31",
     "months": 12,
     "promised": true,
-    "days": 364
+    "days": 365
    },
    "flags": [
     {
@@ -3597,7 +3597,7 @@
    "distance": 53,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:52:43.838Z",
-   "lastSeen": "2026-12-30T23:47:29.033Z",
+   "lastSeen": "2026-12-31T06:52:22.876Z",
    "year": 2008,
    "yearFrom": "advert details",
    "reg": "YY08VCX",
@@ -3611,10 +3611,10 @@
    "absWhy": "Not mentioned in the advert. It was an option on this model.",
    "writeOff": "N",
    "motAd": {
-    "until": "2027-12-30",
+    "until": "2027-12-31",
     "months": 12,
     "promised": true,
-    "days": 364
+    "days": 365
    },
    "flags": [
     {
@@ -3699,7 +3699,7 @@
    "distance": 93,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T18:14:28.819Z",
-   "lastSeen": "2026-12-30T23:47:29.543Z",
+   "lastSeen": "2026-12-31T06:52:23.319Z",
    "year": 2009,
    "yearFrom": "advert details",
    "reg": "SH09BFJ",
@@ -3713,10 +3713,10 @@
    "abs": "unknown",
    "absWhy": "Not mentioned in the advert. It was a £300 option on the 2006–09 bikes, and standard on the Deluxe Touring version.",
    "motAd": {
-    "until": "2027-12-30",
+    "until": "2027-12-31",
     "months": 12,
     "promised": true,
-    "days": 364
+    "days": 365
    },
    "extras": [
     {
@@ -3800,7 +3800,7 @@
    "distance": 57,
    "sellerBikes": 1,
    "firstSeen": "2026-12-24T18:58:02.511Z",
-   "lastSeen": "2026-12-30T23:47:29.030Z",
+   "lastSeen": "2026-12-31T06:52:22.873Z",
    "year": 2005,
    "yearFrom": "title",
    "reg": "GD05KTK",
@@ -4054,7 +4054,7 @@
    "distance": 51,
    "sellerBikes": 1,
    "firstSeen": "2026-12-24T18:58:02.046Z",
-   "lastSeen": "2026-12-30T23:47:29.029Z",
+   "lastSeen": "2026-12-31T06:52:22.872Z",
    "year": 2008,
    "yearFrom": "model code",
    "modelKey": "bandit1250",
@@ -4125,7 +4125,7 @@
    "distance": 86,
    "sellerBikes": 17,
    "firstSeen": "2026-12-23T18:14:30.989Z",
-   "lastSeen": "2026-12-30T23:47:29.030Z",
+   "lastSeen": "2026-12-31T06:52:22.874Z",
    "year": 2006,
    "yearFrom": "advert details",
    "regHint": "56",
@@ -4204,7 +4204,7 @@
    "distance": 98,
    "sellerBikes": 2,
    "firstSeen": "2026-12-23T18:14:31.436Z",
-   "lastSeen": "2026-12-30T23:47:29.031Z",
+   "lastSeen": "2026-12-31T06:52:22.874Z",
    "year": 2007,
    "yearFrom": "advert details",
    "regHint": "07",
@@ -4293,7 +4293,7 @@
    "distance": 79,
    "sellerBikes": 9,
    "firstSeen": "2026-12-23T18:14:35.379Z",
-   "lastSeen": "2026-12-30T23:47:29.032Z",
+   "lastSeen": "2026-12-31T06:52:22.875Z",
    "year": 2009,
    "yearFrom": "advert details",
    "regHint": "59",
@@ -4303,10 +4303,10 @@
    "abs": "unknown",
    "absWhy": "Not mentioned in the advert. It was an option on this model.",
    "motAd": {
-    "until": "2027-12-30",
+    "until": "2027-12-31",
     "months": 12,
     "promised": true,
-    "days": 364
+    "days": 365
    },
    "flags": [
     {
@@ -4377,7 +4377,7 @@
    "distance": 76,
    "sellerBikes": 3,
    "firstSeen": "2026-12-23T18:14:36.453Z",
-   "lastSeen": "2026-12-30T23:47:29.032Z",
+   "lastSeen": "2026-12-31T06:52:22.875Z",
    "year": 2004,
    "yearFrom": "advert details",
    "regHint": "04",
@@ -4477,7 +4477,7 @@
    "distance": 79,
    "sellerBikes": 9,
    "firstSeen": "2026-12-23T18:14:36.863Z",
-   "lastSeen": "2026-12-30T23:47:29.032Z",
+   "lastSeen": "2026-12-31T06:52:22.876Z",
    "year": 2007,
    "yearFrom": "advert details",
    "regHint": "07",
@@ -4487,10 +4487,10 @@
    "abs": "unknown",
    "absWhy": "Not mentioned in the advert. It was an option on this model.",
    "motAd": {
-    "until": "2027-12-30",
+    "until": "2027-12-31",
     "months": 12,
     "promised": true,
-    "days": 364
+    "days": 365
    },
    "flags": [
     {
@@ -4566,7 +4566,7 @@
    "distance": 27,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T20:47:13.717Z",
-   "lastSeen": "2026-12-30T23:47:29.033Z",
+   "lastSeen": "2026-12-31T06:52:22.876Z",
    "year": 2016,
    "yearFrom": "advert details",
    "modelKey": "er6",
@@ -5102,7 +5102,7 @@
    "distance": 76,
    "sellerBikes": 3,
    "firstSeen": "2026-12-23T18:14:30.549Z",
-   "lastSeen": "2026-12-30T23:47:29.030Z",
+   "lastSeen": "2026-12-31T06:52:22.873Z",
    "year": 2001,
    "yearFrom": "advert details",
    "regHint": "51",
@@ -5354,7 +5354,7 @@
    "distance": 32,
    "sellerBikes": 1,
    "firstSeen": "2026-12-25T18:51:26.899Z",
-   "lastSeen": "2026-12-30T23:47:29.033Z",
+   "lastSeen": "2026-12-31T06:52:22.876Z",
    "year": 2005,
    "yearFrom": "title",
    "modelKey": "er6",
