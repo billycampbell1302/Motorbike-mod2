@@ -1,7 +1,7 @@
 {
- "updated": "2027-01-01T07:17:17.825Z",
+ "updated": "2027-01-01T17:36:58.647Z",
  "status": "ok",
- "message": "Email alerts skipped: ALERTS_EMAIL / ALERTS_APP_PASSWORD not configured · 33 on eBay within range (457 seen UK-wide for prices) · 50 from Gumtree/Facebook (Apify paused: allowance used ($5.01 of $5) – resumes 2027-01-20; Apify sweep not due yet (every 24h); Radius 100mi: 50 kept (40 outside excluded, 0 distance unknown))",
+ "message": "Email alerts skipped: ALERTS_EMAIL / ALERTS_APP_PASSWORD not configured · 30 on eBay within range (454 seen UK-wide for prices) · 50 from Gumtree/Facebook (Apify paused: allowance used ($5.01 of $5) – resumes 2027-01-20; Apify sweep not due yet (every 24h); Radius 100mi: 50 kept (40 outside excluded, 0 distance unknown))",
  "apifyUsage": {
   "used": 5.01,
   "limit": 5,
@@ -11,8 +11,8 @@
   {
    "name": "eBay",
    "state": "ok",
-   "text": "33 bikes in range",
-   "checkedAt": "2027-01-01T07:17:04.420Z"
+   "text": "30 bikes in range",
+   "checkedAt": "2027-01-01T17:36:46.621Z"
   },
   {
    "name": "Gumtree",
@@ -37,7 +37,7 @@
  "engine": 5,
  "motApi": false,
  "dvla": false,
- "count": 74,
+ "count": 71,
  "items": [
   {
    "id": "v1|227673379781|0",
@@ -74,7 +74,7 @@
    "distance": 62,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:23:07.676Z",
-   "lastSeen": "2027-01-01T07:17:03.984Z",
+   "lastSeen": "2027-01-01T17:36:44.855Z",
    "year": 2010,
    "yearFrom": "advert details",
    "reg": "SV10LEF",
@@ -89,7 +89,7 @@
    "keepers": 3,
    "motAd": {
     "until": "2027-12-11",
-    "days": 344
+    "days": 343
    },
    "flags": [
     {
@@ -163,7 +163,7 @@
    "distance": 16,
    "sellerBikes": 5,
    "firstSeen": "2026-12-23T18:14:30.121Z",
-   "lastSeen": "2027-01-01T07:17:03.983Z",
+   "lastSeen": "2027-01-01T17:36:44.815Z",
    "year": 2017,
    "yearFrom": "advert details",
    "regHint": "17",
@@ -175,7 +175,7 @@
    "motAd": {
     "until": "2027-12-16",
     "months": 12,
-    "days": 349
+    "days": 348
    },
    "flags": [
     {
@@ -212,94 +212,6 @@
     "level": "checked",
     "text": "eBay’s vehicle check shows no write-off"
    }
-  },
-  {
-   "id": "v1|198885510577|0",
-   "source": "ebay",
-   "url": "https://www.ebay.co.uk/itm/198885510577?_skw=honda+deauville&hash=item2e4e800db1:g:uPwAAeSwsd9rJWNh",
-   "title": "Honda NT 700 VA 2008 Deauville FSH - *extra high windscreen*",
-   "price": 1350,
-   "priceKind": "offers",
-   "image": "https://i.ebayimg.com/images/g/uPwAAeSwsd9rJWNh/s-l225.jpg",
-   "images": [
-    "https://i.ebayimg.com/images/g/uPwAAeSwsd9rJWNh/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/uIsAAeSwgDJrJWNg/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/uSgAAeSwSKVrJWNb/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/sv8AAeSwKCRrJWNh/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/tZgAAeSwDVxrJWNY/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/uV0AAeSw4yZrJWNY/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/l2EAAeSwgU9rJWNY/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/lrAAAeSwdOhrJWNY/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/tBkAAeSwe9FrJWNc/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/jh0AAeSwLfdrJWNc/s-l1600.jpg"
-   ],
-   "seller": "private",
-   "sellerName": "dancingwanderer",
-   "listed": "2026-12-22T14:06:16.000Z",
-   "given": {
-    "year": 2008,
-    "model": "NT"
-   },
-   "desc": "Starts, stops, runs and rides first class. This is the ABS model.\nI bought this bike at the beginning of the year in order to go touring with my friend who has a 2002 Transalp 650. The idea was to both ride similar power to weight ratio bikes. That never came to fruition. In the mean time I got myself a BMW R1100r which I adore. And seeing as the R11 with screen and hard luggage fitted (see pics,) does all the NT does, the Honda is now surplus to requirements. TBH I would keep it as its a lovely bike, but I literally have no room for it (see pics - my garage is rammed! ,) and as such its been dry stored in my friends garage all year.\nThe bike has been started regularly and run up and down the road in the village this year. It's currently SORN'd but is fully insured.\nI took it for an MOT yesterday, and she only failed on the brake light switch. So I had a genuine Honda part (see pic) overnighted which turned up this afternoon. That will be fitted over the weekend. The bike is booked for the MOT re-test at 3pm on Monday at the Two Wrestlers MOT Centre in Newport Pagnell.\nSo the bike will come with a full years MOT.\nI purchased the NT from TMS Motorcycles in Cotes Heath, Stone, Staffordshire ST15 0QQ in January. The bike came with a three month warranty and a reasonably extensive PDI check. Since buying it, I have only covered approx 400 miles, riding home to Milton Keynes and a couple of sunday afternoon rides, before the BMW came along. Current mileage 63579\nThe bike has three temp settings Heated Grips. (They are great :) )\nA battery optimiser cable fitted\nAxillary running lights\nA 12v socket which also has two USB sockets.\nHigh level rear brake light on the top box big enough for two full face helmets.\nThe only issue is the repair TMS did to the side case locking catch. It popped open on the way home from buying it. And unfortunately I damaged it ( the lid - cracked it,) trying to get it to stay shut.\nI have bought a replacement side case lid, only I managed to buy the wrong size , I got the standard and this bike has the extra capacity covers/lids.\nThe replacement is with the bike. I never got round to sourcing the correct size.Whether it goes with the bike or not, is up to the buyer. I've not fitted it.\nSo, history. I was reliably informed by TMS motorcycles (lovely chaps, and I'm sure they wouldn't mind anyone inquiring to double check,) that the bike was traded in by one of their long standing mature customers (see grumpy old biker sticker on the screen lol - not that I am young myself ! ) and that prior to his ownership it was a well maintained blood bike for much of its life.\nThe full service history and MOT history are congruent.\nThe engine is excellent, runs like the proverbial sewing machine.\nPlease feel free to contact me to discuss the bike. £1350 ovno (I am not giving it away as it's a damn good bike)\n[phone number: see the advert]\n------------------------\nUpdate: MOT Passed all Ok. 21/12/2026\n----\nNOTE: why the bike has been relisted.\nThe Bike had sold on Friday evening. Unfortunately we didn't compete the sale. The buyer was a lovely chap and I picked him up from his home town yesterday to collect the bike. He had raised a concern that at 78 yea\nYear: 2008. Transmission: Manual. Vehicle Type: Tourer. MOT Expiration Date: 2027. Type: Tourer. Additional Information: V5 Registration Document Present. Capacity (cc): 675 to 824 cc. Engine Size: 680. Manufacturer: Honda. Model: NT. Extra Features: Anti-Lock Brakes, Case/Topcase. V5 Registration Document: Present. Start Type: Electric start",
-   "detailComplete": true,
-   "location": "Milton Keynes",
-   "outcode": "MK14",
-   "distance": 69,
-   "sellerBikes": 1,
-   "firstSeen": "2026-12-22T19:55:41.998Z",
-   "lastSeen": "2027-01-01T07:17:03.575Z",
-   "year": 2008,
-   "yearFrom": "advert details",
-   "reg": "SL08UXT",
-   "regSource": "photo (100% sure)",
-   "regAge": "Mar to Aug 2008",
-   "regFits": true,
-   "modelKey": "deauville",
-   "mileage": 63579,
-   "mileageFrom": "mileage stated",
-   "abs": "yes",
-   "absWhy": "The advert says it has ABS",
-   "motAd": {
-    "until": "2027-12-21",
-    "passed": "2026-12-21",
-    "days": 354
-   },
-   "flags": [
-    {
-     "k": "laidup",
-     "lvl": "warn",
-     "t": "Has been standing: seals, brakes, battery and fuel suffer",
-     "pts": -3,
-     "q": "and as such its been dry stored in my friends garage all"
-    },
-    {
-     "k": "fsh",
-     "lvl": "good",
-     "t": "Full service history",
-     "pts": 3,
-     "q": "700 VA 2008 Deauville FSH - *extra high windscreen*"
-    }
-   ],
-   "extras": [
-    {
-     "key": "luggage",
-     "label": "Luggage"
-    },
-    {
-     "key": "grips",
-     "label": "Heated grips"
-    },
-    {
-     "key": "history",
-     "label": "Service history"
-    }
-   ],
-   "ev": 5,
-   "score": 79,
-   "verdict": "Strong",
-   "fit": 95,
-   "deal": 63,
-   "shortlistEligible": true
   },
   {
    "id": "ap-386f51b93fd1",
@@ -343,7 +255,7 @@
    "motAd": {
     "until": "2027-12-21",
     "months": 12,
-    "days": 354
+    "days": 353
    },
    "ev": 5,
    "market": {
@@ -400,7 +312,7 @@
    "distance": 36,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T18:14:24.117Z",
-   "lastSeen": "2027-01-01T07:17:03.575Z",
+   "lastSeen": "2027-01-01T17:36:44.381Z",
    "year": 2007,
    "yearFrom": "advert details",
    "regHint": "07",
@@ -412,7 +324,7 @@
    "motAd": {
     "until": "2027-11-25",
     "months": 12,
-    "days": 328
+    "days": 327
    },
    "extras": [
     {
@@ -490,7 +402,7 @@
    "motAd": {
     "until": "2027-12-21",
     "months": 12,
-    "days": 354
+    "days": 353
    },
    "ev": 5,
    "alsoOn": [
@@ -564,7 +476,7 @@
    "motAd": {
     "until": "2027-05-26",
     "months": 8,
-    "days": 145
+    "days": 144
    },
    "flags": [
     {
@@ -624,15 +536,15 @@
    "motAd": {
     "until": "2027-10-03",
     "months": 12,
-    "days": 275
+    "days": 274
    },
    "ev": 5,
    "sellerBikes": 1,
    "market": {
-    "n": 20,
-    "mid": 3330,
-    "low": 2975,
-    "high": 3630,
+    "n": 21,
+    "mid": 3335,
+    "low": 2995,
+    "high": 3585,
     "years": [
      2007,
      2011
@@ -674,7 +586,7 @@
    "distance": 33,
    "sellerBikes": 1,
    "firstSeen": "2026-12-29T17:25:21.252Z",
-   "lastSeen": "2027-01-01T07:17:03.574Z",
+   "lastSeen": "2027-01-01T17:36:44.381Z",
    "year": 2010,
    "yearFrom": "title",
    "modelKey": "versys650",
@@ -755,7 +667,7 @@
    "absWhy": "The advert says it has ABS",
    "motAd": {
     "until": "2027-01-20",
-    "days": 19
+    "days": 18
    },
    "ev": 5,
    "sellerBikes": 1,
@@ -773,88 +685,6 @@
    "verdict": "Strong",
    "fit": 89,
    "deal": 65
-  },
-  {
-   "id": "v1|366854257021|0",
-   "source": "ebay",
-   "url": "https://www.ebay.co.uk/itm/366854257021?_skw=kawasaki+er6&hash=item556a37b97d:g:9KgAAeSwQy1rM64y",
-   "title": "Kawasaki Er6f Great Condition Full Service History 2 Keys",
-   "price": 2200,
-   "priceKind": "classified",
-   "image": "https://i.ebayimg.com/images/g/9KgAAeSwQy1rM64y/s-l225.jpg",
-   "images": [
-    "https://i.ebayimg.com/images/g/mhgAAeSwlqVrEBJc/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/ArEAAeSwgiprEBJa/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/BpkAAeSwWrJrEBJb/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/BhYAAeSwB1NrEBJb/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/BTAAAeSwJ2lrEBJc/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/BzYAAeSwZNNrEBJc/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/CkUAAeSwZ-RrEBJd/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/B58AAeSwtvJrEBJd/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/B58AAeSwTUhrEBJd/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/DBAAAeSwbdxrEBJe/s-l1600.jpg"
-   ],
-   "seller": "private",
-   "sellerName": "sneakers2024",
-   "listed": "2026-12-02T12:55:46.000Z",
-   "given": {
-    "year": 2013,
-    "mileage": 21117,
-    "model": "ER-6F"
-   },
-   "desc": "Kawasaki Er6f Great Condition Full Service History 2 Keys\nKawasaki er6f 650cc Well looked after lots of paperwork receipts I have owned for 1 year it's a very reliable bike never let me down mot expires 13.03.27Currently sorn as I have a new bikeAny questions message meLocated in Bedford Full service history\nYear: 2013. Mileage: 21117. Metallic Paint: Yes. Transmission: Manual. Drive Type: Chain. Colour: Green. Gears: Six-speed manual. Capacity (cc): 525 to 674 cc. Independent Vehicle Inspection: Yes. Fuel: Petrol. Manufacturer: Kawasaki. Model: ER-6F. V5 Registration Document: Present. Start Type: Electric start",
-   "detailComplete": true,
-   "location": "Bedford",
-   "outcode": "MK42",
-   "distance": 59,
-   "sellerBikes": 1,
-   "firstSeen": "2026-12-23T09:52:44.246Z",
-   "lastSeen": "2027-01-01T07:17:03.986Z",
-   "year": 2013,
-   "yearFrom": "advert details",
-   "modelKey": "er6",
-   "mileage": 21117,
-   "mileageFrom": "advert details",
-   "abs": "unknown",
-   "absWhy": "Not mentioned in the advert. It was an option on this model.",
-   "motAd": {
-    "until": "2027-03-13",
-    "days": 71
-   },
-   "flags": [
-    {
-     "k": "fsh",
-     "lvl": "good",
-     "t": "Full service history",
-     "pts": 3,
-     "q": "Er6f Great Condition Full Service History 2 Keys Kawasaki Er6f Grea"
-    }
-   ],
-   "extras": [
-    {
-     "key": "history",
-     "label": "Service history"
-    }
-   ],
-   "ev": 5,
-   "market": {
-    "n": 11,
-    "mid": 3110,
-    "low": 2880,
-    "high": 3340,
-    "years": [
-     2011,
-     2015
-    ]
-   },
-   "score": 77,
-   "verdict": "Check ABS",
-   "fit": 83,
-   "deal": 71,
-   "shortlistEligible": true,
-   "shortlistReasons": [
-    "ABS not stated: ask the seller"
-   ]
   },
   {
    "id": "v1|198885837044|0",
@@ -885,7 +715,7 @@
    "distance": 52,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:22:44.424Z",
-   "lastSeen": "2027-01-01T07:17:03.577Z",
+   "lastSeen": "2027-01-01T17:36:44.381Z",
    "year": 2014,
    "yearFrom": "title",
    "modelKey": "ncx",
@@ -893,7 +723,7 @@
    "absWhy": "ABS was standard on the Honda NC700X / NC750X",
    "motAd": {
     "until": "2027-12-31",
-    "days": 364
+    "days": 363
    },
    "flags": [
     {
@@ -975,7 +805,7 @@
    "absWhy": "ABS was standard on the Suzuki V-Strom 650 from 2012",
    "motAd": {
     "until": "2026-12-04",
-    "days": -28,
+    "days": -29,
     "none": true
    },
    "flags": [
@@ -1046,7 +876,7 @@
    "absWhy": "ABS was standard on the Suzuki V-Strom 650 from 2012",
    "motAd": {
     "until": "2027-10-10",
-    "days": 282
+    "days": 281
    },
    "flags": [
     {
@@ -1120,7 +950,7 @@
    "distance": 66,
    "sellerBikes": 3,
    "firstSeen": "2026-12-23T18:14:32.326Z",
-   "lastSeen": "2027-01-01T07:17:03.984Z",
+   "lastSeen": "2027-01-01T17:36:44.855Z",
    "year": 2006,
    "yearFrom": "advert details",
    "regHint": "06",
@@ -1133,7 +963,7 @@
     "until": "2028-01-01",
     "months": 1,
     "promised": true,
-    "days": 365
+    "days": 364
    },
    "flags": [
     {
@@ -1234,7 +1064,7 @@
    "motAd": {
     "until": "2027-09-18",
     "months": 12,
-    "days": 260
+    "days": 259
    },
    "flags": [
     {
@@ -1384,10 +1214,10 @@
    "ev": 5,
    "sellerBikes": 1,
    "market": {
-    "n": 6,
-    "mid": 3105,
-    "low": 2820,
-    "high": 3255,
+    "n": 7,
+    "mid": 3115,
+    "low": 2910,
+    "high": 3210,
     "years": [
      2009,
      2015
@@ -1444,10 +1274,10 @@
    "ev": 5,
    "sellerBikes": 1,
    "market": {
-    "n": 20,
-    "mid": 3330,
-    "low": 2975,
-    "high": 3630,
+    "n": 21,
+    "mid": 3335,
+    "low": 2995,
+    "high": 3585,
     "years": [
      2007,
      2011
@@ -1556,7 +1386,7 @@
    "absWhy": "ABS was standard on the Honda NC700X / NC750X",
    "motAd": {
     "until": "2027-08-31",
-    "days": 242
+    "days": 241
    },
    "flags": [
     {
@@ -1617,7 +1447,7 @@
    "distance": 80,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:23:08.105Z",
-   "lastSeen": "2027-01-01T07:17:03.985Z",
+   "lastSeen": "2027-01-01T17:36:44.855Z",
    "year": 2004,
    "yearFrom": "advert text",
    "modelKey": "cbf600",
@@ -1627,7 +1457,7 @@
    "absWhy": "Not mentioned in the advert. It was an option on this model.",
    "motAd": {
     "until": "2027-07-31",
-    "days": 211
+    "days": 210
    },
    "flags": [
     {
@@ -1703,7 +1533,7 @@
    "distance": 79,
    "sellerBikes": 9,
    "firstSeen": "2026-12-23T18:14:34.987Z",
-   "lastSeen": "2027-01-01T07:17:03.985Z",
+   "lastSeen": "2027-01-01T17:36:44.856Z",
    "year": 2007,
    "yearFrom": "advert details",
    "regHint": "57",
@@ -1716,7 +1546,7 @@
     "until": "2028-01-01",
     "months": 12,
     "promised": true,
-    "days": 365
+    "days": 364
    },
    "flags": [
     {
@@ -1841,7 +1671,7 @@
    "absWhy": "Not mentioned in the advert. It was an option on this model.",
    "motAd": {
     "until": "2027-02-15",
-    "days": 45
+    "days": 44
    },
    "flags": [
     {
@@ -1904,7 +1734,7 @@
    "distance": 80,
    "sellerBikes": 4,
    "firstSeen": "2026-12-23T18:14:27.939Z",
-   "lastSeen": "2027-01-01T07:17:03.579Z",
+   "lastSeen": "2027-01-01T17:36:44.382Z",
    "year": 2008,
    "yearFrom": "advert details",
    "regHint": "08",
@@ -1983,7 +1813,7 @@
    "distance": 39,
    "sellerBikes": 1,
    "firstSeen": "2026-12-30T17:09:56.760Z",
-   "lastSeen": "2027-01-01T07:17:03.983Z",
+   "lastSeen": "2027-01-01T17:36:44.815Z",
    "year": 2009,
    "yearFrom": "title",
    "modelKey": "sv650",
@@ -1991,7 +1821,7 @@
    "absWhy": "Not mentioned in the advert. ABS was an option from 2007.",
    "motAd": {
     "until": "2027-04-30",
-    "days": 119
+    "days": 118
    },
    "ev": 5,
    "score": 71,
@@ -2083,7 +1913,7 @@
    "distance": 77,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:22:48.384Z",
-   "lastSeen": "2027-01-01T07:17:03.578Z",
+   "lastSeen": "2027-01-01T17:36:44.382Z",
    "year": 2009,
    "yearFrom": "title",
    "modelKey": "cbf1000",
@@ -2093,7 +1923,7 @@
    "absWhy": "Not mentioned in the advert. It was a £300 option on the 2006–09 bikes, and standard on the Deluxe Touring version.",
    "motAd": {
     "until": "2027-12-03",
-    "days": 336
+    "days": 335
    },
    "flags": [
     {
@@ -2181,7 +2011,7 @@
    "motAd": {
     "until": "2027-09-24",
     "months": 12,
-    "days": 266
+    "days": 265
    },
    "ev": 5,
    "sellerBikes": 1,
@@ -2205,7 +2035,7 @@
    "source": "ebay",
    "url": "https://www.ebay.co.uk/itm/820485155451?_skw=honda+cb500x&hash=itembf08b9ea7b:g:REIAAeSwdkRrKCDz",
    "title": "HONDA CB500X ABS BLACK 2020 HPI CLEAR",
-   "price": 2400,
+   "price": 2500,
    "priceKind": "classified",
    "image": "https://i.ebayimg.com/images/g/REIAAeSwdkRrKCDz/s-l225.jpg",
    "images": [
@@ -2232,7 +2062,7 @@
    "distance": 58,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:52:50.454Z",
-   "lastSeen": "2027-01-01T07:17:03.987Z",
+   "lastSeen": "2027-01-01T17:36:44.857Z",
    "year": 2020,
    "yearFrom": "title",
    "reg": "GM69BWH",
@@ -2246,7 +2076,7 @@
    "absWhy": "The advert says it has ABS",
    "motAd": {
     "until": "2027-03-31",
-    "days": 89
+    "days": 88
    },
    "flags": [
     {
@@ -2289,9 +2119,13 @@
     {
      "d": "2026-12-30",
      "p": 2400
+    },
+    {
+     "d": "2027-01-01",
+     "p": 2500
     }
    ],
-   "priceDrop": 200,
+   "priceDrop": 100,
    "history": {
     "level": "said",
     "text": "The seller says it is HPI clear"
@@ -2331,7 +2165,7 @@
    "distance": 65,
    "sellerBikes": 1,
    "firstSeen": "2026-12-27T06:01:52.438Z",
-   "lastSeen": "2027-01-01T07:17:03.577Z",
+   "lastSeen": "2027-01-01T17:36:44.381Z",
    "year": 2011,
    "yearFrom": "number plate",
    "reg": "LM11DXK",
@@ -2346,7 +2180,7 @@
    "motAd": {
     "until": "2027-12-26",
     "months": 12,
-    "days": 359
+    "days": 358
    },
    "extras": [
     {
@@ -2459,7 +2293,7 @@
    "motAd": {
     "until": "2027-11-01",
     "months": 12,
-    "days": 304
+    "days": 303
    },
    "ev": 5,
    "sellerBikes": 1,
@@ -2607,10 +2441,10 @@
    "ev": 5,
    "sellerBikes": 1,
    "market": {
-    "n": 6,
-    "mid": 3105,
-    "low": 2820,
-    "high": 3255,
+    "n": 7,
+    "mid": 3115,
+    "low": 2910,
+    "high": 3210,
     "years": [
      2009,
      2015
@@ -2737,7 +2571,7 @@
    "absWhy": "Not mentioned in the advert. It was an option on this model.",
    "motAd": {
     "until": "2027-06-30",
-    "days": 180
+    "days": 179
    },
    "ev": 5,
    "sellerBikes": 1,
@@ -2853,7 +2687,7 @@
    "motAd": {
     "until": "2027-08-04",
     "months": 12,
-    "days": 215
+    "days": 214
    },
    "ev": 5,
    "sellerBikes": 1,
@@ -2907,7 +2741,7 @@
    "distance": 61,
    "sellerBikes": 1,
    "firstSeen": "2026-12-27T19:53:44.798Z",
-   "lastSeen": "2027-01-01T07:17:03.578Z",
+   "lastSeen": "2027-01-01T17:36:44.381Z",
    "year": 2014,
    "yearFrom": "advert details",
    "modelKey": "ncx",
@@ -2918,7 +2752,7 @@
    "keepers": 2,
    "motAd": {
     "until": "2025-11-30",
-    "days": -397,
+    "days": -398,
     "none": true
    },
    "flags": [
@@ -3087,7 +2921,7 @@
    "distance": 38,
    "sellerBikes": 2,
    "firstSeen": "2026-12-23T18:14:23.637Z",
-   "lastSeen": "2027-01-01T07:17:03.574Z",
+   "lastSeen": "2027-01-01T17:36:44.380Z",
    "year": 2011,
    "yearFrom": "advert details",
    "regHint": "11",
@@ -3348,7 +3182,7 @@
    "distance": 79,
    "sellerBikes": 9,
    "firstSeen": "2026-12-23T18:14:28.372Z",
-   "lastSeen": "2027-01-01T07:17:03.579Z",
+   "lastSeen": "2027-01-01T17:36:44.382Z",
    "year": 2008,
    "yearFrom": "advert details",
    "regHint": "58",
@@ -3360,7 +3194,7 @@
    "writeOff": "C",
    "motAd": {
     "until": "2027-09-29",
-    "days": 271
+    "days": 270
    },
    "flags": [
     {
@@ -3444,7 +3278,7 @@
    "distance": 51,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T18:14:38.251Z",
-   "lastSeen": "2027-01-01T07:17:03.987Z",
+   "lastSeen": "2027-01-01T17:36:44.856Z",
    "year": 2010,
    "yearFrom": "advert details",
    "reg": "WU10ONN",
@@ -3460,7 +3294,7 @@
    "motAd": {
     "until": "2027-11-08",
     "months": 12,
-    "days": 311
+    "days": 310
    },
    "ev": 5,
    "market": {
@@ -3519,7 +3353,7 @@
    "distance": 51,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:22:39.440Z",
-   "lastSeen": "2027-01-01T07:17:03.576Z",
+   "lastSeen": "2027-01-01T17:36:44.381Z",
    "year": 2009,
    "yearFrom": "title",
    "reg": "WJ59MPE",
@@ -3535,7 +3369,7 @@
     "until": "2028-01-01",
     "months": 12,
     "promised": true,
-    "days": 365
+    "days": 364
    },
    "flags": [
     {
@@ -3597,7 +3431,7 @@
    "distance": 53,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T09:52:43.838Z",
-   "lastSeen": "2027-01-01T07:17:03.986Z",
+   "lastSeen": "2027-01-01T17:36:44.856Z",
    "year": 2008,
    "yearFrom": "advert details",
    "reg": "YY08VCX",
@@ -3614,7 +3448,7 @@
     "until": "2028-01-01",
     "months": 12,
     "promised": true,
-    "days": 365
+    "days": 364
    },
    "flags": [
     {
@@ -3699,7 +3533,7 @@
    "distance": 93,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T18:14:28.819Z",
-   "lastSeen": "2027-01-01T07:17:04.420Z",
+   "lastSeen": "2027-01-01T17:36:46.207Z",
    "year": 2009,
    "yearFrom": "advert details",
    "reg": "SH09BFJ",
@@ -3716,7 +3550,7 @@
     "until": "2028-01-01",
     "months": 12,
     "promised": true,
-    "days": 365
+    "days": 364
    },
    "extras": [
     {
@@ -3812,10 +3646,10 @@
    "keepers": 4,
    "ev": 5,
    "market": {
-    "n": 14,
-    "mid": 2870,
-    "low": 2615,
-    "high": 3090,
+    "n": 15,
+    "mid": 2970,
+    "low": 2630,
+    "high": 3065,
     "years": [
      2007,
      2009
@@ -3824,7 +3658,7 @@
    "score": 40,
    "verdict": "Over budget",
    "fit": 70,
-   "deal": 70,
+   "deal": 74,
    "history": {
     "level": "checked",
     "text": "Gumtree’s history check shows no write-off or theft record"
@@ -3978,7 +3812,7 @@
    "distance": 77,
    "sellerBikes": 1,
    "firstSeen": "2026-12-31T17:22:49.283Z",
-   "lastSeen": "2027-01-01T07:17:03.575Z",
+   "lastSeen": "2027-01-01T17:36:44.381Z",
    "year": 2000,
    "yearFrom": "title",
    "reg": "V489HLK",
@@ -4048,7 +3882,7 @@
    "distance": 51,
    "sellerBikes": 1,
    "firstSeen": "2026-12-31T17:22:50.289Z",
-   "lastSeen": "2027-01-01T07:17:03.982Z",
+   "lastSeen": "2027-01-01T17:36:44.815Z",
    "year": 2008,
    "yearFrom": "model code",
    "modelKey": "bandit1250",
@@ -4056,7 +3890,7 @@
    "absWhy": "The advert says it has ABS",
    "motAd": {
     "until": "2027-04-01",
-    "days": 90
+    "days": 89
    },
    "extras": [
     {
@@ -4066,10 +3900,10 @@
    ],
    "ev": 5,
    "market": {
-    "n": 18,
-    "mid": 3170,
-    "low": 2770,
-    "high": 3510,
+    "n": 19,
+    "mid": 3195,
+    "low": 2790,
+    "high": 3470,
     "years": [
      2007,
      2010
@@ -4078,7 +3912,7 @@
    "score": 40,
    "verdict": "Over budget",
    "fit": 81,
-   "deal": 63,
+   "deal": 61,
    "shortlistEligible": false,
    "shortlistReasons": [
     "Over budget once it’s made to fit you"
@@ -4119,7 +3953,7 @@
    "distance": 86,
    "sellerBikes": 17,
    "firstSeen": "2026-12-23T18:14:30.989Z",
-   "lastSeen": "2027-01-01T07:17:03.983Z",
+   "lastSeen": "2027-01-01T17:36:44.855Z",
    "year": 2006,
    "yearFrom": "advert details",
    "regHint": "56",
@@ -4198,7 +4032,7 @@
    "distance": 98,
    "sellerBikes": 2,
    "firstSeen": "2026-12-23T18:14:31.436Z",
-   "lastSeen": "2027-01-01T07:17:03.984Z",
+   "lastSeen": "2027-01-01T17:36:44.855Z",
    "year": 2007,
    "yearFrom": "advert details",
    "regHint": "07",
@@ -4210,7 +4044,7 @@
    "motAd": {
     "until": "2027-10-01",
     "months": 12,
-    "days": 273
+    "days": 272
    },
    "flags": [
     {
@@ -4287,7 +4121,7 @@
    "distance": 79,
    "sellerBikes": 9,
    "firstSeen": "2026-12-23T18:14:35.379Z",
-   "lastSeen": "2027-01-01T07:17:03.985Z",
+   "lastSeen": "2027-01-01T17:36:44.856Z",
    "year": 2009,
    "yearFrom": "advert details",
    "regHint": "59",
@@ -4300,7 +4134,7 @@
     "until": "2028-01-01",
     "months": 12,
     "promised": true,
-    "days": 365
+    "days": 364
    },
    "flags": [
     {
@@ -4371,7 +4205,7 @@
    "distance": 76,
    "sellerBikes": 3,
    "firstSeen": "2026-12-23T18:14:36.453Z",
-   "lastSeen": "2027-01-01T07:17:03.985Z",
+   "lastSeen": "2027-01-01T17:36:44.856Z",
    "year": 2004,
    "yearFrom": "advert details",
    "regHint": "04",
@@ -4382,7 +4216,7 @@
    "absWhy": "ABS wasn’t offered on the Yamaha FZ6 / Fazer 600 until 2006",
    "motAd": {
     "until": "2027-05-31",
-    "days": 150
+    "days": 149
    },
    "flags": [
     {
@@ -4471,7 +4305,7 @@
    "distance": 79,
    "sellerBikes": 9,
    "firstSeen": "2026-12-23T18:14:36.863Z",
-   "lastSeen": "2027-01-01T07:17:03.985Z",
+   "lastSeen": "2027-01-01T17:36:44.856Z",
    "year": 2007,
    "yearFrom": "advert details",
    "regHint": "07",
@@ -4484,7 +4318,7 @@
     "until": "2028-01-01",
     "months": 12,
     "promised": true,
-    "days": 365
+    "days": 364
    },
    "flags": [
     {
@@ -4560,7 +4394,7 @@
    "distance": 27,
    "sellerBikes": 1,
    "firstSeen": "2026-12-23T20:47:13.717Z",
-   "lastSeen": "2027-01-01T07:17:03.986Z",
+   "lastSeen": "2027-01-01T17:36:44.856Z",
    "year": 2016,
    "yearFrom": "advert details",
    "modelKey": "er6",
@@ -4572,7 +4406,7 @@
    "keepers": 8,
    "motAd": {
     "until": "2027-09-30",
-    "days": 272
+    "days": 271
    },
    "extras": [
     {
@@ -4799,7 +4633,7 @@
    "absWhy": "The Honda Deauville NT650V (old shape) was never sold with ABS",
    "motAd": {
     "until": "2027-05-31",
-    "days": 150
+    "days": 149
    },
    "ev": 5,
    "sellerBikes": 1,
@@ -4847,7 +4681,7 @@
    "motAd": {
     "until": "2027-10-23",
     "months": 12,
-    "days": 295
+    "days": 294
    },
    "ev": 5,
    "sellerBikes": 1,
@@ -5096,7 +4930,7 @@
    "distance": 76,
    "sellerBikes": 3,
    "firstSeen": "2026-12-23T18:14:30.549Z",
-   "lastSeen": "2027-01-01T07:17:03.983Z",
+   "lastSeen": "2027-01-01T17:36:44.815Z",
    "year": 2001,
    "yearFrom": "advert details",
    "regHint": "51",
@@ -5107,7 +4941,7 @@
    "absWhy": "ABS wasn’t offered on the Suzuki SV650 until 2007",
    "motAd": {
     "until": "2027-12-31",
-    "days": 364
+    "days": 363
    },
    "flags": [
     {
@@ -5323,66 +5157,6 @@
    "verdict": "Spares or repair",
    "fit": 77,
    "deal": 31
-  },
-  {
-   "id": "v1|377763573128|0",
-   "source": "ebay",
-   "url": "https://www.ebay.co.uk/itm/377763573128?_skw=kawasaki+er6&hash=item57f476ad88:g:mY8AAeSwF4lrLlWI",
-   "title": "Kawasaki Er6f 2005",
-   "price": 600,
-   "priceKind": "offers",
-   "image": "https://i.ebayimg.com/images/g/mY8AAeSwF4lrLlWI/s-l225.jpg",
-   "images": [
-    "https://i.ebayimg.com/images/g/mY8AAeSwF4lrLlWI/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/Yz8AAeSwv8lrLlWE/s-l1600.jpg",
-    "https://i.ebayimg.com/images/g/YbcAAeSwR9trLlWE/s-l1600.jpg"
-   ],
-   "seller": "private",
-   "sellerName": "le_296454",
-   "listed": "2026-12-25T11:39:08.000Z",
-   "given": {},
-   "desc": "spares or repairs\nMetallic Paint: Yes. Gears: Six-speed manual. Capacity (cc): 525 to 674 cc. Independent Vehicle Inspection: Yes. Fuel: Petrol. Transmission: Manual. Manufacturer: Kawasaki. Drive Type: Chain. V5 Registration Document: Present. Start Type: Electric start",
-   "detailComplete": true,
-   "location": "Havering",
-   "outcode": "RM1",
-   "distance": 32,
-   "sellerBikes": 1,
-   "firstSeen": "2026-12-25T18:51:26.899Z",
-   "lastSeen": "2027-01-01T07:17:03.986Z",
-   "year": 2005,
-   "yearFrom": "title",
-   "modelKey": "er6",
-   "abs": "no",
-   "absWhy": "ABS wasn’t offered on the Kawasaki ER-6n / ER-6f until 2006",
-   "flags": [
-    {
-     "k": "spares",
-     "lvl": "stop",
-     "t": "Being sold as spares or repair",
-     "q": "Kawasaki Er6f 2005 spares or repairs Metallic Paint: Yes. Gear"
-    }
-   ],
-   "ev": 5,
-   "score": 25,
-   "verdict": "Spares or repair",
-   "fit": 35,
-   "deal": 61,
-   "shortlistEligible": false,
-   "shortlistReasons": [
-    "Being sold as spares or repair",
-    "No ABS",
-    "Below your minimum fit score"
-   ],
-   "market": {
-    "n": 6,
-    "mid": 1875,
-    "low": 1495,
-    "high": 2215,
-    "years": [
-     2007,
-     2009
-    ]
-   }
   },
   {
    "id": "ap-64762292f0d9",
